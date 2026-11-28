@@ -271,7 +271,7 @@ test_missing_version_exits_2() {
 #       offered once the copied registry names it; Apple called the OS "macOS" from 10.12 on
 test_sdk_name() {
   ( . "$root/src/install.sh"
-    for pair in "10.9=Mac OS X 10.9" "10.11=Mac OS X 10.11" "10.12=macOS 10.12" "11.3=macOS 11.3"; do
+    for pair in "10.9=Mac OS X 10.9" "10.11=Mac OS X 10.11" "10.12=macOS 10.12" "11.3=macOS 11.3" "26.1=macOS 26.1"; do
       got="$(lb_sdk_name "${pair%%=*}")"
       [ "$got" = "${pair#*=}" ] || { echo "lb_sdk_name ${pair%%=*} printed '$got', want '${pair#*=}'" >&2; exit 1; }
     done )
@@ -309,6 +309,35 @@ test_pkg_only_builds_11_3() {
     || { echo "the sdk113 payload lacks MacOSX11.3.sdk's stdio.h" >&2; return 1; }
 }
 
+# spec: src/install.sh lb_install_copy -- sdk261 is a fetch-only SDK: it installs at
+#       /usr/local/mavergreen/sdk261/SDKs/MacOSX26.1.sdk with the SDKSettings.json it shipped, byte for byte
+test_pkg_only_builds_26_1_as_shipped() {
+  mkdir -p "$T/src261/MacOSX26.1.sdk/usr/include" "$T/src261/MacOSX26.1.sdk/usr/lib"
+  echo "int z;" > "$T/src261/MacOSX26.1.sdk/usr/include/stdio.h"
+  echo '{"DisplayName":"macOS 26.1","Version":"26.1"}' > "$T/src261/MacOSX26.1.sdk/SDKSettings.json"
+  COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX26.1.sdk.tar.xz" -C "$T/src261" MacOSX26.1.sdk
+  sha="$(shasum -a 256 < "$T/served/MacOSX26.1.sdk.tar.xz" | cut -c1-64)"
+  { cat "$T/with-sdk109"; echo "sdk261 dev.mavergreen.longboat.sdk261 longboat"; } > "$T/with-sdk261"
+  rm -rf "$T/dist261" "$T/p261"
+  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk261" MAVERICKS_SDK_URL="file://$T/served/MacOSX26.1.sdk.tar.xz" \
+    MAVERICKS_SDK_SHA256="$sha" sh "$LB" sdk install 26.1 --pkg-only "$T/dist261" 2>"$T/err261")" \
+    || { cat "$T/err261" >&2; return 1; }
+  pkg="$T/dist261/sdk261-20261012.1.pkg"
+  [ "$out" = "$pkg" ] || { echo "install 26.1 --pkg-only printed '$out', want $pkg" >&2; return 1; }
+  got="$(dist_title "$pkg")" || return 1
+  [ "$got" = "macOS 26.1 SDK (installed by Longboat)" ] || { echo "the 26.1 pkg's title is '$got'" >&2; return 1; }
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk261' "$T"/title/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "no component PackageInfo names dev.mavergreen.longboat.sdk261" >&2; return 1; }
+  mkdir -p "$T/p261"
+  f=./usr/local/mavergreen/sdk261/SDKs/MacOSX26.1.sdk/SDKSettings.json
+  gzip -dc "$(dirname "$comp")/Payload" > "$T/p261.cpio" || return 1
+  ( cd "$T/p261" && cpio -id "$f" ./usr/local/mavergreen/sdk261/SDKs/MacOSX26.1.sdk/usr/include/stdio.h \
+      < "$T/p261.cpio" 2>/dev/null ) || return 1
+  [ -f "$T/p261/usr/local/mavergreen/sdk261/SDKs/MacOSX26.1.sdk/usr/include/stdio.h" ] \
+    || { echo "the sdk261 payload lacks MacOSX26.1.sdk's stdio.h" >&2; return 1; }
+  cmp "$T/src261/MacOSX26.1.sdk/SDKSettings.json" "$T/p261/$f" >&2
+}
+
 # spec: src/longboat lb_moved -- the old form announces itself on stderr and leaves stdout exactly as the
 #       new form prints it, so a caller capturing the path gets only the path
 test_old_install_form_keeps_stdout() {
@@ -323,7 +352,7 @@ for t in test_shipyard_copy_holds_what_it_calls test_install_needs_root test_pkg
     test_pkg_only_shows_four_steps test_failing_step_shows_its_output \
     test_installer_failure_fails_install test_installer_success_prints_installed_path \
     test_home_untouched test_install_failure_leaves_nothing test_root_install_failure_leaves_installed_sdk test_missing_version_exits_2 test_pkg_stamps_longboats_time_not_the_cwds \
-    test_sdk_name test_pkg_title_10_9 test_pkg_only_builds_11_3 test_old_install_form_keeps_stdout; do
+    test_sdk_name test_pkg_title_10_9 test_pkg_only_builds_11_3 test_pkg_only_builds_26_1_as_shipped test_old_install_form_keeps_stdout; do
   check "$t"
 done
 exit "$fail"

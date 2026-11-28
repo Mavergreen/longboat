@@ -23,8 +23,9 @@ Build against it:
 clang -isysroot /usr/local/mavergreen/sdk109/SDKs/MacOSX10.9.sdk -mmacosx-version-min=10.9 hello.c
 ```
 
-`longboat sdk list` shows the SDKs on offer, 10.9 and 11.3 today, and which are installed. 11.3's lands at
-`/usr/local/mavergreen/sdk113/SDKs/MacOSX11.3.sdk`. To remove one, run `sudo longboat sdk uninstall 10.9`.
+`longboat sdk list` shows the SDKs on offer, 10.9, 11.3 and 26.1 today, and which are installed. 11.3's lands at
+`/usr/local/mavergreen/sdk113/SDKs/MacOSX11.3.sdk`. 26.1 is not a Mavergreen build target, but some projects
+that run on 10.9 build against it, such as Aqua WebKit. To remove one, run `sudo longboat sdk uninstall 10.9`.
 
 `longboat sdk fetch 10.9 --into DIR` puts the SDK in a directory of your own instead, without root and
 without installing anything. Use the path it prints: for 10.9 that's

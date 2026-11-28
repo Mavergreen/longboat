@@ -217,6 +217,34 @@ test_paths_with_spaces() {
   [ "$out" = "$T/with space/with-sdk-settings-json/MacOSX10.9.sdk" ] && [ -f "$out/usr/include/stdio.h" ]
 }
 
+# spec: src/sdks.sh lb_offered -- every version shipyard_sdk_versions lists is offered, in its order, once the
+#       copied registry names its short name; a fetch-only SDK (26.1, no arch's build target) is offered too
+test_list_offers_every_pinned_version() {
+  { cat "$T/with-sdk109"; echo "sdk113 dev.mavergreen.longboat.sdk113 longboat"
+    echo "sdk261 dev.mavergreen.longboat.sdk261 longboat"; } > "$T/with-all"
+  got="$(MAVERGREEN_PRODUCT_NAMES="$T/with-all" sh "$LB" sdk list)" || return 1
+  want="$(printf '%s\n' "10.9 sdk109 available" "11.3 sdk113 available" "26.1 sdk261 available")"
+  [ "$got" = "$want" ] || { echo "sdk list printed '$got', want '$want'" >&2; return 1; }
+}
+
+# spec: src/fetch.sh lb_fetch -- a fetch-only SDK is fetched by version and printed as its archive shipped it,
+#       its own SDKSettings.json and all: no opt-in, no with-sdk-settings-json sibling
+test_fetch_gives_a_fetch_only_sdk_as_shipped() {
+  mkdir -p "$T/src261/MacOSX26.1.sdk/usr/include" "$T/src261/MacOSX26.1.sdk/usr/lib"
+  echo "int z;" > "$T/src261/MacOSX26.1.sdk/usr/include/stdio.h"
+  echo "stub" > "$T/src261/MacOSX26.1.sdk/usr/lib/libSystem.tbd"
+  echo '{"DisplayName":"macOS 26.1","Version":"26.1"}' > "$T/src261/MacOSX26.1.sdk/SDKSettings.json"
+  COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX26.1.sdk.tar.xz" -C "$T/src261" MacOSX26.1.sdk
+  sha="$(shasum -a 256 < "$T/served/MacOSX26.1.sdk.tar.xz" | cut -c1-64)"
+  { cat "$T/with-sdk109"; echo "sdk261 dev.mavergreen.longboat.sdk261 longboat"; } > "$T/with-sdk261"
+  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk261" MAVERICKS_SDK_URL="file://$T/served/MacOSX26.1.sdk.tar.xz" \
+    MAVERICKS_SDK_SHA256="$sha" sh "$LB" sdk fetch 26.1 --into "$T/f261" 2>"$T/err261")" \
+    || { cat "$T/err261" >&2; return 1; }
+  [ "$out" = "$T/f261/MacOSX26.1.sdk" ] || { echo "sdk fetch 26.1 printed '$out'" >&2; return 1; }
+  cmp "$T/src261/MacOSX26.1.sdk/SDKSettings.json" "$out/SDKSettings.json" >&2 || return 1
+  [ ! -e "$T/f261/with-sdk-settings-json" ] || { echo "a fetch-only SDK got a JSON sibling" >&2; return 1; }
+}
+
 test_runs_through_symlink() {
   mkdir -p "$T/farm/bin" "$T/farm/longboat/bin"
   cp "$LB" "$T/farm/longboat/bin/longboat"
@@ -226,10 +254,10 @@ test_runs_through_symlink() {
   sh "$T/farm/bin/longboat" --help >/dev/null 2>&1 && sh "$T/farm/bin/longboat" sdk list | grep -qx '10.9 sdk109 available'
 }
 
-for t in test_sdk_without_verb_is_usage test_sdk_help_names_only_sdk_verbs test_sdk_unknown_version_names_sdk_versions test_list_offers_10_9 test_list_says_installed test_list_hides_unregistered test_list_fails_on_broken_shipyard \
+for t in test_sdk_without_verb_is_usage test_sdk_help_names_only_sdk_verbs test_sdk_unknown_version_names_sdk_versions test_list_offers_10_9 test_list_offers_every_pinned_version test_list_says_installed test_list_hides_unregistered test_list_fails_on_broken_shipyard \
     test_fetch_on_broken_shipyard_is_not_unknown test_help_on_stdout test_usage_error_on_stderr \
     test_fetch_extracts test_fetch_gives_10_9_its_sdk_settings_json test_fetch_adds_sdk_settings_json_to_an_old_cache \
-    test_fetch_opts_in_and_prints_fetch_sdks_path \
+    test_fetch_opts_in_and_prints_fetch_sdks_path test_fetch_gives_a_fetch_only_sdk_as_shipped \
     test_fetch_mismatch_leaves_nothing test_fetch_reuses_cache_offline \
     test_fetch_shows_its_step test_fetch_stdout_is_only_the_path_at_a_terminal test_unknown_sdk test_paths_with_spaces test_runs_through_symlink; do
   check "$t"
