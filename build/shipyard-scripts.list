@@ -3,6 +3,7 @@ sdk-pins.sh
 mavericks_fetch.sh
 stage_product.sh
 lib/vercmp.sh
+lib/host-arch.sh
 registry-lookup.sh
 product-name.sh
 product-names

@@ -45,9 +45,10 @@ check() {
 
 # spec: build/shipyard-scripts.list -- the copy sdk install runs holds every file its scripts call by
 #       "$SELF/<file>" or "$(dirname "$0")/<file>", except a call sdk install never reaches:
-#       ../MavericksShipyardConfigVersion.cmake is read only when it exists; shipyard-version.sh only when
-#       set_install_floor.sh gets no --base-version, and install.sh always passes one; stage_updater.sh only
-#       for --updater-app, which sdk install never passes
+#       ../MavericksShipyardConfigVersion.cmake is read only when it exists; shipyard-version.sh, and
+#       build-base-component.sh's release-version.sh --root "$SELF/..", only when set_install_floor.sh gets no
+#       --base-version, and install.sh always passes one; stage_updater.sh only for --updater-app, and
+#       kext_sig_exception.sh only for --boot-kext, which sdk install never passes
 test_shipyard_copy_holds_what_it_calls() {
   grep . "$root/build/shipyard-scripts.list" > "$T/listed"
   while IFS= read -r f; do
@@ -55,7 +56,7 @@ test_shipyard_copy_holds_what_it_calls() {
       | sed "s|^[^/]*/||; s|^|$f |" || true
   done < "$T/listed" | sort -u > "$T/calls"
   while read -r f c; do
-    case "$c" in ../MavericksShipyardConfigVersion.cmake|shipyard-version.sh|stage_updater.sh) continue ;; esac
+    case "$c" in ../MavericksShipyardConfigVersion.cmake|shipyard-version.sh|stage_updater.sh|release-version.sh|..|kext_sig_exception.sh) continue ;; esac
     grep -qxF "$c" "$T/listed" || echo "$f calls $c"
   done < "$T/calls" > "$T/missing"
   [ ! -s "$T/missing" ] || { echo "build/shipyard-scripts.list lacks:" >&2; cat "$T/missing" >&2; return 1; }
