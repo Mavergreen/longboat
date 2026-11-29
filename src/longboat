@@ -242,7 +242,7 @@ lb_devtool() {
       shift
       [ $# -eq 1 ] && [ -n "$1" ] || { webkit_usage >&2; exit 2; }
       _lb_wv="$(lb_wk_resolve "$1")" || exit
-      lb_dt_uninstall webkit "$_lb_wv"
+      lb_dt_uninstall webkit "$_lb_wv" "$1"
       return ;;
   esac
   case "${1:-}" in

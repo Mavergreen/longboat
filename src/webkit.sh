@@ -40,6 +40,9 @@
 #          lb_webkit_fetch <os-or-version> [--into DIR]
 #                                         assembles the set into DIR/<short> (DIR defaults to the current dir, its
 #                                         downloads cached in DIR/cache) with a MANIFEST, and prints DIR/<short>
+#          lb_webkit_install <os-or-version> [--pkg-only DIR]
+#                                         fetch's steps, then builds the set's pkg as a Mavergreen product and installs
+#                                         it, printing /usr/local/mavergreen/<short>; with --pkg-only, leaves the pkg in DIR
 # spec: tests/webkit-test.sh -- WebKit is the third devtools kind: a period WebKit set, assembled from Apple's own
 #       packages, offered by Longboat's own pins (webkit/pins.tsv) when the copied registry has its short name,
 #       and named by its OS (10.9) or its version (9537.78.2) alike.
@@ -828,10 +831,34 @@ _lb_wk_handover() {
   mv "$3" "$2"
 }
 
-_lb_wk_fetch_cleanup() {
+_lb_wk_work_cleanup() {
   [ -z "${_lb_wk_part:-}" ] || rm -rf "$_lb_wk_part"
   _lb_wk_part=""
   lb_wk_cleanup
+}
+
+# spec: tests/webkit-fetch-test.sh test_interrupt_cleans_up, tests/webkit-install-test.sh -- _lb_wk_work_begin: the work
+#       dir _lb_ww, which fetch and install both assemble in, and the traps that remove it (and _lb_wk_part, a
+#       half-made handover) on exit or an interrupt; _lb_wk_work_end removes it and clears them
+_lb_wk_work_begin() {
+  _lb_ww="$(lb_dt_workdir webkit)" || return 1
+  trap '_lb_wk_work_cleanup' EXIT
+  trap 'exit 1' HUP INT TERM
+}
+
+_lb_wk_work_end() {
+  _lb_wk_work_cleanup
+  trap - EXIT HUP INT TERM
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_acquire <ver> <exp> <cache>: steps 1 to 3 of
+#       fetch and of install alike: room for <exp> bytes, the set's files fetched against their pins, and Apple's
+#       signatures
+_lb_wk_acquire() {
+  _lb_nf="$(lb_dt_files webkit "$1" | wc -l | tr -d ' ')"
+  lb_step_run 1 "checking free space" lb_dt_space "$2" "$3" "${TMPDIR:-/tmp}" || return 1
+  lb_step_show 2 "fetching $_lb_nf files" lb_dt_fetch webkit "$1" "$3" >/dev/null || return 1
+  lb_wk_signatures 3 "$1" "$3"
 }
 
 # spec: tests/webkit-fetch-test.sh -- longboat webkit fetch: no root, no install; everything is checked (space before
@@ -865,21 +892,61 @@ lb_webkit_fetch() {
     return 1
   fi
   _lb_cache="$_lb_into/cache"
-  _lb_nf="$(lb_dt_files webkit "$_lb_ver" | wc -l | tr -d ' ')"
   lb_progress_init 6
-  lb_step_run 1 "checking free space" lb_dt_space "$_lb_exp" "$_lb_cache" "${TMPDIR:-/tmp}" || return 1
-  lb_step_show 2 "fetching $_lb_nf files" lb_dt_fetch webkit "$_lb_ver" "$_lb_cache" >/dev/null || return 1
-  lb_wk_signatures 3 "$_lb_ver" "$_lb_cache" || return 1
+  _lb_wk_acquire "$_lb_ver" "$_lb_exp" "$_lb_cache" || return 1
   _lb_wk_part="$_lb_into/.$_lb_short.longboat.$$"
-  _lb_ww="$(lb_dt_workdir webkit)" || return 1
-  trap '_lb_wk_fetch_cleanup' EXIT
-  trap 'exit 1' HUP INT TERM
+  _lb_wk_work_begin || return 1
   _lb_rc=0
   lb_wk_assemble "$_lb_ver" "$_lb_cache" "$_lb_ww" || _lb_rc=$?
   [ "$_lb_rc" -ne 0 ] || lb_step_run 6 "writing MANIFEST" _lb_wk_handover "$_lb_ww" "$_lb_into/$_lb_short" "$_lb_wk_part" \
     "$_lb_ver" "$_lb_short" "$_lb_wkos" || _lb_rc=$?
-  _lb_wk_fetch_cleanup
-  trap - EXIT HUP INT TERM
+  _lb_wk_work_end
   [ "$_lb_rc" -eq 0 ] || return "$_lb_rc"
   printf '%s/%s\n' "$_lb_into" "$_lb_short"
+}
+
+# spec: tests/webkit-install-test.sh test_pkg_only_builds_webkit_pkg -- _lb_wk_build <ver> <short> <os>: in the work dir
+#       _lb_ww, with the checked tree: its MANIFEST, then the tree staged as the product (the layers are no longer
+#       needed, and a gigabyte each, so they go first), its pkg and the install floor
+_lb_wk_build() {
+  lb_step_run 6 "writing MANIFEST" _lb_wk_write_manifest "$1" "$2" "$3" "$_lb_ww/tree" "$_lb_ww/recipe" || return 1
+  rm -rf "$_lb_ww/layers" "$_lb_ww"/layer-* "$_lb_ww/tree.dropped"
+  mkdir -p "$_lb_ww/root/usr/local/mavergreen" && mv "$_lb_ww/tree" "$_lb_ww/root/usr/local/mavergreen/$2" || return 1
+  lb_step_run 7 "building the WebKit pkg" lb_dt_pkg "$_lb_ww" "$2" "WebKit $1" "$_lb_id" "$_lb_lbver" || return 1
+  # spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md -- the floor is Longboat's own minimum, with no
+  #       per-set gate: a set is offered by its pin's OS, and it is only files
+  lb_step_run 8 "adding the install floor" lb_dt_floor "$_lb_ww" "$2" "WebKit $1 (installed by Longboat)" "$_lb_id" \
+    "$_lb_lbver" "$_lb_base" || return 1
+  lb_dt_deliver 9 "$_lb_ww" "$2" "$_lb_lbver" "$_lb_pkgonly"
+}
+
+# spec: tests/webkit-install-test.sh -- longboat webkit install <os-or-version> [--pkg-only DIR]: fetch's first five
+#       steps, then MANIFEST, the pkg, the floor and the install (steps 6 to 9, 8 with --pkg-only); prints
+#       /usr/local/mavergreen/<short>, or with --pkg-only the pkg's path
+lb_webkit_install() {
+  _lb_arg="" _lb_pkgonly=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --pkg-only) [ $# -ge 2 ] && [ -n "$2" ] || { webkit_usage >&2; return 2; }
+        _lb_pkgonly="$2"; shift 2 ;;
+      -*) webkit_usage >&2; return 2 ;;
+      *) [ -z "$_lb_arg" ] && [ -n "$1" ] || { webkit_usage >&2; return 2; }
+        _lb_arg="$1"; shift ;;
+    esac
+  done
+  [ -n "$_lb_arg" ] || { webkit_usage >&2; return 2; }
+  _lb_ver="$(lb_wk_resolve "$_lb_arg")" || return
+  _lb_line="$(lb_dt_need webkit "$_lb_ver")" || return
+  set -- $_lb_line
+  _lb_short="$2" _lb_exp="$6" _lb_wkos="$7"
+  lb_dt_prepare webkit "$_lb_ver" "$_lb_short" "$_lb_pkgonly" "$_lb_arg" || return
+  if [ -n "$_lb_pkgonly" ]; then lb_progress_init 8; else lb_progress_init 9; fi
+  _lb_wk_acquire "$_lb_ver" "$_lb_exp" "$_lb_cache" || return 1
+  _lb_wk_work_begin || return 1
+  _lb_rc=0
+  lb_wk_assemble "$_lb_ver" "$_lb_cache" "$_lb_ww" && _lb_wk_build "$_lb_ver" "$_lb_short" "$_lb_wkos" || _lb_rc=$?
+  _lb_wk_work_end
+  [ "$_lb_rc" -eq 0 ] || return "$_lb_rc"
+  [ -z "$_lb_pkgonly" ] || return 0
+  printf '/usr/local/mavergreen/%s\n' "$_lb_short"
 }

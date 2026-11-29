@@ -16,7 +16,8 @@
 #                                       into <dir>, printing each path
 #          lb_dt_space <expanded_bytes> <dir>...  0 when every <dir> has 4 times <expanded_bytes> free
 #          lb_dt_min_os <what> <min_os> 0 when this Mac's OS X is <min_os> or later
-#          lb_dt_uninstall <kind> <ver> runs the installed mavergreen helper's uninstall for <ver>'s product
+#          lb_dt_uninstall <kind> <ver> [<as typed>] runs the installed mavergreen helper's uninstall for <ver>'s product;
+#                                       its root hint names the set as typed
 # spec: tests/devtools-test.sh -- Longboat owns these pins, as it owns installmedia's, since no family build
 #       uses an Xcode; a version is offered only when the copied registry has its short name.
 
@@ -169,11 +170,12 @@ lb_dt_min_os() {
 }
 
 lb_dt_uninstall() {
-  [ $# -eq 2 ] && [ -n "$2" ] || { echo "usage: longboat $1 uninstall <version>" >&2; return 2; }
+  { [ $# -eq 2 ] || [ $# -eq 3 ]; } && [ -n "$2" ] || { echo "usage: longboat $1 uninstall <version>" >&2; return 2; }
+  _lb_typed="${3:-$2}"
   _lb_line="$(lb_dt_need "$1" "$2")" || return
   set -- "$1" "$2" $_lb_line
   [ "$(id -u)" -eq 0 ] || {
-    echo "longboat: removing $(lb_dt_what "$1" "$2") needs root: sudo longboat $1 uninstall $2" >&2
+    echo "longboat: removing $(lb_dt_what "$1" "$2") needs root: sudo longboat $1 uninstall $_lb_typed" >&2
     return 2
   }
   [ -f "${LONGBOAT_ROOT:-}/usr/local/mavergreen/$4/mavergreen.plist" ] || {
@@ -196,15 +198,16 @@ lb_dt_uninstall() {
   exec "$_lb_helper" uninstall "$4"
 }
 
-# spec: tests/xcode-install-test.sh, tests/clt-install-test.sh -- lb_dt_prepare <kind> <ver> <short> <pkgonly>:
+# spec: tests/xcode-install-test.sh, tests/clt-install-test.sh -- lb_dt_prepare <kind> <ver> <short> <pkgonly> [<as typed>]:
 #       what every install needs before its first step, as src/install.sh's lb_install finds it for an SDK:
 #       root unless --pkg-only, Longboat's own version and time to stamp the pkg with, the pinned shipyard
 #       version as its base, the product's identifier, and the cache. Sets _lb_lbver, _lb_base, _lb_id and
-#       _lb_cache, and makes the caller's _lb_pkgonly absolute; exit 2 on a usage-level problem, 1 when the
-#       registry cannot answer.
+#       _lb_cache, and makes the caller's _lb_pkgonly absolute; the root hint names the set as the user
+#       typed it (<as typed>, else <ver>); exit 2 on a usage-level problem, 1 when the registry cannot
+#       answer.
 lb_dt_prepare() {
   if [ -z "$4" ] && [ "$(id -u)" -ne 0 ]; then
-    echo "longboat: installing $(lb_dt_what "$1" "$2") needs root: sudo longboat $1 install $2" >&2
+    echo "longboat: installing $(lb_dt_what "$1" "$2") needs root: sudo longboat $1 install ${5:-$2}" >&2
     return 2
   fi
   _lb_lbver="$(lb_own_version)" || {
