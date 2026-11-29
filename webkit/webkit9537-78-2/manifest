@@ -2,9 +2,27 @@
 # manifest, written by build/webkit-manifest.sh from webkit/webkit9537-78-2/recipe on 2026-11-29 (OS X 10.9.5) and
 # checked by longboat webkit fetch on this Mac and on Linux. Every binary BaseSystem's no-macho layer dropped is
 # supplied by the 10.9.5 combo, so the recipe drops none. Its binaries' sha256s equal the spike's (WebKit, WebCore,
-# JavaScriptCore, WebKit2 9537.78.x, fat x86_64+i386; WebClip 9537.86.7.6 from Safari 9.1.3). The comparison with CI's
-# clean 10.9.5 guest (.github/workflows/webkit-reference.yml, build/webkit-reference.sh) is still to be made; each
-# difference it finds will be explained here.
+# JavaScriptCore, WebKit2 9537.78.x, fat x86_64+i386; WebClip 9537.86.7.6 from Safari 9.1.3).
+#
+# Compared on 2026-11-29 with CI's clean 10.9.5 guest (13F1911, Security Update 2016-004; run 46323553112 of
+# .github/workflows/webkit-reference.yml, by build/webkit-reference.sh). No binary differs. The differences:
+# - The set adds what the guest lacks:
+#   - DevSDK_OSX109.pkg's 175 headers (WebKit 161, JavaScriptCore 14), their 2 Headers dirs and 2 Headers symlinks.
+#     A stock 10.9 has no headers; the set includes them on purpose.
+#   - Safari 9.1.3's Web Clip: 15 files of Library/Widgets/Web Clip.wdgt differ. The guest has no Safari 9.1.3, and
+#     its Web Clip is the 10.9.5 combo's, byte for byte.
+# - The set lacks 9 files and 2 dirs the guest has, because only 10.9.5 InstallESD's (13F34) Essentials.pkg carries
+#   them (no pinned package does): all 11 are in its Bom, and the 9 files' sha256s, taken from its Payload extracted
+#   on 2026-11-29 and listed with this manifest's own format, equal the guest's. None is a binary. Each, under
+#   System/Library/Frameworks:
+#   - JavaScriptCore.framework/Versions/A/Resources/BridgeSupport (dir) and its JavaScriptCore.bridgesupport
+#   - JavaScriptCore.framework/module.map
+#   - WebKit.framework/module.map
+#   - WebKit.framework/WebKitPluginHost.app/Contents/PkgInfo
+#   - in WebCore.framework/Versions/A/Resources (WebCore nests in WebKit.framework/Versions/A/Frameworks):
+#     audio (dir) and its Composite.wav; deleteButton@2x.png, deleteButtonPressed@2x.png, missingImage@2x.png
+#     and textAreaResizeCorner@2x.png
+# - locversion.plist: neither the set nor the guest has one. Non-English .lproj: the same 398 entries in both.
 d	Library
 d	Library/Widgets
 d	Library/Widgets/Web Clip.wdgt

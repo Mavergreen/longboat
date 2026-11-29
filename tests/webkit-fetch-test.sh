@@ -178,7 +178,10 @@ test_interrupt_cleans_up() {
   rc=0
   wait "$_pid" || rc=$?
   [ "$rc" -ne 0 ] || { said; return 1; }
-  ! kill -0 "$(cat "$T/blocked")" 2>/dev/null || { echo "the layer's worker outlived the fetch" >&2; return 1; }
+  # platform: a killed worker no one has reaped yet (where PID 1 does not reap orphans) is a zombie, which kill -0
+  #           still finds; BSD and procps ps both print its state as Z
+  _st=$(ps -o stat= -p "$(cat "$T/blocked")" 2>/dev/null || true)
+  case "$_st" in ""|Z*) ;; *) echo "the layer's worker outlived the fetch (state $_st)" >&2; return 1 ;; esac
   [ ! -e "$T/d13/$SHORT" ] && [ -z "$(ls -A "$T/d13" | grep -v '^cache$' || true)" ] \
     || { echo "left in $T/d13: $(ls -A "$T/d13")" >&2; return 1; }
   no_work_dir

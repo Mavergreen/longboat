@@ -6,10 +6,11 @@ WF="$ROOT/.github/workflows"
 REL="$WF/release.yml"
 BOT="$WF/shipyard-digest-bot.yml"
 REC="$WF/reconcile.yml"
+WKR="$WF/webkit-reference.yml"
 T="$(mktemp -d "${TMPDIR:-/tmp}/longboat-wf.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
 fail=0
-for f in "$REL" "$BOT" "$REC"; do
+for f in "$REL" "$BOT" "$REC" "$WKR"; do
   [ -f "$f" ] || { echo "FAIL: no $f" >&2; fail=1; }
 done
 [ "$fail" -eq 0 ] || exit 1
@@ -312,6 +313,24 @@ no_expressions_in_run_blocks() {
     || { echo "a run: block interpolates \${{ }}; pass values through env:" >&2; return 1; }
 }
 
+# spec: .github/workflows/webkit-reference.yml -- run by hand or by a push to its own branch only, in CI's clean 10.9 guest, and nothing but the
+#       listing of paths and hashes is uploaded: no Apple file leaves the guest
+webkit_reference_uploads_only_the_listing() {
+  [ "$(code "$1" | awk '/^on:/ { p = 1; next } p && /^[^ ]/ { p = 0 } p && NF')" = "$(printf '%s\n' '  workflow_dispatch:' \
+    '  push:' '    branches: [webkit-reference]')" ] \
+    || { echo "webkit-reference.yml must run on workflow_dispatch and a push to webkit-reference alone" >&2; return 1; }
+  grep -q 'uses: Mavergreen/mavericks-vm@v1' "$1" \
+    && grep -qx '          image-key: ${{ secrets.MAVERICKS_VM_KEY }}' "$1" \
+    || { echo "webkit-reference.yml must list the clean guest with mavericks-vm and MAVERICKS_VM_KEY" >&2; return 1; }
+  grep -q 'sh build/webkit-reference.sh list webkit9537-78-2 /' "$1" \
+    || { echo "the guest must run build/webkit-reference.sh list over its own root" >&2; return 1; }
+  [ "$(code "$1" | grep -c 'uses: actions/upload-artifact@')" -eq 1 ] \
+    && code "$1" | grep -Eqx '          path: webkit-reference-10\.9\.tsv' \
+    || { echo "webkit-reference.yml must upload one artifact, the listing alone" >&2; return 1; }
+  grep -qF '$1 == "f" && NF == 4 && ($2 == "-" || $2 == "x") && length($3) == 64 && $3 !~ /[^0-9a-f]/ { next }' "$1" \
+    || { echo "webkit-reference.yml must accept an f line only with mode - or x and a 64-hex sha256" >&2; return 1; }
+}
+
 expect() {
   if "$@" 2>"$T/err"; then echo "ok: $1"; else echo "FAIL: $1: $(cat "$T/err")" >&2; fail=1; fi
 }
@@ -367,6 +386,11 @@ expect bot_push_job_pushes_as_the_app "$BOT"
 expect bot_skips_its_own_push "$BOT"
 expect bot_digest_job_runs_on_linux "$BOT"
 expect no_expressions_in_run_blocks "$BOT"
+expect no_pull_request_target "$WKR"
+expect top_level_contents_read "$WKR"
+expect every_checkout_drops_credentials "$WKR"
+expect no_expressions_in_run_blocks "$WKR"
+expect webkit_reference_uploads_only_the_listing "$WKR"
 
 mutant no-release-needed "$REL" sed 's/release-needed\.sh/release-unneeded.sh/'
 refuses "a ver step without release-needed.sh" ver_step_asks_release_needed_on_push_too "$m"
@@ -490,4 +514,12 @@ mutant smoke-no-sdk-fetch "$REL" sed '/"\$lb" sdk fetch 10\.9/d'
 refuses "a tarball step that never fetches an SDK" linux_job_smokes_the_tarball "$m"
 mutant smoke-no-help "$REL" sed '/"\$lb" --help/d'
 refuses "a tarball step that never runs --help" linux_job_smokes_the_tarball "$m"
+mutant wkr-push "$WKR" sed 's/^    branches: \[webkit-reference\]$/    branches: [main]/'
+refuses "a webkit-reference that runs on a push to main" webkit_reference_uploads_only_the_listing "$m"
+mutant wkr-pr "$WKR" awk '{ print } $0 == "  workflow_dispatch:" { print "  pull_request:" }'
+refuses "a webkit-reference that runs on pull requests" webkit_reference_uploads_only_the_listing "$m"
+mutant wkr-upload-all "$WKR" sed 's/^          path: webkit-reference-10\.9\.tsv$/          path: ./'
+refuses "a webkit-reference that uploads the workspace" webkit_reference_uploads_only_the_listing "$m"
+mutant wkr-any-hash "$WKR" sed 's/ length(\$3) == 64 \&\&//'
+refuses "a webkit-reference that accepts a hash of any length" webkit_reference_uploads_only_the_listing "$m"
 exit "$fail"
