@@ -1,0 +1,13 @@
+# Tab-separated: version, short, pkg, url, sha256, pkg_bytes, expanded_bytes, min_os.
+# A version's CLTools_Executables row comes first: `longboat clt install` builds its product from that row
+# alone, and `--system` hands every row's pkg, in this order, to Apple's installer.
+#
+# Apple. "Command Line Tools (OS X 10.9)" 6.2, software-update product 041-84772, posted 2019-10-22, as
+# listed on 2026-11-29 in Apple's own 10.9 catalog,
+# https://swscan.apple.com/content/catalogs/others/index-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz
+# Served by swcdn.apple.com with no login. On OS X 10.9 both pkgs pass `pkgutil --check-signature` as
+# "signed Apple Software", which `longboat clt install` checks again every time. The catalog's own Digest
+# values are not these files' sha1, so the sha256 is ours, from the 2026-11-29 download. expanded_bytes is
+# the unpacked Payload (du -sk × 1024). Older 10.9 CLTs (5.0 through 6.1) are no longer in the catalog.
+6.2	clt6-2	CLTools_Executables_OSX109	https://swcdn.apple.com/content/downloads/52/38/041-84772-A_3Q6IYQ9NMX/qoztgaj2s53szwqkvg68ntwpa675qaef2q/CLTools_Executables_OSX109.pkg	a12fdfe0b9d518cd6d781d45ce5f6b9c938b5039dda90de97fe45b69c5b20f04	77104527	218095616	10.9
+6.2	clt6-2	DevSDK_OSX109	https://swcdn.apple.com/content/downloads/52/38/041-84772-A_3Q6IYQ9NMX/qoztgaj2s53szwqkvg68ntwpa675qaef2q/DevSDK_OSX109.pkg	798543c74952b7b09165d28611782eb2270f5e8c34456d0f39da28026f6aed35	30147980	196296704	10.9

@@ -1,0 +1,13 @@
+# Tab-separated: version, short, url, sha256, dmg_bytes, expanded_bytes, min_os.
+#
+# Apple's Xcode, as redistributed by the Internet Archive: the only copies of an Xcode that runs on 10.9
+# that a script can fetch without an Apple ID. Two Archive items of each version agree with each other,
+# but their sha1 is not the one xcodereleases.com lists for Apple's original download: the Archive's are
+# Apple's 2019 re-signed images (Xcode.app signed "Oct 4, 2019"). So the sha256 is ours, from the
+# 2026-11-29 download, and provenance rests on Apple's signature, which `longboat xcode install` checks
+# on the unpacked Xcode.app every time: codesign --verify --deep -R='anchor apple'. Both passed it on
+# OS X 10.9 on 2026-11-29. expanded_bytes is Xcode.app (du -sk × 1024). min_os is Apple's minimum.
+#
+# 6.2: archive.org items xcode-6.2 and xcode-6.2_202510, sha1 d11fb7e1d37445b5ece9252a60c251fd23de03c5;
+#      xcodereleases.com lists 01944eb7… for Apple's original.
+6.2	xcode6-2	https://archive.org/download/xcode-6.2/Xcode_6.2.dmg	e44e76198152364e062e92ff2a4753c05946074f5d5e66060af079fec00d8732	2699970727	4236550144	10.9.4
