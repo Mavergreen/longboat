@@ -199,7 +199,7 @@ linux_job_smokes_the_tarball() {
   # platform: sdk list and sdk fetch were proved on a stock ubuntu:24.04 given curl, xz and perl's shasum, which
   #           ubuntu-latest has, so the smoke holds the tarball to them
   followed_by "$T/smoke" '"$lb" sdk list > "$x/sdks"' \
-    'grep -qx "10.9 sdk109 available" "$x/sdks" && grep -qx "11.3 sdk113 available" "$x/sdks" || {' \
+    'grep -qx "10.9 sdk-10-9 available" "$x/sdks" && grep -qx "11.3 sdk-11-3 available" "$x/sdks" || {' \
     || { echo "the tarball step must run sdk list and want 10.9 and 11.3 available" >&2; return 1; }
   # spec: shipyard's fetch_sdk.sh (v1.0.545) -- the opted-in 10.9 SDK is a sibling carrying SDKSettings.json
   followed_by "$T/smoke" 'sdk="$("$lb" sdk fetch 10.9 --into "$RUNNER_TEMP/sdk")"' \

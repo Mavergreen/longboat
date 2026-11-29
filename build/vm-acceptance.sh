@@ -9,7 +9,7 @@ set -eu
 pkg=$1 ver=$2
 MG=/usr/local/mavergreen
 lb=$MG/bin/longboat
-sdk=$MG/sdk109/SDKs/MacOSX10.9.sdk
+sdk=$MG/sdk-10-9/SDKs/MacOSX10.9.sdk
 # platform: the family's base component installs the mavergreen helper at /usr/local/bin, outside the prefix
 helper=/usr/local/bin/mavergreen
 
@@ -34,7 +34,7 @@ grep -qx '10.9     available  available' list.out || fail "list does not offer 1
 
 step "longboat sdk list"
 "$lb" sdk list | tee list.out
-grep -qx '10.9 sdk109 available' list.out || fail "sdk list does not offer 10.9 as available"
+grep -qx '10.9 sdk-10-9 available' list.out || fail "sdk list does not offer 10.9 as available"
 
 step "longboat media list"
 "$lb" media list | tee list.out
@@ -49,12 +49,12 @@ printf '%s\n' '{"CanonicalName":"macosx10.9","MaximumDeploymentTarget":"10.9","V
   | cmp -s - "$sdk/SDKSettings.json" || fail "$sdk/SDKSettings.json is missing or is not shipyard's"
 [ -f "$sdk/usr/include/stdio.h" ] || fail "no $sdk/usr/include/stdio.h"
 "$lb" sdk list | tee list.out
-grep -qx '10.9 sdk109 installed' list.out || fail "sdk list does not say 10.9 is installed"
+grep -qx '10.9 sdk-10-9 installed' list.out || fail "sdk list does not say 10.9 is installed"
 
 step "sudo longboat sdk uninstall 10.9"
 sudo "$lb" sdk uninstall 10.9
-[ ! -e "$MG/sdk109" ] || fail "$MG/sdk109 is left behind"
-! pkgutil --pkgs | grep -qx 'dev\.mavergreen\.longboat\.sdk109' || fail "the sdk109 receipt is left behind"
+[ ! -e "$MG/sdk-10-9" ] || fail "$MG/sdk-10-9 is left behind"
+! pkgutil --pkgs | grep -qx 'dev\.mavergreen\.longboat\.sdk-10-9' || fail "the sdk-10-9 receipt is left behind"
 
 step "sudo mavergreen uninstall longboat"
 sudo "$helper" uninstall longboat

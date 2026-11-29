@@ -1,0 +1,1 @@
+SDKs now install under hyphenated names such as sdk-10-9 and sdk-11-3, and one installed earlier as sdk109 or sdk113 stays where it is, beside the new one.

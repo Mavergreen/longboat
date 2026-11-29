@@ -206,7 +206,7 @@ jobs:
           [ "$rc" -eq 2 ] && grep -q 'longboat sdk install needs macOS for now' "$x/err" \
             || { echo "::error::sdk install 10.9 exited $rc on Linux, want 2 and 'longboat sdk install needs macOS for now'"; exit 1; }
           "$lb" sdk list > "$x/sdks"
-          grep -qx "10.9 sdk109 available" "$x/sdks" && grep -qx "11.3 sdk113 available" "$x/sdks" \
+          grep -qx "10.9 sdk-10-9 available" "$x/sdks" && grep -qx "11.3 sdk-11-3 available" "$x/sdks" \
             || { echo "::error::sdk list does not offer 10.9 and 11.3"; exit 1; }
           sdk="$("$lb" sdk fetch 10.9 --into "$RUNNER_TEMP/sdk")"
           want="$RUNNER_TEMP/sdk/with-sdk-settings-json/MacOSX10.9.sdk"

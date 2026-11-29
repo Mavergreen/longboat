@@ -27,7 +27,11 @@ lb_offered() {
         apin="$(shipyard_sdk_pin "$a")" || continue
         [ "$apin" = "$pin" ] && { arch="$a"; break; }
       done
-      short="sdk$(printf '%s' "$ver" | tr -d .)"
+      # spec: shipyard's sdk-pins.sh shipyard_sdk_short -- the short name is shipyard's to give, never derived here
+      short="$(shipyard_sdk_short "$ver")" || {
+        echo "longboat: the shipyard scripts in $LONGBOAT_SHIPYARD_DIR give no short name for SDK $ver" >&2
+        exit 1
+      }
       rc=0
       sh "$LONGBOAT_SHIPYARD_DIR/product-name.sh" identifier "$short" >/dev/null || rc=$?
       case "$rc" in

@@ -14,7 +14,7 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/longboat-sdk-uninstall.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 fail=0
 
-echo "sdk109 dev.mavergreen.longboat.sdk109 longboat" > "$T/registry"
+echo "sdk-10-9 dev.mavergreen.longboat.sdk-10-9 longboat" > "$T/registry"
 MAVERGREEN_PRODUCT_NAMES="$T/registry"
 LONGBOAT_ROOT="$T/root"
 export MAVERGREEN_PRODUCT_NAMES LONGBOAT_ROOT
@@ -33,8 +33,8 @@ check() {
 }
 
 MG="$T/root/usr/local/mavergreen"
-installed() { mkdir -p "$MG/sdk109/SDKs/MacOSX10.9.sdk" && : > "$MG/sdk109/mavergreen.plist"; }
-not_installed() { rm -rf "$MG/sdk109"; }
+installed() { mkdir -p "$MG/sdk-10-9/SDKs/MacOSX10.9.sdk" && : > "$MG/sdk-10-9/mavergreen.plist"; }
+not_installed() { rm -rf "$MG/sdk-10-9"; }
 # spec: src/uninstall.sh lb_sdk_dependents -- product <name> <link target> installs a product whose SDKs is a
 #       link to <link target>, as clang-22's is
 product() { mkdir -p "$MG/$1" && : > "$MG/$1/mavergreen.plist" && rm -f "$MG/$1/SDKs" && ln -s "$2" "$MG/$1/SDKs"; }
@@ -50,7 +50,7 @@ uninstall() {
 test_uninstall_runs_the_installed_helper() {
   installed
   uninstall "$T/as-root" 10.9
-  [ "$rc" -eq 0 ] && [ "$(cat "$T/helper.argv" 2>/dev/null)" = "uninstall sdk109" ] \
+  [ "$rc" -eq 0 ] && [ "$(cat "$T/helper.argv" 2>/dev/null)" = "uninstall sdk-10-9" ] \
     || { echo "exit $rc, helper argv '$(cat "$T/helper.argv" 2>/dev/null)', stderr '$(cat "$T/err")'" >&2; return 1; }
 }
 
@@ -84,18 +84,18 @@ test_uninstall_off_macos_is_refused() {
     || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
 }
 
-# spec: src/uninstall.sh lb_sdk_dependents -- clang-22's and swift's toolchains link their SDKs into sdk109
+# spec: src/uninstall.sh lb_sdk_dependents -- clang-22's and swift's toolchains link their SDKs into sdk-10-9
 #       (shipyard's conventions skill), so uninstalling it would leave a link that fails later, in a build; it
 #       refuses while any installed product's tree has a link resolving into the SDK, naming each product and
 #       how to remove it, and removes nothing
 test_uninstall_refuses_while_a_product_links_in() {
   installed
-  product clang-22 ../sdk109/SDKs
-  product swift /usr/local/mavergreen/sdk109/SDKs/MacOSX10.9.sdk
+  product clang-22 ../sdk-10-9/SDKs
+  product swift /usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk
   uninstall "$T/as-root" 10.9
   rm -rf "$MG/clang-22" "$MG/swift"
   [ "$rc" -eq 1 ] && [ ! -f "$T/helper.argv" ] || { echo "exit $rc, helper argv '$(cat "$T/helper.argv" 2>/dev/null)'" >&2; return 1; }
-  printf '%s\n' "longboat: the 10.9 SDK is in use: these products link into sdk109, so remove them first:" \
+  printf '%s\n' "longboat: the 10.9 SDK is in use: these products link into sdk-10-9, so remove them first:" \
     "  sudo mavergreen uninstall clang-22" "  sudo mavergreen uninstall swift" | cmp - "$T/err" >&2 \
     || { cat "$T/err" >&2; return 1; }
 }
@@ -107,10 +107,10 @@ test_uninstall_ignores_other_links() {
   mkdir -p "$MG/other/lib" "$MG/var/longboat"
   product clang-22 ../other/lib
   ln -s ../nowhere "$MG/clang-22/dangling"
-  ln -s ../../sdk109/SDKs "$MG/var/longboat/SDKs"
+  ln -s ../../sdk-10-9/SDKs "$MG/var/longboat/SDKs"
   uninstall "$T/as-root" 10.9
   rm -rf "$MG/clang-22" "$MG/other" "$MG/var"
-  [ "$rc" -eq 0 ] && [ "$(cat "$T/helper.argv" 2>/dev/null)" = "uninstall sdk109" ] \
+  [ "$rc" -eq 0 ] && [ "$(cat "$T/helper.argv" 2>/dev/null)" = "uninstall sdk-10-9" ] \
     || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
 }
 

@@ -47,7 +47,7 @@ test_has_the_reference_sections() {
 
 test_names_the_paths_and_old_forms() {
   render > "$T/page" || return 1
-  for w in /usr/local/mavergreen/sdk109/SDKs/MacOSX10.9.sdk /usr/local/mavergreen/var/longboat \
+  for w in /usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk /usr/local/mavergreen/var/longboat \
       "longboat install" "longboat fetch installer" "longboat verify installer" "--auth-header-env"; do
     grep -qF -- "$w" "$T/page" || { echo "the manual page does not name $w" >&2; return 1; }
   done
