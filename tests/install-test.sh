@@ -340,6 +340,42 @@ test_pkg_only_builds_26_1_as_shipped() {
   cmp "$T/src261/MacOSX26.1.sdk/SDKSettings.json" "$T/p261/$f" >&2
 }
 
+# spec: src/install.sh lb_install --as -- install-products provisions today's clang22 its sdk109 with
+#       `longboat sdk install 10.9 --as sdk109` until every released toolchain requires the new name (shipyard
+#       QUEUE #174 step 5): the pkg is that registered earlier name's product, at its own tree
+test_pkg_only_as_an_earlier_name() {
+  { cat "$T/with-sdk-10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"; } > "$T/with-old"
+  rm -rf "$T/distas" "$T/as-x"
+  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-old" sh "$LB" sdk install 10.9 --as sdk109 --pkg-only "$T/distas" 2>"$T/aserr")" \
+    || { cat "$T/aserr" >&2; return 1; }
+  pkg="$T/distas/sdk109-20261012.1.pkg"
+  [ "$out" = "$pkg" ] || { echo "install 10.9 --as sdk109 printed '$out', want $pkg" >&2; return 1; }
+  pkgutil --expand "$pkg" "$T/as-x" || return 1
+  comp="$(grep -l 'identifier="dev\.mavergreen\.longboat\.sdk109"' "$T"/as-x/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "no component PackageInfo names dev.mavergreen.longboat.sdk109" >&2; return 1; }
+  gzip -dc "$(dirname "$comp")/Payload" | cpio -it 2>/dev/null \
+    | grep -qx './usr/local/mavergreen/sdk109/SDKs/MacOSX10.9.sdk/usr/include/stdio.h' \
+    || { echo "the sdk109 payload lacks MacOSX10.9.sdk's stdio.h" >&2; return 1; }
+}
+
+# spec: src/install.sh lb_as_ok -- --as takes only a registered name of that version: its own short name, or the
+#       earlier name (sdk and the version without dots); never another version's, an unregistered one, or another
+#       product's, and nothing is built
+test_as_refuses_other_names() {
+  { cat "$T/with-sdk-10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"
+    echo "sdk113 dev.mavergreen.longboat.sdk113 longboat"; echo "clang22 dev.mavergreen.clang.clang22 clang-22"; } > "$T/with-others"
+  for n in sdk113 sdk108 clang22 ""; do
+    rm -rf "$T/asbad"
+    rc=0
+    MAVERGREEN_PRODUCT_NAMES="$T/with-others" sh "$LB" sdk install 10.9 --as "$n" --pkg-only "$T/asbad" >"$T/asout" 2>"$T/aserr" || rc=$?
+    [ "$rc" -eq 2 ] && [ ! -s "$T/asout" ] && [ ! -e "$T/asbad" ] \
+      || { echo "--as '$n' exited $rc, stdout '$(cat "$T/asout")', stderr '$(cat "$T/aserr")'" >&2; return 1; }
+  done
+  rc=0
+  sh "$LB" sdk install 10.9 --as >/dev/null 2>"$T/aserr" || rc=$?
+  [ "$rc" -eq 2 ] && grep -q 'usage: longboat sdk install <version> \[--as NAME\] \[--pkg-only DIR\]' "$T/aserr"
+}
+
 # spec: src/longboat lb_moved -- the old form announces itself on stderr and leaves stdout exactly as the
 #       new form prints it, so a caller capturing the path gets only the path
 test_old_install_form_keeps_stdout() {
@@ -354,7 +390,7 @@ for t in test_shipyard_copy_holds_what_it_calls test_install_needs_root test_pkg
     test_pkg_only_shows_four_steps test_failing_step_shows_its_output \
     test_installer_failure_fails_install test_installer_success_prints_installed_path \
     test_home_untouched test_install_failure_leaves_nothing test_root_install_failure_leaves_installed_sdk test_missing_version_exits_2 test_pkg_stamps_longboats_time_not_the_cwds \
-    test_sdk_name test_pkg_title_10_9 test_pkg_only_builds_11_3 test_pkg_only_builds_26_1_as_shipped test_old_install_form_keeps_stdout; do
+    test_sdk_name test_pkg_title_10_9 test_pkg_only_builds_11_3 test_pkg_only_builds_26_1_as_shipped test_pkg_only_as_an_earlier_name test_as_refuses_other_names test_old_install_form_keeps_stdout; do
   check "$t"
 done
 exit "$fail"

@@ -12,6 +12,7 @@
 .Nm longboat
 .Cm sdk install
 .Ar version
+.Op Fl \-as Ar NAME
 .Op Fl \-pkg\-only Ar DIR
 .Nm longboat
 .Cm sdk uninstall
@@ -76,7 +77,7 @@ or not known
 One line per SDK version offered:
 .Ar version short-name
 .Cm installed | available .
-.It Nm Cm sdk install Ar version Op Fl \-pkg\-only Ar DIR
+.It Nm Cm sdk install Ar version Oo Fl \-as Ar NAME Oc Op Fl \-pkg\-only Ar DIR
 Fetch the version's pinned SDK, check it against its SHA-256, build it into a package and install it.
 Needs root and macOS.
 Prints only the installed SDK's path on standard output, so
@@ -87,6 +88,12 @@ With
 builds the package into
 .Ar DIR
 instead, without root, and prints its path.
+.Fl \-as Ar NAME
+installs the SDK as
+.Ar NAME ,
+the name an earlier Longboat gave it, such as
+.Ql sdk109 ,
+for a toolchain that still requires that name.
 .It Nm Cm sdk uninstall Ar version
 Remove the installed SDK, with the
 .Ic mavergreen

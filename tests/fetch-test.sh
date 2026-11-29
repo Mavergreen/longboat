@@ -76,13 +76,13 @@ test_fetch_on_broken_shipyard_is_not_unknown() {
 
 test_help_on_stdout() {
   sh "$LB" --help >"$T/help" 2>"$T/helperr" || return 1
-  [ ! -s "$T/helperr" ] && grep -q 'install <version> \[--pkg-only DIR\]' "$T/help"
+  [ ! -s "$T/helperr" ] && grep -q 'install <version> \[--as NAME\] \[--pkg-only DIR\]' "$T/help"
 }
 
 test_usage_error_on_stderr() {
   rc=0
   sh "$LB" bogus >"$T/uout" 2>"$T/uerr" || rc=$?
-  [ "$rc" -eq 2 ] && [ ! -s "$T/uout" ] && grep -q 'install <version> \[--pkg-only DIR\]' "$T/uerr"
+  [ "$rc" -eq 2 ] && [ ! -s "$T/uout" ] && grep -q 'install <version> \[--as NAME\] \[--pkg-only DIR\]' "$T/uerr"
 }
 
 # spec: src/longboat lb_sdk, sdk_usage -- the sdk word carries only its own verbs; misuse prints

@@ -1,7 +1,8 @@
 #!/bin/sh
 # platform: macOS-only -- ditto stages the SDK, and the copied shipyard scripts build the pkg with stevedore, and installer installs it
 #   usage: . install.sh     (sourced; needs sdks.sh, progress.sh, fetch.sh and LONGBOAT_SHIPYARD_DIR)
-#          lb_install <version> [--pkg-only DIR]
+#          lb_install <version> [--as NAME] [--pkg-only DIR]
+#          lb_as_ok <version> <short> <name>   0 when <version> may install as <name> (see --as below)
 # spec: tests/install-test.sh -- test_install_needs_root, test_home_untouched, test_pkg_only_builds_conformant_pkg:
 #       install fetches, stages the SDK as its own product tree, builds the pkg with shipyard's copied
 #       scripts, and installs it as root; the cache is under /usr/local/mavergreen/var/longboat as root, never $HOME.
@@ -45,17 +46,19 @@ lb_shipyard_version() {
 }
 
 lb_install() {
-  _lb_ver="" _lb_pkgonly=""
+  _lb_ver="" _lb_pkgonly="" _lb_as="" _lb_as_set=""
   while [ $# -gt 0 ]; do
     case "$1" in
-      --pkg-only) [ $# -ge 2 ] && [ -n "$2" ] || { echo "usage: longboat sdk install <version> [--pkg-only DIR]" >&2; return 2; }
+      --pkg-only) [ $# -ge 2 ] && [ -n "$2" ] || { echo "usage: longboat sdk install <version> [--as NAME] [--pkg-only DIR]" >&2; return 2; }
         _lb_pkgonly="$2"; shift 2 ;;
-      -*) echo "usage: longboat sdk install <version> [--pkg-only DIR]" >&2; return 2 ;;
-      *) [ -z "$_lb_ver" ] || { echo "usage: longboat sdk install <version> [--pkg-only DIR]" >&2; return 2; }
+      --as) [ $# -ge 2 ] || { echo "usage: longboat sdk install <version> [--as NAME] [--pkg-only DIR]" >&2; return 2; }
+        _lb_as="$2" _lb_as_set=1; shift 2 ;;
+      -*) echo "usage: longboat sdk install <version> [--as NAME] [--pkg-only DIR]" >&2; return 2 ;;
+      *) [ -z "$_lb_ver" ] || { echo "usage: longboat sdk install <version> [--as NAME] [--pkg-only DIR]" >&2; return 2; }
         _lb_ver="$1"; shift ;;
     esac
   done
-  [ -n "$_lb_ver" ] || { echo "usage: longboat sdk install <version> [--pkg-only DIR]" >&2; return 2; }
+  [ -n "$_lb_ver" ] || { echo "usage: longboat sdk install <version> [--as NAME] [--pkg-only DIR]" >&2; return 2; }
   _lb_line="$(lb_lookup "$_lb_ver")" || {
     [ $? -eq 1 ] || return 1
     echo "longboat: no SDK for version '$_lb_ver'; offered: $(lb_offered_versions)" >&2
@@ -63,6 +66,16 @@ lb_install() {
   }
   set -- $_lb_line
   _lb_short="$2" _lb_arch="$3" _lb_sdkdir="$4"
+  if [ -n "$_lb_as_set" ]; then
+    _lb_rc=0
+    lb_as_ok "$_lb_ver" "$_lb_short" "$_lb_as" || _lb_rc=$?
+    case "$_lb_rc" in
+      0) _lb_short="$_lb_as" ;;
+      1) echo "longboat: the $_lb_ver SDK cannot install as '$_lb_as'; it installs as $_lb_short, or as its registered earlier name" >&2
+         return 2 ;;
+      *) return 1 ;;
+    esac
+  fi
 
   if [ -z "$_lb_pkgonly" ] && [ "$(id -u)" -ne 0 ]; then
     echo "longboat: installing an SDK needs root: sudo longboat sdk install $_lb_ver" >&2
@@ -103,6 +116,24 @@ lb_install() {
   trap - EXIT HUP INT TERM
   rm -rf "$_lb_work"
   return "$_lb_rc"
+}
+
+# spec: tests/install-test.sh test_pkg_only_as_an_earlier_name, test_as_refuses_other_names -- --as names a
+#       registered product of that version: its own short name, or the name it had before shipyard's
+#       shipyard_sdk_short (sdk and the version without dots, so sdk109), which install-products still
+#       provisions for today's clang22; the earlier form goes when shipyard drops sdk109 and sdk113 (its
+#       QUEUE #174 step 5). Return 1 when <name> is not one, 2 when the registry cannot answer.
+lb_as_ok() {
+  _lb_old="sdk$(printf '%s' "$1" | tr -d .)"
+  [ "$3" = "$2" ] || [ "$3" = "$_lb_old" ] || return 1
+  _lb_arc=0
+  sh "$LONGBOAT_SHIPYARD_DIR/product-name.sh" identifier "$3" >/dev/null 2>&1 || _lb_arc=$?
+  case "$_lb_arc" in
+    0) return 0 ;;
+    1) return 1 ;;
+    *) echo "longboat: the shipyard scripts in $LONGBOAT_SHIPYARD_DIR cannot say whether $3 is registered" >&2
+       return 2 ;;
+  esac
 }
 
 # spec: tests/install-test.sh -- test_sdk_name: the name Apple gave the OS at that version, "macOS" from 10.12

@@ -70,7 +70,7 @@ lb_installmedia() {
 
 sdk_usage() {
   echo "usage: longboat sdk list"
-  echo "       longboat sdk install <version> [--pkg-only DIR]"
+  echo "       longboat sdk install <version> [--as NAME] [--pkg-only DIR]"
   echo "       longboat sdk uninstall <version>"
   echo "       longboat sdk fetch <version> --into DIR"
 }
@@ -82,6 +82,7 @@ sdk_help() {
   list       each SDK version Longboat offers, and whether it is installed
   install    build <version>'s SDK into a pkg and install it, as root, then print the SDK's path;
              with --pkg-only DIR, build the pkg into DIR instead, without root
+             with --as NAME, install it as NAME, the SDK's earlier registered name (sdk109)
   uninstall  remove <version>'s installed SDK, as root
   fetch      put <version>'s SDK in DIR, without root and without installing it
 
