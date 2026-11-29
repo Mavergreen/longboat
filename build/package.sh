@@ -37,9 +37,13 @@ LIBEXEC="$P/libexec/longboat"
 mkdir -p "$P/bin" "$LIBEXEC"
 cp src/longboat "$P/bin/longboat"
 chmod 755 "$P/bin/longboat"
-for f in sdks.sh progress.sh fetch.sh install.sh uninstall.sh; do
-  cp "src/$f" "$LIBEXEC/$f"
+for f in src/*.sh; do
+  cp "$f" "$LIBEXEC/${f#src/}"
 done
+# spec: src/devtools.sh lb_dt_pins -- Longboat's own Xcode and CLT pins
+mkdir -p "$LIBEXEC/pins"
+cp xcode/pins.tsv "$LIBEXEC/pins/xcode.tsv"
+cp clt/pins.tsv "$LIBEXEC/pins/clt.tsv"
 # spec: docs/longboat.1 -- the manual page goes where the mavergreen helper links share/man from
 mkdir -p "$P/share/man/man1"
 cp docs/longboat.1 "$P/share/man/man1/longboat.1"

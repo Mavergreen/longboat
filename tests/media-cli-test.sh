@@ -17,7 +17,7 @@ check() {
 #       argument per line, and exits 7, so each test sees the arguments and the status pass through
 mkdir -p "$T/lb/bin" "$T/lb/libexec/longboat" "$T/empty-shipyard"
 cp "$root/src/longboat" "$T/lb/bin/longboat"
-for f in sdks.sh progress.sh fetch.sh install.sh uninstall.sh; do
+for f in $(cd "$root/src" && ls *.sh); do
   cp "$root/src/$f" "$T/lb/libexec/longboat/$f"
 done
 cat > "$T/lb/libexec/longboat/installmedia" <<EOF

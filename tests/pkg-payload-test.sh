@@ -28,10 +28,17 @@ check() {
 
 test_payload_has_cli() {
   [ -f "$L/bin/longboat" ] || return 1
-  for f in sdks.sh progress.sh fetch.sh install.sh uninstall.sh VERSION SOURCE_DATE_EPOCH; do
+  for f in $(cd "$root/src" && ls *.sh) VERSION SOURCE_DATE_EPOCH; do
     [ -f "$L/libexec/longboat/$f" ] || return 1
   done
   [ "$(cat "$L/libexec/longboat/VERSION")" = "$ver" ]
+}
+
+# spec: src/devtools.sh lb_dt_pins -- the pkg ships Longboat's own Xcode and CLT pins, unchanged, where
+#       devtools.sh looks for them
+test_payload_has_devtools_pins() {
+  cmp -s "$L/libexec/longboat/pins/xcode.tsv" "$root/xcode/pins.tsv" \
+    && cmp -s "$L/libexec/longboat/pins/clt.tsv" "$root/clt/pins.tsv"
 }
 
 # spec: docs/longboat.1 -- the pkg ships the manual page where the mavergreen helper links share/man from
@@ -117,6 +124,7 @@ test_shipped_set_installs() {
 }
 
 check test_payload_has_cli
+check test_payload_has_devtools_pins
 check test_payload_has_manpage
 check test_payload_has_installmedia
 check test_base_is_the_packaging_shipyards

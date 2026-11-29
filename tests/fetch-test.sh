@@ -266,7 +266,7 @@ test_runs_through_symlink() {
   mkdir -p "$T/farm/bin" "$T/farm/longboat/bin"
   cp "$LB" "$T/farm/longboat/bin/longboat"
   mkdir -p "$T/farm/longboat/libexec/longboat"
-  cp "$root"/src/sdks.sh "$root"/src/progress.sh "$root"/src/fetch.sh "$root"/src/install.sh "$root"/src/uninstall.sh "$T/farm/longboat/libexec/longboat/"
+  cp "$root"/src/*.sh "$T/farm/longboat/libexec/longboat/"
   ln -s ../longboat/bin/longboat "$T/farm/bin/longboat"
   sh "$T/farm/bin/longboat" --help >/dev/null 2>&1 && sh "$T/farm/bin/longboat" sdk list | grep -qx '10.9 sdk10-9 available'
 }

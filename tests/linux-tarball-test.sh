@@ -35,7 +35,7 @@ stage() {
     R="$B/longboat-stage/root"
     L="$R/usr/local/mavergreen/longboat/libexec/longboat"
     list="bin/longboat=$root/src/longboat"
-    for f in sdks.sh progress.sh fetch.sh install.sh uninstall.sh; do
+    for f in $(cd "$root/src" && ls *.sh); do
       list="$list
 libexec/longboat/$f=$root/src/$f"
     done

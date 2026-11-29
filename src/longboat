@@ -3,7 +3,8 @@
 #   usage: longboat list                     both jobs, one row per OS X version
 #          longboat sdk list|install|uninstall|fetch ...     the sourced libraries beside this script
 #          longboat media list|fetch|verify ...              exec libexec/longboat/installmedia
-#          longboat --help [sdk | media] | sdk --help | media --help
+#          longboat xcode|clt list|install|uninstall|fetch ...  Xcodes and Command Line Tools for Mavericks
+#          longboat --help [sdk | media | xcode | clt] | <noun> --help
 #          the old forms (install, fetch, fetch installer, verify installer) run as their new forms
 set -eu
 SELF_PATH="$0"
@@ -30,15 +31,17 @@ export MAVERGREEN_PROGRESS
 LB_INSTALL_SH="$LIBEXEC/install.sh"
 . "$LIBEXEC/install.sh"
 . "$LIBEXEC/uninstall.sh"
+. "$LIBEXEC/devtools.sh"
 
 usage() {
   echo "usage: longboat list"
-  { sdk_usage; media_usage; } | sed 's/^usage: /       /'
-  echo "       longboat --help | longboat sdk --help | longboat media --help"
+  { sdk_usage; media_usage; xcode_usage; clt_usage; } | sed 's/^usage: /       /'
+  echo "       longboat --help | longboat <sdk | media | xcode | clt> --help"
 }
 
 help() {
-  echo "Longboat gets you an SDK, or install media, for a particular OS X."
+  echo "Longboat gets you an SDK, or install media, for a particular OS X, and the Xcode and"
+  echo "Command Line Tools that run on Mavericks."
   echo
   usage
   cat <<'EOF'
@@ -46,6 +49,8 @@ help() {
   list    each OS X version Longboat knows, and what it can do for it: an SDK, install media, or both
   sdk     install an SDK on this Mac, remove it, or fetch it into a directory
   media   fetch install media into a directory, checked against its pins, or check an image you have
+  xcode   install an Xcode that runs on Mavericks, remove it, or fetch it into a directory
+  clt     install Apple's Command Line Tools for Mavericks, remove them, or fetch them into a directory
 
 See man longboat.
 EOF
@@ -108,7 +113,7 @@ lb_sdk_list() {
 # platform: install and uninstall build and remove a .pkg with installer and pkgutil, which only macOS has
 lb_macos_only() {
   [ "$(uname -s)" = Darwin ] || {
-    echo "longboat sdk $1 needs macOS for now: it builds and installs a .pkg" >&2
+    echo "longboat ${2:-sdk} $1 needs macOS for now: it builds and installs a .pkg" >&2
     exit 2
   }
 }
@@ -136,6 +141,81 @@ lb_sdk() {
       sdk_help ;;
     *)
       sdk_usage >&2
+      exit 2 ;;
+  esac
+}
+
+xcode_usage() {
+  echo "usage: longboat xcode list"
+  echo "       longboat xcode install <version> [--pkg-only DIR]"
+  echo "       longboat xcode uninstall <version>"
+  echo "       longboat xcode fetch <version> --into DIR"
+}
+
+xcode_help() {
+  xcode_usage
+  cat <<'EOF'
+
+  list       each Xcode version Longboat offers, and whether it is installed
+  install    check Apple's signature on <version>'s Xcode, build it into a pkg and install it, as
+             root, then print where it is; with --pkg-only DIR, build the pkg into DIR instead
+  uninstall  remove <version>'s installed Xcode, as root
+  fetch      put <version>'s .dmg in DIR, checked against its pin, without root; also on Linux
+
+An installed Xcode is at /usr/local/mavergreen/xcode<v>/Xcode.app, where <v> is the version with
+each dot a hyphen (6.2's is xcode6-2). Use it with
+DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer. Longboat never runs
+xcode-select and never touches /Applications. See man longboat.
+EOF
+}
+
+clt_usage() {
+  echo "usage: longboat clt list"
+  echo "       longboat clt install <version> [--pkg-only DIR] [--system [--reinstall]]"
+  echo "       longboat clt uninstall <version>"
+  echo "       longboat clt fetch <version> --into DIR"
+}
+
+clt_help() {
+  clt_usage
+  cat <<'EOF'
+
+  list       each Command Line Tools version Longboat offers, and whether it is installed
+  install    check Apple's signature on <version>'s Command Line Tools, build them into a pkg and
+             install it, as root, then print where they are; with --pkg-only DIR, build the pkg
+             into DIR instead
+             with --system, hand Apple's own pkgs, checked, to Apple's installer instead, which puts
+             them in /Library/Developer/CommandLineTools and /usr/include; that is not a Mavergreen
+             product, and it stops if a Command Line Tools is already installed, unless --reinstall
+  uninstall  remove <version>'s installed Command Line Tools product, as root
+  fetch      put <version>'s pkgs in DIR, checked against their pins, without root; also on Linux
+
+Installed as a product, they are at /usr/local/mavergreen/clt<v>/CommandLineTools (6.2's is
+clt6-2). Use them with DEVELOPER_DIR=/usr/local/mavergreen/clt6-2/CommandLineTools, and an SDK for
+headers. See man longboat.
+EOF
+}
+
+# spec: tests/devtools-test.sh -- lb_devtool <kind> <verb> ...: xcode and clt share every verb but install
+lb_devtool() {
+  _lb_kind="$1"
+  shift
+  case "${1:-}" in
+    list)
+      [ $# -eq 1 ] || { "${_lb_kind}_usage" >&2; exit 2; }
+      lb_dt_list "$_lb_kind" ;;
+    fetch)
+      shift
+      lb_dt_fetch_cli "$_lb_kind" "$@" ;;
+    uninstall)
+      lb_macos_only uninstall "$_lb_kind"
+      shift
+      lb_dt_uninstall "$_lb_kind" "$@" ;;
+    --help|-h)
+      [ $# -eq 1 ] || { "${_lb_kind}_usage" >&2; exit 2; }
+      "${_lb_kind}_help" ;;
+    *)
+      "${_lb_kind}_usage" >&2
       exit 2 ;;
   esac
 }
@@ -230,12 +310,17 @@ case "${1:-}" in
   media)
     shift
     lb_media "$@" ;;
+  xcode|clt)
+    _lb_noun="$1"
+    shift
+    lb_devtool "$_lb_noun" "$@" ;;
   --help|-h)
     [ $# -le 2 ] || { usage >&2; exit 2; }
     case "${2-}" in
       "") [ $# -eq 1 ] || { usage >&2; exit 2; }; help ;;
       sdk) lb_sdk --help ;;
       media) lb_media --help ;;
+      xcode|clt) lb_devtool "$2" --help ;;
       *) usage >&2; exit 2 ;;
     esac ;;
   *)

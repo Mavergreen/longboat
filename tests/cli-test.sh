@@ -19,7 +19,7 @@ check() {
 #       as the two lines the real one prints today, and anything else records its argv and exits 7
 mkdir -p "$T/lb/bin" "$T/lb/libexec/longboat"
 cp "$root/src/longboat" "$T/lb/bin/longboat"
-for f in sdks.sh progress.sh fetch.sh install.sh uninstall.sh; do
+for f in $(cd "$root/src" && ls *.sh); do
   cp "$root/src/$f" "$T/lb/libexec/longboat/$f"
 done
 cat > "$T/lb/libexec/longboat/installmedia" <<EOF
