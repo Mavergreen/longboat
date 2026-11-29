@@ -126,7 +126,7 @@ test_space_refuses_with_the_number() {
   chmod 755 "$T/bin/lowdisk/df"
   rc=0
   PATH="$T/bin/lowdisk:$PATH" dt lb_dt_space 6000000000 "$T"
-  [ "$rc" -eq 1 ] && grep -q "needs 18 GB free in $T, has 1 GB" "$T/err" \
+  [ "$rc" -eq 1 ] && grep -q "needs 24 GB free in $T, has 1 GB" "$T/err" \
     || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
 }
 

@@ -12,7 +12,7 @@
 #          lb_dt_list <kind>            <version> <short> installed|available, one per offered version
 #          lb_dt_fetch <kind> <ver> <dir> [first]  fetch and verify every file of <ver> (or only its first)
 #                                       into <dir>, printing each path
-#          lb_dt_space <expanded_bytes> <dir>...  0 when every <dir> has 3 times <expanded_bytes> free
+#          lb_dt_space <expanded_bytes> <dir>...  0 when every <dir> has 4 times <expanded_bytes> free
 #          lb_dt_min_os <what> <min_os> 0 when this Mac's OS X is <min_os> or later
 #          lb_dt_uninstall <kind> <ver> runs the installed mavergreen helper's uninstall for <ver>'s product
 # spec: tests/devtools-test.sh -- Longboat owns these pins, as it owns installmedia's, since no family build
@@ -119,8 +119,9 @@ lb_dt_fetch_cli() {
   lb_dt_fetch "$_lb_k" "$1" "$3"
 }
 
-# spec: tests/devtools-test.sh test_space_refuses_with_the_number -- the .dmg, the unpacked tree and the pkg
-#       staging can all exist at once, so it asks for 3 times the expanded size, in decimal GB
+# spec: tests/devtools-test.sh test_space_refuses_with_the_number -- the .dmg, the unpacked tree, the pkg
+#       staging, and the copy set_install_floor.sh unpacks of each part to read it can all exist at once, so it
+#       asks for 4 times the expanded size, in decimal GB
 lb_dt_space() {
   _lb_exp="$1"
   shift
@@ -129,7 +130,7 @@ lb_dt_space() {
     while [ ! -d "$_lb_probe" ]; do _lb_probe="$(dirname "$_lb_probe")"; done
     _lb_avail="$(df -Pk "$_lb_probe" | tail -n 1 | awk '{ print $4 }')"
     _lb_msg="$(awk -v e="$_lb_exp" -v a="$_lb_avail" 'BEGIN {
-        need = 3 * e; have = a * 1024
+        need = 4 * e; have = a * 1024
         if (have >= need) exit 0
         g = need / 1e9; ng = (g == int(g)) ? g : int(g) + 1
         printf "%d %d\n", ng, int(have / 1e9); exit 1 }')" && continue
@@ -209,24 +210,70 @@ lb_dt_prepare() {
   export STEVEDORE_CACHE
 }
 
-# spec: tests/xcode-install-test.sh test_pkg_only_builds_xcode_pkg -- lb_dt_pkg <work> <short> <name> <id> <lbver>
-#       stages <work>/root as the product <short> and builds <work>/component.pkg, then removes <work>/root,
-#       since an Xcode's tree is gigabytes and the component now holds it
+# lb_dt_bytes <path>: its size on disk in bytes, which is never less than what a BOM counts for it
+lb_dt_bytes() { du -sk "$1" | awk '{ printf "%.0f\n", $1 * 1024 }'; }
+
+# spec: tests/xcode-install-test.sh test_large_xcode_splits_into_parts, test_a_subtree_over_the_limit_refuses --
+#       lb_dt_split <work> <rel>: a pkg's BOM records its payload's size in 32 bits, so a component holds at most
+#       4 GiB. While <work>/root is over the limit, move the largest directory under <work>/root/<rel> into a part
+#       root, <work>/part-<N>/, N from 2, first that has room (shipyard's ruling: split by subtree, disjoint
+#       parts). Refuses when one directory alone is over the limit, or when the rest still is.
+#       LONGBOAT_PART_BYTES lowers the limit, for tests; it can only make parts smaller.
+lb_dt_split() {
+  _lb_lim=4000000000
+  case "${LONGBOAT_PART_BYTES:-}" in ''|*[!0-9]*) ;; *) [ "$LONGBOAT_PART_BYTES" -lt "$_lb_lim" ] && _lb_lim="$LONGBOAT_PART_BYTES" ;; esac
+  _lb_n=1
+  [ "$(lb_dt_bytes "$1/root")" -gt "$_lb_lim" ] || return 0
+  [ -d "$1/root/$2" ] || { echo "longboat: $2 is over the $_lb_lim-byte part limit and has nothing to split off" >&2; return 1; }
+  for _lb_d in $(cd "$1/root/$2" && for _lb_c in */; do printf '%s %s\n' "$(du -sk "$_lb_c" | cut -f1)" "${_lb_c%/}"; done \
+      | sort -k1,1nr -k2 | awk '{ print $2 }'); do
+    [ "$(lb_dt_bytes "$1/root")" -gt "$_lb_lim" ] || break
+    _lb_sz="$(lb_dt_bytes "$1/root/$2/$_lb_d")"
+    [ "$_lb_sz" -le "$_lb_lim" ] || { echo "longboat: $2/$_lb_d alone is over the $_lb_lim-byte part limit" >&2; return 1; }
+    _lb_k=2 _lb_to=""
+    while [ "$_lb_k" -le "$_lb_n" ]; do
+      if [ $(($(lb_dt_bytes "$1/part-$_lb_k") + _lb_sz)) -le "$_lb_lim" ]; then _lb_to="$_lb_k"; break; fi
+      _lb_k=$((_lb_k + 1))
+    done
+    [ -n "$_lb_to" ] || { _lb_n=$((_lb_n + 1)); _lb_to="$_lb_n"; }
+    mkdir -p "$1/part-$_lb_to/$2" && mv "$1/root/$2/$_lb_d" "$1/part-$_lb_to/$2/" || return 1
+  done
+  [ "$(lb_dt_bytes "$1/root")" -le "$_lb_lim" ] || { echo "longboat: what is left outside $2 is over the $_lb_lim-byte part limit" >&2; return 1; }
+}
+
+# spec: tests/xcode-install-test.sh test_pkg_only_builds_xcode_pkg -- lb_dt_pkg <work> <short> <name> <id> <lbver> [<rel>]
+#       stages <work>/root as the product <short>, splits it at <rel> if it is over a component's limit
+#       (lb_dt_split), and builds <work>/component.pkg and a scriptless <work>/part-<N>.pkg, identifier
+#       <id>.part-<N>, per part; each tree is removed once its component holds it, since an Xcode is gigabytes
 lb_dt_pkg() {
   sh "$LONGBOAT_SHIPYARD_DIR/stage_product.sh" --stage "$1/root" --product "$2" --name "$3" \
     --version "$5" --scripts-out "$1/scripts" || return 1
+  if [ -n "${6:-}" ]; then lb_dt_split "$1" "$6" || return 1; fi
   sh "$LONGBOAT_SHIPYARD_DIR/build_component_pkg.sh" --root "$1/root" --identifier "$4" --version "$5" \
-    --install-location / --scripts "$1/scripts" --out "$1/component.pkg" || return 1
+    --install-location / --scripts "$1/scripts" --out "$1/component.pkg" >/dev/null || return 1
   rm -rf "$1/root"
+  _lb_k=2
+  while [ -d "$1/part-$_lb_k" ]; do
+    sh "$LONGBOAT_SHIPYARD_DIR/build_component_pkg.sh" --root "$1/part-$_lb_k" --identifier "$4.part-$_lb_k" \
+      --version "$5" --install-location / --out "$1/part-$_lb_k.pkg" >/dev/null || return 1
+    rm -rf "$1/part-$_lb_k"
+    _lb_k=$((_lb_k + 1))
+  done
 }
 
 # spec: lb_dt_floor <work> <short> <title> <id> <lbver> <base> -- the product archive
-#       <work>/<short>-<lbver>.pkg with the family's 10.9.5 floor, then removes <work>/component.pkg
+#       <work>/<short>-<lbver>.pkg with the family's 10.9.5 floor, from <work>/component.pkg and then each
+#       <work>/part-<N>.pkg in order, then removes them
 lb_dt_floor() {
-  sh "$LONGBOAT_SHIPYARD_DIR/set_install_floor.sh" --identifier "$4" --title "$3" \
-    --component "$1/component.pkg" --out "$1/$2-$5.pkg" --min-os 10.9.5 \
-    --base-version "$6" --require-scripts || return 1
-  rm -f "$1/component.pkg"
+  set -- "$@" --component "$1/component.pkg"
+  _lb_k=2
+  while [ -f "$1/part-$_lb_k.pkg" ]; do set -- "$@" --component "$1/part-$_lb_k.pkg"; _lb_k=$((_lb_k + 1)); done
+  _lb_fw="$1" _lb_fs="$2" _lb_ft="$3" _lb_fi="$4" _lb_fv="$5" _lb_fb="$6"
+  shift 6
+  sh "$LONGBOAT_SHIPYARD_DIR/set_install_floor.sh" --identifier "$_lb_fi" --title "$_lb_ft" \
+    "$@" --out "$_lb_fw/$_lb_fs-$_lb_fv.pkg" --min-os 10.9.5 \
+    --base-version "$_lb_fb" --require-scripts || return 1
+  rm -f "$_lb_fw/component.pkg" "$_lb_fw"/part-*.pkg
 }
 
 # spec: lb_dt_deliver <n> <work> <short> <lbver> <pkgonly>: with --pkg-only, move the pkg there and print its

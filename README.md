@@ -71,7 +71,7 @@ use it with: DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Dev
 its first use may ask you to run: sudo xcodebuild -license
 ```
 
-Longboat never runs `xcode-select` and never accepts Apple's licence for you. It needs about 13 GB free
+Longboat never runs `xcode-select` and never accepts Apple's licence for you. It needs about 17 GB free
 while it works.
 
 Apple's Command Line Tools 6.2 for Mavericks come straight from Apple's software-update service:

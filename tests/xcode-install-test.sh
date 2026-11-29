@@ -34,6 +34,11 @@ printf '#!/bin/sh\necho Xcode\n' > "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
 chmod 755 "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
 # spec: src/devtools.sh lb_dt_unlink -- Apple's Xcode holds hard links, which the family's pkg builder refuses
 ln "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode" "$T/dmgsrc/Xcode.app/Contents/MacOS/xcode-link"
+# spec: src/devtools.sh lb_dt_split -- two platforms of 40 KB each, so a 50000-byte part limit needs two parts
+for p in One Two; do
+  mkdir -p "$T/dmgsrc/Xcode.app/Contents/Developer/Platforms/$p.platform"
+  dd if=/dev/zero of="$T/dmgsrc/Xcode.app/Contents/Developer/Platforms/$p.platform/blob" bs=1000 count=40 2>/dev/null
+done
 hdiutil create -quiet -srcfolder "$T/dmgsrc" -volname Xcode -format UDZO -ov "$T/served/Xcode_6.2.dmg"
 SHA=$(shasum -a 256 < "$T/served/Xcode_6.2.dmg" | cut -c1-64)
 printf '6.2\txcode6-2\tfile://%s\t%s\t%s\t%s\t10.9.4\n' "$T/served/Xcode_6.2.dmg" "$SHA" \
@@ -131,6 +136,60 @@ test_space_checked_before_download() {
     || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
 }
 
+# components <pkg>: each component's identifier, in the archive's Distribution order, one per line
+components() {
+  rm -rf "$T/expanded"
+  pkgutil --expand "$1" "$T/expanded" || return 1
+  sed -n 's/.*<pkg-ref id="\([^"]*\)".*/\1/p' "$T/expanded/Distribution" | awk '!seen[$0]++'
+}
+
+# comp_files <identifier>: that component's payload, from the last expanded archive
+comp_files() {
+  c="$(grep -l "identifier=\"$1\"" "$T"/expanded/*.pkg/PackageInfo | head -1)"
+  [ -n "$c" ] || return 1
+  gzip -dc "$(dirname "$c")/Payload" | cpio -it 2>/dev/null
+}
+
+# spec: src/devtools.sh lb_dt_split, shipyard's ruling -- an Xcode over the BOM's 4 GiB per-component cap is split
+#       by subtree into <identifier>.part-<N> components, N from 2, each under the limit, with no scripts and
+#       disjoint payloads whose union is the whole tree; the first component keeps the product's identity
+test_large_xcode_splits_into_parts() {
+  rc=0
+  PATH="$T/bin/codesign-ok:$PATH" LONGBOAT_PART_BYTES=50000 sh "$LB" xcode install 6.2 --pkg-only "$T/dist split" \
+    >"$T/out" 2>"$T/err" || rc=$?
+  [ "$rc" -eq 0 ] || { echo "exit $rc, err '$(tail -n 20 "$T/err")'" >&2; return 1; }
+  ids="$(components "$T/dist split/xcode6-2-20261129.1.pkg")" || return 1
+  [ "$ids" = "dev.mavergreen.base
+dev.mavergreen.longboat.xcode6-2
+dev.mavergreen.longboat.xcode6-2.part-2
+dev.mavergreen.longboat.xcode6-2.part-3" ] || { echo "components: $ids" >&2; return 1; }
+  main="$(comp_files dev.mavergreen.longboat.xcode6-2 | grep -v '/$' | sort)"
+  p2="$(comp_files dev.mavergreen.longboat.xcode6-2.part-2 | sort)"
+  p3="$(comp_files dev.mavergreen.longboat.xcode6-2.part-3 | sort)"
+  A=./usr/local/mavergreen/xcode6-2/Xcode.app/Contents
+  printf '%s\n' "$main" | grep -qx "$A/Info.plist" && printf '%s\n' "$main" | grep -qx ./usr/local/mavergreen/xcode6-2/mavergreen.plist \
+    || { echo "main lacks Info.plist or the manifest: $main" >&2; return 1; }
+  printf '%s\n%s\n' "$p2" "$p3" | grep -qx "$A/Developer/Platforms/One.platform/blob" \
+    && printf '%s\n%s\n' "$p2" "$p3" | grep -qx "$A/Developer/Platforms/Two.platform/blob" \
+    || { echo "parts lack a platform: $p2 / $p3" >&2; return 1; }
+  ! printf '%s\n' "$main" | grep -q 'Platforms/.*blob' || { echo "main still holds a platform" >&2; return 1; }
+  for f in $(printf '%s\n%s\n' "$p2" "$p3" | grep blob); do
+    [ "$(printf '%s\n%s\n' "$p2" "$p3" | grep -cx "$f")" -eq 1 ] || { echo "$f is in two parts" >&2; return 1; }
+  done
+  for part in part-2 part-3; do
+    d="$(dirname "$(grep -l "identifier=\"dev.mavergreen.longboat.xcode6-2.$part\"" "$T"/expanded/*.pkg/PackageInfo)")"
+    [ ! -d "$d/Scripts" ] || { echo "$part carries scripts" >&2; return 1; }
+  done
+}
+
+test_a_subtree_over_the_limit_refuses() {
+  rc=0
+  PATH="$T/bin/codesign-ok:$PATH" LONGBOAT_PART_BYTES=30000 sh "$LB" xcode install 6.2 --pkg-only "$T/dist toobig" \
+    >"$T/out" 2>"$T/err" || rc=$?
+  [ "$rc" -eq 1 ] && grep -q 'One.platform alone is over the' "$T/err" && [ -z "$(ls "$T/dist toobig"/*.pkg 2>/dev/null)" ] \
+    || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
+}
+
 test_unknown_version() {
   xi "$T/bin/codesign-ok" 4.6 --pkg-only "$T/dist4"
   [ "$rc" -eq 2 ] && grep -q "no Xcode for version '4.6'" "$T/err" || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
@@ -144,7 +203,8 @@ test_install_is_macos_only() {
 
 for t in test_pkg_only_builds_xcode_pkg test_pkg_only_is_conformant test_codesign_is_asked_for_apple \
   test_signature_failure_leaves_nothing test_install_needs_root test_install_prints_how_to_use_it \
-  test_space_checked_before_download test_unknown_version test_install_is_macos_only; do
+  test_space_checked_before_download test_large_xcode_splits_into_parts test_a_subtree_over_the_limit_refuses \
+  test_unknown_version test_install_is_macos_only; do
   check "$t"
 done
 exit "$fail"

@@ -78,7 +78,8 @@ lb_xcode_build() {
   _lb_app="$_lb_xw/root/usr/local/mavergreen/$_lb_short/Xcode.app"
   lb_step_run 3 "copying Xcode.app out of the image" lb_xcode_copy "$1" "$_lb_xw" "$_lb_app" || return 1
   lb_step_run 4 "checking Apple's signature" lb_xcode_signature "$_lb_app" || return 1
-  lb_step_run 5 "building the Xcode pkg" lb_dt_pkg "$_lb_xw" "$_lb_short" "Xcode $_lb_ver" "$_lb_id" "$_lb_lbver" || return 1
+  lb_step_run 5 "building the Xcode pkg" lb_dt_pkg "$_lb_xw" "$_lb_short" "Xcode $_lb_ver" "$_lb_id" "$_lb_lbver" \
+    "usr/local/mavergreen/$_lb_short/Xcode.app/Contents/Developer/Platforms" || return 1
   lb_step_run 6 "adding the install floor" lb_dt_floor "$_lb_xw" "$_lb_short" "Xcode $_lb_ver (installed by Longboat)" \
     "$_lb_id" "$_lb_lbver" "$_lb_base" || return 1
   lb_dt_deliver 7 "$_lb_xw" "$_lb_short" "$_lb_lbver" "$_lb_pkgonly"
