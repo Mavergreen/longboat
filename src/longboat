@@ -38,7 +38,7 @@ LB_INSTALL_SH="$LIBEXEC/install.sh"
 usage() {
   echo "usage: longboat list"
   { sdk_usage; media_usage; xcode_usage; clt_usage; } | sed 's/^usage: /       /'
-  echo "       longboat --help | longboat <sdk | media | xcode | clt> --help"
+  echo "       longboat --help | longboat sdk --help | longboat media --help | longboat xcode --help | longboat clt --help"
 }
 
 help() {

@@ -35,6 +35,33 @@
 .Cm media verify
 .Ar version
 .Ar image
+.Nm longboat
+.Cm xcode list
+.Nm longboat
+.Cm xcode install
+.Ar version
+.Op Fl \-pkg\-only Ar DIR
+.Nm longboat
+.Cm xcode uninstall
+.Ar version
+.Nm longboat
+.Cm xcode fetch
+.Ar version
+.Fl \-into Ar DIR
+.Nm longboat
+.Cm clt list
+.Nm longboat
+.Cm clt install
+.Ar version
+.Op Fl \-pkg\-only Ar DIR
+.Op Fl \-system Op Fl \-reinstall
+.Nm longboat
+.Cm clt uninstall
+.Ar version
+.Nm longboat
+.Cm clt fetch
+.Ar version
+.Fl \-into Ar DIR
 .Sh DESCRIPTION
 .Nm
 does two jobs, each for a particular OS X version such as 10.6, 10.9 or 11.3:
@@ -49,12 +76,18 @@ downloads that version's install media to this machine, held to its pins, for bu
 machine from.
 .El
 .Pp
+It also installs the Xcode
+.Pq Cm xcode
+and Apple's Command Line Tools
+.Pq Cm clt
+that run on Mavericks, each checked against Apple's own signature.
+.Pp
 .Nm
 is an unofficial community tool, not affiliated with Apple.
 SDKs are fetched from third-party mirrors onto your own machine and never redistributed.
 .Pp
 Each word has its own help:
-.Dl longboat \-\-help | longboat sdk \-\-help | longboat media \-\-help
+.Dl longboat \-\-help | longboat sdk \-\-help | longboat media \-\-help | longboat xcode \-\-help | longboat clt \-\-help
 .Ql longboat \-\-help sdk
 and
 .Ql longboat \-\-help media
@@ -119,6 +152,107 @@ and swiftc read.
 A second run with the same
 .Ar DIR
 uses what is there.
+.It Nm Cm xcode list
+Each Xcode version
+.Nm
+offers, with its short name and whether it is
+.Cm installed | available .
+Today that is 6.2, the last Xcode for Mavericks.
+.It Nm Cm xcode install Ar version Op Fl \-pkg\-only Ar DIR
+Check that there is room (three times the installed size), fetch the version's
+.Pa .dmg
+and check it against its SHA-256, copy its
+.Pa Xcode.app
+out, and check Apple's signature on the copy with
+.Ql codesign \-\-verify \-\-deep \-R='anchor apple' .
+Only then build the copy into a package as the product
+.Pa xcode Ns Ar v ,
+install it as root, and print where it is:
+.Pa /usr/local/mavergreen/xcode6-2/Xcode.app
+for 6.2.
+Use it with
+.Ql DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer ;
+its first use may ask for
+.Ql sudo xcodebuild \-license .
+.Nm
+never runs
+.Ic xcode-select ,
+never accepts Apple's licence for you, and never touches
+.Pa /Applications .
+With
+.Fl \-pkg\-only Ar DIR ,
+build the package into
+.Ar DIR
+and print its path, without root.
+Refuses on an OS X older than the Xcode needs.
+Needs macOS.
+.It Nm Cm xcode uninstall Ar version
+Remove the installed Xcode, with the
+.Ic mavergreen
+helper's
+.Cm uninstall .
+Needs root and macOS.
+.It Nm Cm xcode fetch Ar version Fl \-into Ar DIR
+Put the version's
+.Pa .dmg
+in
+.Ar DIR ,
+checked against its SHA-256, without root, and print its path.
+Apple's signature is checked only by
+.Cm install ,
+which needs macOS.
+.It Nm Cm clt list
+Each Command Line Tools version
+.Nm
+offers, as
+.Cm xcode list
+does.
+Today that is 6.2, the last for Mavericks, from Apple's own software-update service.
+.It Nm Cm clt install Ar version Oo Fl \-pkg\-only Ar DIR Oc Op Fl \-system Op Fl \-reinstall
+Fetch Apple's Command Line Tools package, check it against its SHA-256 and check that
+.Ql pkgutil \-\-check\-signature
+calls it signed Apple Software, then build its
+.Pa CommandLineTools
+tree into the product
+.Pa clt Ns Ar v
+and install it as root:
+.Pa /usr/local/mavergreen/clt6-2/CommandLineTools
+for 6.2.
+Use it with
+.Ql DEVELOPER_DIR=/usr/local/mavergreen/clt6-2/CommandLineTools ,
+and an SDK for headers, for example
+.Ql \-isysroot /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk .
+The product installs nothing outside its own tree, so not
+.Pa /usr/include .
+.Fl \-pkg\-only Ar DIR
+works as for
+.Cm xcode install .
+.Pp
+With
+.Fl \-system ,
+fetch and check both of Apple's packages, the tools and the headers, and only once both pass
+hand them unmodified to
+.Ic installer ,
+which puts them where Apple does,
+.Pa /Library/Developer/CommandLineTools
+and
+.Pa /usr/include ,
+with Apple's receipts.
+That is not a Mavergreen product: it has no manifest, mavergreen uninstall does not know it,
+and removing it is Apple's way, not
+.Nm Ns 's .
+It stops, naming the version, if a Command Line Tools is already installed, unless
+.Fl \-reinstall
+is given.
+Only on OS X 10.9, and as root.
+.It Nm Cm clt uninstall Ar version
+Remove the installed Command Line Tools product, as
+.Cm xcode uninstall
+does.
+.It Nm Cm clt fetch Ar version Fl \-into Ar DIR
+Put the version's packages in
+.Ar DIR ,
+checked against their SHA-256, without root, and print their paths.
 .It Nm Cm media list
 One line per version whose install media
 .Nm
@@ -181,8 +315,11 @@ names holds a download's
 header.
 .It Ev TMPDIR
 Where
-.Cm sdk install
-builds its package.
+.Cm sdk install ,
+.Cm xcode install
+and
+.Cm clt install
+build their packages.
 .El
 .Sh FILES
 .Bl -tag -width Ds
@@ -194,10 +331,17 @@ Each SDK has its own tree,
 .Pa /usr/local/mavergreen/sdk Ns Ar version ,
 its version with each dot a hyphen; 11.3's is
 .Pa /usr/local/mavergreen/sdk11-3/SDKs/MacOSX11.3.sdk .
+.It Pa /usr/local/mavergreen/xcode6-2/Xcode.app
+Xcode 6.2, once installed.
+.It Pa /usr/local/mavergreen/clt6-2/CommandLineTools
+The Command Line Tools 6.2 product, once installed.
 .It Pa /usr/local/mavergreen/var/longboat
 Where
-.Cm sdk install
-keeps the SDK downloads it has checked, and the stevedore it builds packages with.
+.Cm sdk install ,
+.Cm xcode install
+and
+.Cm clt install
+keep the downloads they have checked, and the stevedore they build packages with.
 .It Pa /usr/local/mavergreen/longboat
 .Nm
 itself, on a Mac.
@@ -219,7 +363,11 @@ A usage error, an unknown version, a command that needs root or macOS run withou
 On Linux,
 .Cm list ,
 .Cm sdk list ,
-.Cm sdk fetch
+.Cm sdk fetch ,
+.Cm xcode list ,
+.Cm xcode fetch ,
+.Cm clt list ,
+.Cm clt fetch
 and every
 .Cm media
 command work.

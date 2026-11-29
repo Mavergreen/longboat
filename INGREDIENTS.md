@@ -10,6 +10,7 @@ Longboat is **its own upstream**: it is versioned `YYYYMMDD.N` and nothing exter
 | MacOSX10.9 SDK pin | lives in shipyard's `sdk-pins.sh` | n/a here: Longboat ships shipyard's pin | follows shipyard |
 | Go toolchain (Mavergreen/golang-126's go126-cross pkg; `build/install-go.sh` puts it in place in CI through shipyard's `fetch_product_pkg.sh`) | `components/golang/version` | ✅ | releases: the pin is declared state |
 | Install-media pins (Mac OS X 10.9.5's `InstallESD.dmg`, 10.6 retail disc packages) | `installmedia/pins/*` | ❌ untrackable: frozen Apple artifacts | compensates: whole-file or package-level content pins, checked by `installmedia.Check`; a new pin is a deliberate commit, and releases |
+| Xcode and Command Line Tools pins (Xcode 6.2's `.dmg`, CLT 6.2's two pkgs) | `xcode/pins.tsv`, `clt/pins.tsv` | ❌ untrackable: frozen Apple artifacts | compensates: SHA-256 pins, plus Apple's signature checked on every install; a new pin is a deliberate commit, and releases |
 
 Go modules: none (neither `installmedia/go.mod` nor `build/reprotar/go.mod` has any requires).
 
@@ -62,6 +63,8 @@ of the pinned shipyard instead: `tests/no-shipyard-copies-test.sh` (its by-sha c
 - golang: components/golang/version
 - installesd-pin: installmedia/pins/installesd-10.9.tsv
 - snowleopard-pins: installmedia/pins/snowleopard-packages.sha256
+- xcode-pins: xcode/pins.tsv
+- clt-pins: clt/pins.tsv
 
 ## Versioning
 

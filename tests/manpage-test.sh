@@ -38,6 +38,14 @@ test_names_every_help_command() {
   done < "$T/commands"
 }
 
+# spec: .superpowers/specs/2026-11-29-longboat-xcode-design.md -- shipyard's condition for clt install --system:
+#       the page says plainly that it is not a Mavergreen product and that mavergreen uninstall does not know it
+test_clt_system_disclaims() {
+  render > "$T/page" || return 1
+  grep -q 'not a Mavergreen product' "$T/page" && grep -q 'mavergreen uninstall does not know' "$T/page" \
+    || { echo "the page does not disclaim clt install --system" >&2; return 1; }
+}
+
 test_has_the_reference_sections() {
   render > "$T/page" || return 1
   for s in NAME SYNOPSIS DESCRIPTION COMMANDS "MEDIA SOURCES" "EXIT STATUS" FILES ENVIRONMENT COMPATIBILITY "SEE ALSO"; do
@@ -78,7 +86,7 @@ test_docs_use_the_new_forms() {
   done
 }
 
-for t in test_page_exists test_names_every_help_command test_has_the_reference_sections \
+for t in test_page_exists test_names_every_help_command test_clt_system_disclaims test_has_the_reference_sections \
     test_names_the_paths_and_old_forms test_lints_clean test_cross_references_exist test_docs_use_the_new_forms; do
   check "$t"
 done
