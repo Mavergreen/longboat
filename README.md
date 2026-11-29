@@ -68,7 +68,7 @@ never in `/Applications`, and prints where it is and how to use it:
 ```
 /usr/local/mavergreen/xcode6-2/Xcode.app
 use it with: DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer
-its first use may ask you to run: sudo xcodebuild -license
+its first use may ask you to run: sudo /usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license
 ```
 
 Longboat never runs `xcode-select` and never accepts Apple's licence for you. It needs about 17 GB free

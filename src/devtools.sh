@@ -97,13 +97,27 @@ lb_dt_need() {
 
 # spec: tests/devtools-test.sh test_fetch_prints_the_verified_path, test_fetch_rejects_a_bad_cached_file --
 #       shipyard's verified fetch: a cached file is checked again, and one that fails is deleted
+#       A cached file that fails its pin is deleted by shipyard; it is then downloaded afresh, once, in the same
+#       run (test_fetch_replaces_a_bad_cached_file). shipyard downloads into .<name>.XXXXXX beside it: one left by
+#       an interrupted run is swept once a day old, since a live download keeps touching its file
+#       (test_fetch_sweeps_stale_partial_downloads), and this run's own is removed if it is interrupted.
 lb_dt_fetch() {
   lb_dt_need "$1" "$2" >/dev/null || return
+  mkdir -p "$3" || return 1
   (
     . "$LONGBOAT_SHIPYARD_DIR/mavericks_fetch.sh"
     lb_dt_files "$1" "$2" | if [ "${4:-}" = first ]; then head -n 1; else cat; fi | while read -r _lb_url _lb_sha; do
       _lb_name="${_lb_url##*/}"
-      shipyard_fetch_verified "$_lb_url" "$_lb_sha" "$3" "$_lb_name" >&2 || exit 1
+      find "$3" -maxdepth 1 -type f -name ".$_lb_name.*" -mtime +0 -exec rm -f {} + 2>/dev/null
+      _lb_before="$(ls -a "$3" | grep -F ".$_lb_name." || true)"
+      trap 'ls -a "$3" | grep -F ".$_lb_name." | grep -vxF "$_lb_before" | while IFS= read -r _lb_t; do rm -f "$3/$_lb_t"; done; exit 1' HUP INT TERM
+      if [ -f "$3/$_lb_name" ]; then
+        shipyard_fetch_verified "$_lb_url" "$_lb_sha" "$3" "$_lb_name" >&2 \
+          || shipyard_fetch_verified "$_lb_url" "$_lb_sha" "$3" "$_lb_name" >&2 || exit 1
+      else
+        shipyard_fetch_verified "$_lb_url" "$_lb_sha" "$3" "$_lb_name" >&2 || exit 1
+      fi
+      trap - HUP INT TERM
       printf '%s/%s\n' "$3" "$_lb_name"
     done
   )
@@ -179,7 +193,8 @@ lb_dt_uninstall() {
 #       what every install needs before its first step, as src/install.sh's lb_install finds it for an SDK:
 #       root unless --pkg-only, Longboat's own version and time to stamp the pkg with, the pinned shipyard
 #       version as its base, the product's identifier, and the cache. Sets _lb_lbver, _lb_base, _lb_id and
-#       _lb_cache; exit 2 on a usage-level problem, 1 when the registry cannot answer.
+#       _lb_cache, and makes the caller's _lb_pkgonly absolute; exit 2 on a usage-level problem, 1 when the
+#       registry cannot answer.
 lb_dt_prepare() {
   if [ -z "$4" ] && [ "$(id -u)" -ne 0 ]; then
     echo "longboat: installing $(lb_dt_what "$1" "$2") needs root: sudo longboat $1 install $2" >&2
@@ -202,7 +217,9 @@ lb_dt_prepare() {
   export SOURCE_DATE_EPOCH
   _lb_id="$(sh "$LONGBOAT_SHIPYARD_DIR/product-name.sh" identifier "$3")" || return 1
   if [ -n "$4" ]; then
-    _lb_cache="$4/cache"
+    # spec: tests/clt-install-test.sh test_pkg_only_takes_a_relative_dir -- later steps change directory
+    mkdir -p "$4" && _lb_pkgonly="$(cd "$4" && pwd)" || return 1
+    _lb_cache="$_lb_pkgonly/cache"
   else
     _lb_cache="${LONGBOAT_ROOT:-}/usr/local/mavergreen/var/longboat"
   fi
@@ -225,8 +242,10 @@ lb_dt_split() {
   _lb_n=1
   [ "$(lb_dt_bytes "$1/root")" -gt "$_lb_lim" ] || return 0
   [ -d "$1/root/$2" ] || { echo "longboat: $2 is over the $_lb_lim-byte part limit and has nothing to split off" >&2; return 1; }
-  for _lb_d in $(cd "$1/root/$2" && for _lb_c in */; do printf '%s %s\n' "$(du -sk "$_lb_c" | cut -f1)" "${_lb_c%/}"; done \
-      | sort -k1,1nr -k2 | awk '{ print $2 }'); do
+  _lb_tab="$(printf '\t')"
+  (cd "$1/root/$2" && for _lb_c in */; do printf '%s\t%s\n' "$(du -sk "$_lb_c" | cut -f1)" "${_lb_c%/}"; done) \
+    | sort -t "$_lb_tab" -k1,1nr -k2 | cut -f2- > "$1/split.order" || return 1
+  while IFS= read -r _lb_d; do
     [ "$(lb_dt_bytes "$1/root")" -gt "$_lb_lim" ] || break
     _lb_sz="$(lb_dt_bytes "$1/root/$2/$_lb_d")"
     [ "$_lb_sz" -le "$_lb_lim" ] || { echo "longboat: $2/$_lb_d alone is over the $_lb_lim-byte part limit" >&2; return 1; }
@@ -237,7 +256,8 @@ lb_dt_split() {
     done
     [ -n "$_lb_to" ] || { _lb_n=$((_lb_n + 1)); _lb_to="$_lb_n"; }
     mkdir -p "$1/part-$_lb_to/$2" && mv "$1/root/$2/$_lb_d" "$1/part-$_lb_to/$2/" || return 1
-  done
+  done < "$1/split.order"
+  rm -f "$1/split.order"
   [ "$(lb_dt_bytes "$1/root")" -le "$_lb_lim" ] || { echo "longboat: what is left outside $2 is over the $_lb_lim-byte part limit" >&2; return 1; }
 }
 
@@ -246,6 +266,9 @@ lb_dt_split() {
 #       (lb_dt_split), and builds <work>/component.pkg and a scriptless <work>/part-<N>.pkg, identifier
 #       <id>.part-<N>, per part; each tree is removed once its component holds it, since an Xcode is gigabytes
 lb_dt_pkg() {
+  # spec: tests/xcode-install-test.sh test_large_xcode_splits_into_parts -- a part's directories are made fresh by
+  #       lb_dt_split, and must install world-readable whatever root's umask is
+  umask 022
   sh "$LONGBOAT_SHIPYARD_DIR/stage_product.sh" --stage "$1/root" --product "$2" --name "$3" \
     --version "$5" --scripts-out "$1/scripts" || return 1
   if [ -n "${6:-}" ]; then lb_dt_split "$1" "$6" || return 1; fi
@@ -301,4 +324,21 @@ lb_dt_deliver() {
 lb_dt_unlink() {
   find "$1" -type f -links +1 -exec sh -c '
     for f; do cp -p "$f" "$f.longboat-unlink" && mv -f "$f.longboat-unlink" "$f" || exit 1; done' sh {} +
+}
+
+# spec: tests/xcode-install-test.sh test_stale_work_dirs_are_swept -- lb_dt_workdir <kind>: a fresh work dir,
+#       ${TMPDIR}/longboat-<kind>.<pid>.XXXXXX. Before making it, any such dir whose run is gone (killed, so its
+#       trap never ran) is detached, if an image is still mounted in it, and removed.
+lb_dt_workdir() {
+  for _lb_old in "${TMPDIR:-/tmp}"/longboat-"$1".*.*; do
+    [ -d "$_lb_old" ] || continue
+    _lb_pid="${_lb_old##*/longboat-$1.}"; _lb_pid="${_lb_pid%%.*}"
+    case "$_lb_pid" in ''|*[!0-9]*) continue ;; esac
+    ! kill -0 "$_lb_pid" 2>/dev/null || continue
+    if [ -d "$_lb_old/mnt" ] && hdiutil info 2>/dev/null | grep -qF "$_lb_old/mnt"; then
+      hdiutil detach -quiet -force "$_lb_old/mnt" 2>/dev/null || continue
+    fi
+    rm -rf "$_lb_old"
+  done
+  mktemp -d "${TMPDIR:-/tmp}/longboat-$1.$$.XXXXXX"
 }

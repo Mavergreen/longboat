@@ -95,11 +95,32 @@ test_clt_fetch_gets_both_pkgs() {
 $T/d2/DevSDK_OSX109.pkg" ] || { echo "exit $rc, out '$(cat "$T/out")', err '$(cat "$T/err")'" >&2; return 1; }
 }
 
-test_fetch_rejects_a_bad_cached_file() {
+# spec: plan Review Focus 1 -- a bad cached file is never trusted: it is deleted and downloaded afresh, in the same run
+test_fetch_replaces_a_bad_cached_file() {
   mkdir -p "$T/d3" && echo tampered > "$T/d3/Xcode_6.2.dmg"
   lb xcode fetch 6.2 --into "$T/d3"
-  [ "$rc" -eq 1 ] && [ ! -e "$T/d3/Xcode_6.2.dmg" ] && grep -q 'not the pinned' "$T/err" \
+  [ "$rc" -eq 0 ] && cmp -s "$T/d3/Xcode_6.2.dmg" "$T/served/Xcode_6.2.dmg" && grep -q 'not the pinned' "$T/err" \
     || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+}
+
+test_fetch_refuses_a_bad_download() {
+  rc=0
+  mkdir -p "$T/badpins"
+  awk -F '\t' -v OFS='\t' '{ $4 = "0000000000000000000000000000000000000000000000000000000000000000"; print }' "$T/pins/xcode.tsv" > "$T/badpins/xcode.tsv"
+  LONGBOAT_PINS_DIR="$T/badpins" sh "$LB" xcode fetch 6.2 --into "$T/d3b" >"$T/out" 2>"$T/err" || rc=$?
+  [ "$rc" -eq 1 ] && [ ! -e "$T/d3b/Xcode_6.2.dmg" ] && grep -q 'not the pinned' "$T/err" \
+    || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+}
+
+# spec: src/devtools.sh lb_dt_fetch -- an interrupted download's temporary file (shipyard's .<name>.XXXXXX) is
+#       swept once it is a day old: a live download keeps touching its file
+test_fetch_sweeps_stale_partial_downloads() {
+  mkdir -p "$T/d6"
+  : > "$T/d6/.Xcode_6.2.dmg.OLDOLD"; touch -t 202001010000 "$T/d6/.Xcode_6.2.dmg.OLDOLD"
+  : > "$T/d6/.Xcode_6.2.dmg.NEWNEW"
+  lb xcode fetch 6.2 --into "$T/d6"
+  [ "$rc" -eq 0 ] && [ ! -e "$T/d6/.Xcode_6.2.dmg.OLDOLD" ] && [ -e "$T/d6/.Xcode_6.2.dmg.NEWNEW" ] \
+    || { echo "exit $rc, left: $(ls -a "$T/d6")" >&2; return 1; }
 }
 
 test_fetch_unknown_version() {
@@ -194,7 +215,7 @@ test_help_names_the_nouns() {
 
 for t in test_xcode_list_offers_registered_only test_list_says_installed test_list_fails_when_the_registry_cannot_answer \
   test_clt_list_one_line_per_version test_fetch_prints_the_verified_path test_clt_fetch_gets_both_pkgs \
-  test_fetch_rejects_a_bad_cached_file test_fetch_unknown_version test_fetch_usage test_fetch_works_off_macos \
+  test_fetch_replaces_a_bad_cached_file test_fetch_refuses_a_bad_download test_fetch_sweeps_stale_partial_downloads test_fetch_unknown_version test_fetch_usage test_fetch_works_off_macos \
   test_space_refuses_with_the_number test_space_passes_with_room test_min_os_refuses test_min_os_passes \
   test_uninstall_runs_the_helper test_uninstall_not_installed test_uninstall_needs_root test_uninstall_is_macos_only \
   test_help_names_the_nouns; do

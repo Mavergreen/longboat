@@ -12,7 +12,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 LB="$root/src/longboat"
 : "${SHIPYARD_SCRIPTS:=/usr/local/mavergreen/shipyard/share/cmake/MavericksShipyard/scripts}"
 
-T=$(mktemp -d "${TMPDIR:-/tmp}/longboat-clt.XXXXXX")
+T=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/longboat-clt.XXXXXX")" && pwd)
 trap 'rm -rf "$T"' EXIT
 fail=0
 # spec: the cache, work and output paths may hold spaces; pin URLs may not (tests/devtools-pins-test.sh)
@@ -172,6 +172,37 @@ test_reinstall_without_system_is_usage() {
   [ "$rc" -eq 2 ] && grep -q 'usage: longboat clt' "$T/err" || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
 }
 
+# spec: review Important 1 -- a relative --pkg-only DIR works, as an absolute one does
+test_pkg_only_takes_a_relative_dir() {
+  fresh
+  rc=0; : > "$T/installer.log"
+  (cd "$T" && PATH="$T/bin/user:$T/bin/stubs:$PATH" sh "$LB" clt install 6.2 --pkg-only "rel dist") >"$T/out" 2>"$T/err" || rc=$?
+  [ "$rc" -eq 0 ] && [ -f "$T/rel dist/clt6-2-20261129.1.pkg" ] && [ "$(tail -n 1 "$T/out")" = "$T/rel dist/clt6-2-20261129.1.pkg" ] \
+    || { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 5 "$T/err")'" >&2; return 1; }
+}
+
+# spec: review Minor 5 -- when Apple's installer fails partway, say which pkgs did install and how to finish
+test_system_reports_a_partial_install() {
+  fresh
+  mkdir -p "$T/bin/halfinstaller"
+  printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/installer.log"\ncase "$*" in *DevSDK*) echo "installer: failed" >&2; exit 1 ;; esac\n' "$T" > "$T/bin/halfinstaller/installer"
+  chmod 755 "$T/bin/halfinstaller/installer"
+  ci "$T/bin/halfinstaller" 6.2 --system
+  [ "$rc" -eq 1 ] && grep -q 'CLTools_Executables_OSX109.pkg is installed' "$T/err" && grep -q -- '--reinstall' "$T/err" \
+    || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
+}
+
+# spec: review Minor 8 -- --system needs room for every pkg it fetches, not only the first
+test_system_space_counts_every_pkg() {
+  fresh
+  mkdir -p "$T/bin/tightdisk"
+  printf '#!/bin/sh\necho "Filesystem 1024-blocks Used Available Capacity Mounted on"\necho "/dev/disk0s2 1000 400 600 40%% /"\n' > "$T/bin/tightdisk/df"
+  chmod 755 "$T/bin/tightdisk/df"
+  ci "$T/bin/tightdisk" 6.2 --system
+  [ "$rc" -eq 1 ] && grep -q 'GB free in' "$T/err" && [ ! -s "$T/installer.log" ] \
+    || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
+}
+
 test_system_needs_root() {
   fresh
   ci "$T/bin/user" 6.2 --system
@@ -182,7 +213,8 @@ for t in test_pkg_only_builds_clt_pkg test_pkg_only_is_conformant test_unsigned_
   test_product_install_prints_how_to_use_it test_system_installs_both_in_order \
   test_system_installs_nothing_when_devsdk_fails test_system_stops_over_an_existing_clt test_system_reinstall_proceeds \
   test_system_refuses_off_10_9 test_system_with_pkg_only_is_usage test_reinstall_without_system_is_usage \
-  test_system_needs_root; do
+  test_system_needs_root test_pkg_only_takes_a_relative_dir test_system_reports_a_partial_install \
+  test_system_space_counts_every_pkg; do
   check "$t"
 done
 exit "$fail"

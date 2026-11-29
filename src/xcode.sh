@@ -60,7 +60,7 @@ lb_xcode_install() {
   if [ -n "$_lb_pkgonly" ]; then lb_progress_init 6; else lb_progress_init 7; fi
   lb_step_run 1 "checking free space" lb_dt_space "$_lb_exp" "$_lb_cache" "${TMPDIR:-/tmp}" || return 1
   _lb_dmg="$(lb_step_show 2 "fetching Xcode $_lb_ver" lb_dt_fetch xcode "$_lb_ver" "$_lb_cache")" || return 1
-  _lb_xw="$(mktemp -d "${TMPDIR:-/tmp}/longboat-xcode.XXXXXX")" || return 1
+  _lb_xw="$(lb_dt_workdir xcode)" || return 1
   trap 'lb_xcode_cleanup' EXIT
   trap 'exit 1' HUP INT TERM
   _lb_rc=0
@@ -71,7 +71,8 @@ lb_xcode_install() {
   [ -z "$_lb_pkgonly" ] || return 0
   printf '/usr/local/mavergreen/%s/Xcode.app\n' "$_lb_short"
   printf 'use it with: DEVELOPER_DIR=/usr/local/mavergreen/%s/Xcode.app/Contents/Developer\n' "$_lb_short"
-  echo "its first use may ask you to run: sudo xcodebuild -license"
+  # spec: review Important 2 -- sudo drops DEVELOPER_DIR, so the hint names this Xcode's own xcodebuild
+  printf 'its first use may ask you to run: sudo /usr/local/mavergreen/%s/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license\n' "$_lb_short"
 }
 
 lb_xcode_build() {

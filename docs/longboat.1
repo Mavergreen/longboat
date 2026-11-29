@@ -173,7 +173,13 @@ for 6.2.
 Use it with
 .Ql DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer ;
 its first use may ask for
-.Ql sudo xcodebuild \-license .
+.Ql sudo /usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer/usr/bin/xcodebuild \-license ,
+naming that Xcode's own
+.Ic xcodebuild
+because
+.Ic sudo
+drops
+.Ev DEVELOPER_DIR .
 .Nm
 never runs
 .Ic xcode-select ,
@@ -183,7 +189,8 @@ With
 .Fl \-pkg\-only Ar DIR ,
 build the package into
 .Ar DIR
-and print its path, without root.
+and print its path, without root; the download and the package builder are kept in
+.Ar DIR Ns Pa /cache .
 Refuses on an OS X older than the Xcode needs.
 Needs macOS.
 .It Nm Cm xcode uninstall Ar version

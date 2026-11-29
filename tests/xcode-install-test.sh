@@ -10,7 +10,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 LB="$root/src/longboat"
 : "${SHIPYARD_SCRIPTS:=/usr/local/mavergreen/shipyard/share/cmake/MavericksShipyard/scripts}"
 
-T=$(mktemp -d "${TMPDIR:-/tmp}/longboat-xcode.XXXXXX")
+T=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/longboat-xcode.XXXXXX")" && pwd)
 trap 'hdiutil info | awk -v t="$T" "index(\$0, t) == 1 { print \$1 }" | while read -r d; do hdiutil detach -force "$d" >/dev/null 2>&1; done; rm -rf "$T"' EXIT
 fail=0
 # spec: the cache, work and output paths may hold spaces; pin URLs may not (tests/devtools-pins-test.sh)
@@ -34,8 +34,9 @@ printf '#!/bin/sh\necho Xcode\n' > "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
 chmod 755 "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
 # spec: src/devtools.sh lb_dt_unlink -- Apple's Xcode holds hard links, which the family's pkg builder refuses
 ln "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode" "$T/dmgsrc/Xcode.app/Contents/MacOS/xcode-link"
-# spec: src/devtools.sh lb_dt_split -- two platforms of 40 KB each, so a 50000-byte part limit needs two parts
-for p in One Two; do
+# spec: src/devtools.sh lb_dt_split -- three platforms of 40 KB each, one with a space in its name, so a
+#       50000-byte part limit needs three parts
+for p in One Two "Three Space"; do
   mkdir -p "$T/dmgsrc/Xcode.app/Contents/Developer/Platforms/$p.platform"
   dd if=/dev/zero of="$T/dmgsrc/Xcode.app/Contents/Developer/Platforms/$p.platform/blob" bs=1000 count=40 2>/dev/null
 done
@@ -124,7 +125,7 @@ test_install_prints_how_to_use_it() {
   xi "$T/bin/root:$T/bin/codesign-ok:$T/bin/installer-ok" 6.2
   [ "$rc" -eq 0 ] && [ "$(cat "$T/out")" = "/usr/local/mavergreen/xcode6-2/Xcode.app
 use it with: DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer
-its first use may ask you to run: sudo xcodebuild -license" ] \
+its first use may ask you to run: sudo /usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license" ] \
     || { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 10 "$T/err")'" >&2; return 1; }
   grep -q -- '-pkg .*xcode6-2-20261129.1.pkg -target /' "$T/installer.argv" || { echo "installer argv: $(cat "$T/installer.argv")" >&2; return 1; }
 }
@@ -155,28 +156,43 @@ comp_files() {
 #       disjoint payloads whose union is the whole tree; the first component keeps the product's identity
 test_large_xcode_splits_into_parts() {
   rc=0
-  PATH="$T/bin/codesign-ok:$PATH" LONGBOAT_PART_BYTES=50000 sh "$LB" xcode install 6.2 --pkg-only "$T/dist split" \
+  # spec: under root's umask 077 the parts' directories still install world-readable, as the main component's do
+  (umask 077; PATH="$T/bin/codesign-ok:$PATH" LONGBOAT_PART_BYTES=50000 sh "$LB" xcode install 6.2 --pkg-only "$T/dist split") \
     >"$T/out" 2>"$T/err" || rc=$?
   [ "$rc" -eq 0 ] || { echo "exit $rc, err '$(tail -n 20 "$T/err")'" >&2; return 1; }
   ids="$(components "$T/dist split/xcode6-2-20261129.1.pkg")" || return 1
   [ "$ids" = "dev.mavergreen.base
 dev.mavergreen.longboat.xcode6-2
 dev.mavergreen.longboat.xcode6-2.part-2
-dev.mavergreen.longboat.xcode6-2.part-3" ] || { echo "components: $ids" >&2; return 1; }
+dev.mavergreen.longboat.xcode6-2.part-3
+dev.mavergreen.longboat.xcode6-2.part-4" ] || { echo "components: $ids" >&2; return 1; }
   main="$(comp_files dev.mavergreen.longboat.xcode6-2 | grep -v '/$' | sort)"
   p2="$(comp_files dev.mavergreen.longboat.xcode6-2.part-2 | sort)"
   p3="$(comp_files dev.mavergreen.longboat.xcode6-2.part-3 | sort)"
+  p4="$(comp_files dev.mavergreen.longboat.xcode6-2.part-4 | sort)"
+  all="$(printf '%s\n%s\n%s\n%s\n' "$main" "$p2" "$p3" "$p4" | grep -v '/$' | sort)"
+  want="$(cd "$T/dmgsrc" && find Xcode.app -type f | sed 's|^|./usr/local/mavergreen/xcode6-2/|' | sort)"
+  missing="$(printf '%s\n' "$want" | while IFS= read -r f; do printf '%s\n' "$all" | grep -qxF "$f" || echo "$f"; done)"
+  [ -z "$missing" ] || { echo "the parts together lack: $missing" >&2; return 1; }
+  for part in part-2 part-3 part-4; do
+    kb="$(sed -n 's/.*installKBytes="\([0-9]*\)".*/\1/p' "$(grep -l "identifier=\"dev.mavergreen.longboat.xcode6-2.$part\"" "$T"/expanded/*.pkg/PackageInfo)")"
+    [ "$((kb * 1024))" -le 50000 ] || { echo "$part is $kb KB, over the limit" >&2; return 1; }
+    c="$(dirname "$(grep -l "identifier=\"dev.mavergreen.longboat.xcode6-2.$part\"" "$T"/expanded/*.pkg/PackageInfo)")"
+    bad="$(gzip -dc "$c/Payload" | cpio -itv 2>/dev/null | awk '/^d/ && $1 != "drwxr-xr-x"')"
+    [ -z "$bad" ] || { echo "$part has directories that are not 0755: $bad" >&2; return 1; }
+  done
   A=./usr/local/mavergreen/xcode6-2/Xcode.app/Contents
   printf '%s\n' "$main" | grep -qx "$A/Info.plist" && printf '%s\n' "$main" | grep -qx ./usr/local/mavergreen/xcode6-2/mavergreen.plist \
     || { echo "main lacks Info.plist or the manifest: $main" >&2; return 1; }
-  printf '%s\n%s\n' "$p2" "$p3" | grep -qx "$A/Developer/Platforms/One.platform/blob" \
-    && printf '%s\n%s\n' "$p2" "$p3" | grep -qx "$A/Developer/Platforms/Two.platform/blob" \
-    || { echo "parts lack a platform: $p2 / $p3" >&2; return 1; }
+  printf '%s\n%s\n%s\n' "$p2" "$p3" "$p4" | grep -qx "$A/Developer/Platforms/One.platform/blob" \
+    && printf '%s\n%s\n%s\n' "$p2" "$p3" "$p4" | grep -qx "$A/Developer/Platforms/Two.platform/blob" \
+    && printf '%s\n%s\n%s\n' "$p2" "$p3" "$p4" | grep -qx "$A/Developer/Platforms/Three Space.platform/blob" \
+    || { echo "parts lack a platform: $p2 / $p3 / $p4" >&2; return 1; }
   ! printf '%s\n' "$main" | grep -q 'Platforms/.*blob' || { echo "main still holds a platform" >&2; return 1; }
-  for f in $(printf '%s\n%s\n' "$p2" "$p3" | grep blob); do
-    [ "$(printf '%s\n%s\n' "$p2" "$p3" | grep -cx "$f")" -eq 1 ] || { echo "$f is in two parts" >&2; return 1; }
-  done
-  for part in part-2 part-3; do
+  printf '%s\n%s\n%s\n' "$p2" "$p3" "$p4" | grep blob | while IFS= read -r f; do
+    [ "$(printf '%s\n%s\n%s\n' "$p2" "$p3" "$p4" | grep -cxF "$f")" -eq 1 ] || { echo "$f is in two parts" >&2; exit 1; }
+  done || return 1
+  for part in part-2 part-3 part-4; do
     d="$(dirname "$(grep -l "identifier=\"dev.mavergreen.longboat.xcode6-2.$part\"" "$T"/expanded/*.pkg/PackageInfo)")"
     [ ! -d "$d/Scripts" ] || { echo "$part carries scripts" >&2; return 1; }
   done
@@ -188,6 +204,17 @@ test_a_subtree_over_the_limit_refuses() {
     >"$T/out" 2>"$T/err" || rc=$?
   [ "$rc" -eq 1 ] && grep -q 'One.platform alone is over the' "$T/err" && [ -z "$(ls "$T/dist toobig"/*.pkg 2>/dev/null)" ] \
     || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
+}
+
+# spec: src/devtools.sh lb_dt_sweep_work -- a work dir left by a run that was killed (its pid is gone) is detached
+#       and removed by the next run; a live run's is left alone
+test_stale_work_dirs_are_swept() {
+  dead=99999; while kill -0 "$dead" 2>/dev/null; do dead=$((dead - 1)); done
+  mkdir -p "$TMPDIR/longboat-xcode.$dead.ABCDEF/root" "$TMPDIR/longboat-xcode.$$.GHIJKL"
+  xi "$T/bin/codesign-ok" 6.2 --pkg-only "$T/dist sweep"
+  [ "$rc" -eq 0 ] && [ ! -d "$TMPDIR/longboat-xcode.$dead.ABCDEF" ] && [ -d "$TMPDIR/longboat-xcode.$$.GHIJKL" ] \
+    || { echo "exit $rc, TMPDIR: $(ls "$TMPDIR")" >&2; return 1; }
+  rmdir "$TMPDIR/longboat-xcode.$$.GHIJKL"
 }
 
 test_unknown_version() {
@@ -204,7 +231,7 @@ test_install_is_macos_only() {
 for t in test_pkg_only_builds_xcode_pkg test_pkg_only_is_conformant test_codesign_is_asked_for_apple \
   test_signature_failure_leaves_nothing test_install_needs_root test_install_prints_how_to_use_it \
   test_space_checked_before_download test_large_xcode_splits_into_parts test_a_subtree_over_the_limit_refuses \
-  test_unknown_version test_install_is_macos_only; do
+  test_stale_work_dirs_are_swept test_unknown_version test_install_is_macos_only; do
   check "$t"
 done
 exit "$fail"

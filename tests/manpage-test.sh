@@ -42,6 +42,8 @@ test_names_every_help_command() {
 #       the page says plainly that it is not a Mavergreen product and that mavergreen uninstall does not know it
 test_clt_system_disclaims() {
   render > "$T/page" || return 1
+  # spec: review Minor 6 -- where --pkg-only's downloads go
+  grep -q 'DIR/cache' "$T/page" || { echo "the page does not say --pkg-only downloads go to DIR/cache" >&2; return 1; }
   grep -q 'not a Mavergreen product' "$T/page" && grep -q 'mavergreen uninstall does not know' "$T/page" \
     || { echo "the page does not disclaim clt install --system" >&2; return 1; }
 }
