@@ -172,3 +172,75 @@ lb_dt_uninstall() {
   }
   exec "$_lb_helper" uninstall "$4"
 }
+
+# spec: tests/xcode-install-test.sh, tests/clt-install-test.sh -- lb_dt_prepare <kind> <ver> <short> <pkgonly>:
+#       what every install needs before its first step, as src/install.sh's lb_install finds it for an SDK:
+#       root unless --pkg-only, Longboat's own version and time to stamp the pkg with, the pinned shipyard
+#       version as its base, the product's identifier, and the cache. Sets _lb_lbver, _lb_base, _lb_id and
+#       _lb_cache; exit 2 on a usage-level problem, 1 when the registry cannot answer.
+lb_dt_prepare() {
+  if [ -z "$4" ] && [ "$(id -u)" -ne 0 ]; then
+    echo "longboat: installing $(lb_dt_what "$1" "$2") needs root: sudo longboat $1 install $2" >&2
+    return 2
+  fi
+  _lb_lbver="$(lb_own_version)" || {
+    echo "longboat: no VERSION file beside install.sh and LONGBOAT_VERSION is not set; cannot version the pkg" >&2
+    return 2
+  }
+  _lb_base="$(lb_shipyard_version)" || {
+    echo "longboat: cannot find the pinned shipyard version (SHIPYARD_VERSION)" >&2
+    return 2
+  }
+  if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+    SOURCE_DATE_EPOCH="$(lb_own_epoch)" || {
+      echo "longboat: no SOURCE_DATE_EPOCH file beside install.sh and SOURCE_DATE_EPOCH is not set; cannot stamp the pkg" >&2
+      return 2
+    }
+  fi
+  export SOURCE_DATE_EPOCH
+  _lb_id="$(sh "$LONGBOAT_SHIPYARD_DIR/product-name.sh" identifier "$3")" || return 1
+  if [ -n "$4" ]; then
+    _lb_cache="$4/cache"
+  else
+    _lb_cache="${LONGBOAT_ROOT:-}/usr/local/mavergreen/var/longboat"
+  fi
+  STEVEDORE_CACHE="${STEVEDORE_CACHE:-$_lb_cache/stevedore}"
+  export STEVEDORE_CACHE
+}
+
+# spec: tests/xcode-install-test.sh test_pkg_only_builds_xcode_pkg -- lb_dt_pkg <work> <short> <name> <id> <lbver>
+#       stages <work>/root as the product <short> and builds <work>/component.pkg, then removes <work>/root,
+#       since an Xcode's tree is gigabytes and the component now holds it
+lb_dt_pkg() {
+  sh "$LONGBOAT_SHIPYARD_DIR/stage_product.sh" --stage "$1/root" --product "$2" --name "$3" \
+    --version "$5" --scripts-out "$1/scripts" || return 1
+  sh "$LONGBOAT_SHIPYARD_DIR/build_component_pkg.sh" --root "$1/root" --identifier "$4" --version "$5" \
+    --install-location / --scripts "$1/scripts" --out "$1/component.pkg" || return 1
+  rm -rf "$1/root"
+}
+
+# spec: lb_dt_floor <work> <short> <title> <id> <lbver> <base> -- the product archive
+#       <work>/<short>-<lbver>.pkg with the family's 10.9.5 floor, then removes <work>/component.pkg
+lb_dt_floor() {
+  sh "$LONGBOAT_SHIPYARD_DIR/set_install_floor.sh" --identifier "$4" --title "$3" \
+    --component "$1/component.pkg" --out "$1/$2-$5.pkg" --min-os 10.9.5 \
+    --base-version "$6" --require-scripts || return 1
+  rm -f "$1/component.pkg"
+}
+
+# spec: lb_dt_deliver <n> <work> <short> <lbver> <pkgonly>: with --pkg-only, move the pkg there and print its
+#       path; else install it as step <n>, as src/install.sh does for an SDK
+lb_dt_deliver() {
+  _lb_pkg="$2/$3-$4.pkg"
+  if [ -n "$5" ]; then
+    mkdir -p "$5" && mv "$_lb_pkg" "$5/" || return 1
+    printf '%s/%s-%s.pkg\n' "$5" "$3" "$4"
+    return 0
+  fi
+  lb_step_start "$1" installing
+  { installer -verboseR -pkg "$_lb_pkg" -target /; echo $? > "$2/installer.rc"; } 2>&1 | lb_installer_bar "$1" installing
+  read -r _lb_irc 2>/dev/null < "$2/installer.rc" || _lb_irc=1
+  case "$_lb_irc" in 0) ;; *) _lb_irc=1 ;; esac
+  lb_step_end "$1" installing "$_lb_irc"
+  [ "$_lb_irc" -eq 0 ]
+}

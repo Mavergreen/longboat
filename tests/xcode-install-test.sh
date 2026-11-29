@@ -1,0 +1,147 @@
+#!/bin/sh
+# platform: macOS-only -- makes a real .dmg with hdiutil, builds real pkgs through shipyard's stevedore seams and
+#           reads them with pkgutil
+# spec: src/xcode.sh lb_xcode_install -- install checks space, fetches the pinned .dmg, copies Xcode.app out of
+#       it, checks Apple's signature on the copy, builds the pkg and installs it. A stub codesign stands in
+#       for Apple's signature, which a fixture cannot carry; stub id, df and installer stand in, so nothing
+#       here needs root.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+LB="$root/src/longboat"
+: "${SHIPYARD_SCRIPTS:=/usr/local/mavergreen/shipyard/share/cmake/MavericksShipyard/scripts}"
+
+T=$(mktemp -d "${TMPDIR:-/tmp}/longboat-xcode.XXXXXX")
+trap 'hdiutil info | awk -v t="$T" "index(\$0, t) == 1 { print \$1 }" | while read -r d; do hdiutil detach -force "$d" >/dev/null 2>&1; done; rm -rf "$T"' EXIT
+fail=0
+mkdir -p "$T/tmp"
+TMPDIR="$T/tmp"
+export TMPDIR
+
+if [ -z "${LONGBOAT_SHIPYARD_DIR:-}" ]; then
+  (cd "$root" && sh build/shipyard-scripts.sh extract "$(cat components/shipyard/version)" "$T/shipyard") >/dev/null \
+    || { echo "FAIL: cannot extract the pinned shipyard" >&2; exit 1; }
+  LONGBOAT_SHIPYARD_DIR="$T/shipyard"
+fi
+export LONGBOAT_SHIPYARD_DIR
+
+# The fixture: a .dmg holding a tiny Xcode.app, pinned by its real sha256
+mkdir -p "$T/dmgsrc/Xcode.app/Contents/MacOS" "$T/served" "$T/pins" "$T/bin/codesign-ok" "$T/bin/codesign-bad" \
+  "$T/bin/user" "$T/bin/root" "$T/bin/lowdisk" "$T/bin/installer-ok"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>com.apple.dt.Xcode</string></dict></plist>\n' \
+  > "$T/dmgsrc/Xcode.app/Contents/Info.plist"
+printf '#!/bin/sh\necho Xcode\n' > "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
+chmod 755 "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
+hdiutil create -quiet -srcfolder "$T/dmgsrc" -volname Xcode -format UDZO -ov "$T/served/Xcode_6.2.dmg"
+SHA=$(shasum -a 256 < "$T/served/Xcode_6.2.dmg" | cut -c1-64)
+printf '6.2\txcode6-2\tfile://%s\t%s\t%s\t%s\t10.9.4\n' "$T/served/Xcode_6.2.dmg" "$SHA" \
+  "$(wc -c < "$T/served/Xcode_6.2.dmg" | tr -d ' ')" 100000 > "$T/pins/xcode.tsv"
+echo "xcode6-2 dev.mavergreen.longboat.xcode6-2 longboat" > "$T/registry"
+
+# Stubs: codesign logs its argv one per line and exits 0 or 1
+for v in ok bad; do
+  rc=0; [ "$v" = ok ] || rc=1
+  printf '#!/bin/sh\nfor a in "$@"; do printf "%%s\\n" "$a"; done > "%s/codesign.argv"\nexit %s\n' "$T" "$rc" > "$T/bin/codesign-$v/codesign"
+done
+printf '#!/bin/sh\necho 501\n' > "$T/bin/user/id"
+printf '#!/bin/sh\necho 0\n' > "$T/bin/root/id"
+printf '#!/bin/sh\necho "Filesystem 1024-blocks Used Available Capacity Mounted on"\necho "/dev/disk0s2 100 99 1 99%% /"\n' > "$T/bin/lowdisk/df"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" > "%s/installer.argv"\necho "installer: The install was successful."\n' "$T" > "$T/bin/installer-ok/installer"
+chmod 755 "$T"/bin/*/*
+
+LONGBOAT_PINS_DIR="$T/pins"
+MAVERGREEN_PRODUCT_NAMES="$T/registry"
+LONGBOAT_VERSION=20261129.1
+LONGBOAT_ROOT="$T/root"
+STEVEDORE_CACHE="$T/stevedore"
+export LONGBOAT_PINS_DIR MAVERGREEN_PRODUCT_NAMES LONGBOAT_VERSION LONGBOAT_ROOT STEVEDORE_CACHE
+
+check() {
+  if "$@"; then echo "ok: $1"; else echo "FAIL: $1" >&2; fail=1; fi
+}
+
+# xi <PATH prefix> <args...>: longboat xcode install, its exit status in $rc
+xi() { _p="$1"; shift; rc=0; PATH="$_p:$PATH" sh "$LB" xcode install "$@" >"$T/out" 2>"$T/err" || rc=$?; }
+
+payload() {
+  rm -rf "$T/expanded"
+  pkgutil --expand "$1" "$T/expanded" || return 1
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.xcode6-2' "$T"/expanded/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "no component names dev.mavergreen.longboat.xcode6-2" >&2; return 1; }
+  gzip -dc "$(dirname "$comp")/Payload" | cpio -it 2>/dev/null
+}
+
+test_pkg_only_builds_xcode_pkg() {
+  xi "$T/bin/codesign-ok" 6.2 --pkg-only "$T/dist"
+  [ "$rc" -eq 0 ] && [ "$(tail -n 1 "$T/out")" = "$T/dist/xcode6-2-20261129.1.pkg" ] \
+    || { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 20 "$T/err")'" >&2; return 1; }
+  files="$(payload "$T/dist/xcode6-2-20261129.1.pkg")" || return 1
+  printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Info.plist' \
+    && printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/xcode6-2/mavergreen.plist' \
+    || { echo "payload: $files" >&2; return 1; }
+  stray="$(printf '%s\n' "$files" | grep -v -e '^\.$' -e '^\./usr$' -e '^\./usr/local$' \
+    -e '^\./usr/local/mavergreen$' -e '^\./usr/local/mavergreen/xcode6-2\(/\|$\)' || true)"
+  [ -z "$stray" ] || { echo "stray payload: $stray" >&2; return 1; }
+}
+
+# spec: INGREDIENTS.md -- the Xcode pkg is held to what Longboat declares, as the SDK pkg is
+test_pkg_only_is_conformant() {
+  [ -f "$T/dist/xcode6-2-20261129.1.pkg" ] || return 1
+  mkdir -p "$T/repo" && cp "$root/INGREDIENTS.md" "$T/repo/INGREDIENTS.md"
+  facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" "$T/dist" 20261129.1 "$T/repo")" || return 1
+  printf '%s\n' "$facts" | sh "$SHIPYARD_SCRIPTS/check-artifact-conformance.sh"
+}
+
+test_codesign_is_asked_for_apple() {
+  [ -f "$T/codesign.argv" ] || { echo "codesign never ran" >&2; return 1; }
+  grep -qx -- '--verify' "$T/codesign.argv" && grep -qx -- '--deep' "$T/codesign.argv" \
+    && grep -qx -- '-R=anchor apple' "$T/codesign.argv" && grep -q '/usr/local/mavergreen/xcode6-2/Xcode.app$' "$T/codesign.argv" \
+    || { echo "codesign argv: $(cat "$T/codesign.argv")" >&2; return 1; }
+}
+
+test_signature_failure_leaves_nothing() {
+  rm -rf "$T/dist2"
+  xi "$T/bin/codesign-bad" 6.2 --pkg-only "$T/dist2"
+  [ "$rc" -eq 1 ] && grep -q "Apple's signature" "$T/err" || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
+  [ -z "$(ls "$T/dist2"/*.pkg 2>/dev/null)" ] || { echo "a pkg was left" >&2; return 1; }
+  ! hdiutil info | grep -q "$T" || { echo "an image is still mounted" >&2; return 1; }
+  [ -z "$(ls "$T/tmp" 2>/dev/null)" ] || { echo "left in TMPDIR: $(ls "$T/tmp")" >&2; return 1; }
+}
+
+test_install_needs_root() {
+  xi "$T/bin/user:$T/bin/codesign-ok" 6.2
+  [ "$rc" -eq 2 ] && grep -q 'sudo longboat xcode install 6.2' "$T/err" || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+}
+
+test_install_prints_how_to_use_it() {
+  xi "$T/bin/root:$T/bin/codesign-ok:$T/bin/installer-ok" 6.2
+  [ "$rc" -eq 0 ] && [ "$(cat "$T/out")" = "/usr/local/mavergreen/xcode6-2/Xcode.app
+use it with: DEVELOPER_DIR=/usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Developer
+its first use may ask you to run: sudo xcodebuild -license" ] \
+    || { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 10 "$T/err")'" >&2; return 1; }
+  grep -q -- '-pkg .*xcode6-2-20261129.1.pkg -target /' "$T/installer.argv" || { echo "installer argv: $(cat "$T/installer.argv")" >&2; return 1; }
+}
+
+test_space_checked_before_download() {
+  rm -rf "$T/dist3"
+  xi "$T/bin/lowdisk:$T/bin/codesign-ok" 6.2 --pkg-only "$T/dist3"
+  [ "$rc" -eq 1 ] && grep -q 'GB free in' "$T/err" && [ ! -e "$T/dist3/cache/Xcode_6.2.dmg" ] \
+    || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+}
+
+test_unknown_version() {
+  xi "$T/bin/codesign-ok" 4.6 --pkg-only "$T/dist4"
+  [ "$rc" -eq 2 ] && grep -q "no Xcode for version '4.6'" "$T/err" || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+}
+
+test_install_is_macos_only() {
+  mkdir -p "$T/bin/linux" && printf '#!/bin/sh\necho Linux\n' > "$T/bin/linux/uname" && chmod 755 "$T/bin/linux/uname"
+  xi "$T/bin/linux" 6.2 --pkg-only "$T/dist5"
+  [ "$rc" -eq 2 ] && grep -q 'longboat xcode install needs macOS' "$T/err" || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+}
+
+for t in test_pkg_only_builds_xcode_pkg test_pkg_only_is_conformant test_codesign_is_asked_for_apple \
+  test_signature_failure_leaves_nothing test_install_needs_root test_install_prints_how_to_use_it \
+  test_space_checked_before_download test_unknown_version test_install_is_macos_only; do
+  check "$t"
+done
+exit "$fail"

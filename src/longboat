@@ -32,6 +32,7 @@ LB_INSTALL_SH="$LIBEXEC/install.sh"
 . "$LIBEXEC/install.sh"
 . "$LIBEXEC/uninstall.sh"
 . "$LIBEXEC/devtools.sh"
+. "$LIBEXEC/xcode.sh"
 
 usage() {
   echo "usage: longboat list"
@@ -207,6 +208,10 @@ lb_devtool() {
     fetch)
       shift
       lb_dt_fetch_cli "$_lb_kind" "$@" ;;
+    install)
+      lb_macos_only install "$_lb_kind"
+      shift
+      "lb_${_lb_kind}_install" "$@" ;;
     uninstall)
       lb_macos_only uninstall "$_lb_kind"
       shift
