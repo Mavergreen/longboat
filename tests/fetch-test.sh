@@ -16,9 +16,9 @@ echo "int x;" > "$T/src/MacOSX10.9.sdk/usr/include/stdio.h"
 echo "stub" > "$T/src/MacOSX10.9.sdk/usr/lib/libSystem.dylib"
 COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX10.9.sdk.tar.xz" -C "$T/src" MacOSX10.9.sdk
 SHA=$(shasum -a 256 < "$T/served/MacOSX10.9.sdk.tar.xz" | cut -c1-64)
-echo "sdk-10-9 dev.mavergreen.longboat.sdk-10-9 longboat" > "$T/with-sdk-10-9"
-echo "longboat dev.mavergreen.longboat longboat" > "$T/without-sdk-10-9"
-MAVERGREEN_PRODUCT_NAMES="$T/with-sdk-10-9"
+echo "sdk10-9 dev.mavergreen.longboat.sdk10-9 longboat" > "$T/with-sdk10-9"
+echo "longboat dev.mavergreen.longboat longboat" > "$T/without-sdk10-9"
+MAVERGREEN_PRODUCT_NAMES="$T/with-sdk10-9"
 MAVERICKS_SDK_URL="file://$T/served/MacOSX10.9.sdk.tar.xz"
 MAVERICKS_SDK_SHA256="$SHA"
 # spec: install-test.sh's LONGBOAT_ROOT -- list asks LONGBOAT_ROOT what is installed, so an empty one keeps
@@ -31,20 +31,20 @@ check() {
 }
 
 test_list_offers_10_9() {
-  [ "$(sh "$LB" sdk list)" = "10.9 sdk-10-9 available" ]
+  [ "$(sh "$LB" sdk list)" = "10.9 sdk10-9 available" ]
 }
 
 test_list_says_installed() {
-  mkdir -p "$T/installed/usr/local/mavergreen/sdk-10-9"
-  : > "$T/installed/usr/local/mavergreen/sdk-10-9/mavergreen.plist"
-  [ "$(LONGBOAT_ROOT="$T/installed" sh "$LB" sdk list)" = "10.9 sdk-10-9 installed" ]
+  mkdir -p "$T/installed/usr/local/mavergreen/sdk10-9"
+  : > "$T/installed/usr/local/mavergreen/sdk10-9/mavergreen.plist"
+  [ "$(LONGBOAT_ROOT="$T/installed" sh "$LB" sdk list)" = "10.9 sdk10-9 installed" ]
 }
 
 test_list_hides_unregistered() {
-  [ -z "$(MAVERGREEN_PRODUCT_NAMES="$T/without-sdk-10-9" sh "$LB" sdk list)" ] || return 1
-  cat "$T/without-sdk-10-9" "$T/with-sdk-10-9" > "$T/without-plus-sdk-10-9"
-  [ "$(MAVERGREEN_PRODUCT_NAMES="$T/without-plus-sdk-10-9" sh "$LB" sdk list)" = "10.9 sdk-10-9 available" ] \
-    || { echo "the same registry plus an sdk-10-9 line must offer 10.9, or hiding proves nothing" >&2; return 1; }
+  [ -z "$(MAVERGREEN_PRODUCT_NAMES="$T/without-sdk10-9" sh "$LB" sdk list)" ] || return 1
+  cat "$T/without-sdk10-9" "$T/with-sdk10-9" > "$T/without-plus-sdk10-9"
+  [ "$(MAVERGREEN_PRODUCT_NAMES="$T/without-plus-sdk10-9" sh "$LB" sdk list)" = "10.9 sdk10-9 available" ] \
+    || { echo "the same registry plus an sdk10-9 line must offer 10.9, or hiding proves nothing" >&2; return 1; }
 }
 
 make_broken_shipyards() {
@@ -124,7 +124,7 @@ test_fetch_extracts() {
 
 # spec: shipyard's fetch_sdk.sh (v1.0.545) -- the 10.9 SDK ships only SDKSettings.plist, and swiftc reads the
 #       SDK version only from SDKSettings.json, so the 10.9 SDK sdk fetch prints carries shipyard's, byte for
-#       byte (sdk install writes the same bytes into sdk-10-9 itself)
+#       byte (sdk install writes the same bytes into sdk10-9 itself)
 sdk_settings_json='{"CanonicalName":"macosx10.9","MaximumDeploymentTarget":"10.9","Version":"10.9"}'
 
 test_fetch_gives_10_9_its_sdk_settings_json() {
@@ -220,10 +220,10 @@ test_paths_with_spaces() {
 # spec: src/sdks.sh lb_offered -- every version shipyard_sdk_versions lists is offered, in its order, once the
 #       copied registry names its short name; a fetch-only SDK (26.1, no arch's build target) is offered too
 test_list_offers_every_pinned_version() {
-  { cat "$T/with-sdk-10-9"; echo "sdk-11-3 dev.mavergreen.longboat.sdk-11-3 longboat"
-    echo "sdk-26-1 dev.mavergreen.longboat.sdk-26-1 longboat"; } > "$T/with-all"
+  { cat "$T/with-sdk10-9"; echo "sdk11-3 dev.mavergreen.longboat.sdk11-3 longboat"
+    echo "sdk26-1 dev.mavergreen.longboat.sdk26-1 longboat"; } > "$T/with-all"
   got="$(MAVERGREEN_PRODUCT_NAMES="$T/with-all" sh "$LB" sdk list)" || return 1
-  want="$(printf '%s\n' "10.9 sdk-10-9 available" "11.3 sdk-11-3 available" "26.1 sdk-26-1 available")"
+  want="$(printf '%s\n' "10.9 sdk10-9 available" "11.3 sdk11-3 available" "26.1 sdk26-1 available")"
   [ "$got" = "$want" ] || { echo "sdk list printed '$got', want '$want'" >&2; return 1; }
 }
 
@@ -236,8 +236,8 @@ test_fetch_gives_a_fetch_only_sdk_as_shipped() {
   echo '{"DisplayName":"macOS 26.1","Version":"26.1"}' > "$T/src261/MacOSX26.1.sdk/SDKSettings.json"
   COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX26.1.sdk.tar.xz" -C "$T/src261" MacOSX26.1.sdk
   sha="$(shasum -a 256 < "$T/served/MacOSX26.1.sdk.tar.xz" | cut -c1-64)"
-  { cat "$T/with-sdk-10-9"; echo "sdk-26-1 dev.mavergreen.longboat.sdk-26-1 longboat"; } > "$T/with-sdk-26-1"
-  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk-26-1" MAVERICKS_SDK_URL="file://$T/served/MacOSX26.1.sdk.tar.xz" \
+  { cat "$T/with-sdk10-9"; echo "sdk26-1 dev.mavergreen.longboat.sdk26-1 longboat"; } > "$T/with-sdk26-1"
+  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk26-1" MAVERICKS_SDK_URL="file://$T/served/MacOSX26.1.sdk.tar.xz" \
     MAVERICKS_SDK_SHA256="$sha" sh "$LB" sdk fetch 26.1 --into "$T/f261" 2>"$T/err261")" \
     || { cat "$T/err261" >&2; return 1; }
   [ "$out" = "$T/f261/MacOSX26.1.sdk" ] || { echo "sdk fetch 26.1 printed '$out'" >&2; return 1; }
@@ -268,7 +268,7 @@ test_runs_through_symlink() {
   mkdir -p "$T/farm/longboat/libexec/longboat"
   cp "$root"/src/sdks.sh "$root"/src/progress.sh "$root"/src/fetch.sh "$root"/src/install.sh "$root"/src/uninstall.sh "$T/farm/longboat/libexec/longboat/"
   ln -s ../longboat/bin/longboat "$T/farm/bin/longboat"
-  sh "$T/farm/bin/longboat" --help >/dev/null 2>&1 && sh "$T/farm/bin/longboat" sdk list | grep -qx '10.9 sdk-10-9 available'
+  sh "$T/farm/bin/longboat" --help >/dev/null 2>&1 && sh "$T/farm/bin/longboat" sdk list | grep -qx '10.9 sdk10-9 available'
 }
 
 for t in test_sdk_without_verb_is_usage test_sdk_help_names_only_sdk_verbs test_sdk_unknown_version_names_sdk_versions test_list_offers_10_9 test_list_offers_every_pinned_version test_list_takes_shipyards_short_name test_list_says_installed test_list_hides_unregistered test_list_fails_on_broken_shipyard \

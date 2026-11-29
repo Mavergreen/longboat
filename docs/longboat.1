@@ -42,7 +42,7 @@ does two jobs, each for a particular OS X version such as 10.6, 10.9 or 11.3:
 .It
 .Cm sdk
 puts that version's SDK on this machine, so a compiler can build against it, for example with
-.Ql clang -isysroot /usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk .
+.Ql clang -isysroot /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk .
 .It
 .Cm media
 downloads that version's install media to this machine, held to its pins, for building a virtual
@@ -102,7 +102,7 @@ helper's
 Refuses while another installed product, such as a toolchain whose
 .Pa SDKs
 links into
-.Pa sdk-10-9 ,
+.Pa sdk10-9 ,
 links into the SDK, and names the products to remove first.
 Needs root and macOS.
 .It Nm Cm sdk fetch Ar version Fl \-into Ar DIR
@@ -186,14 +186,14 @@ builds its package.
 .El
 .Sh FILES
 .Bl -tag -width Ds
-.It Pa /usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk
+.It Pa /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk
 The 10.9 SDK, once installed; it exists exactly when
-.Ql sdk-10-9
+.Ql sdk10-9
 is installed.
 Each SDK has its own tree,
-.Pa /usr/local/mavergreen/sdk- Ns Ar version ,
+.Pa /usr/local/mavergreen/sdk Ns Ar version ,
 its version with each dot a hyphen; 11.3's is
-.Pa /usr/local/mavergreen/sdk-11-3/SDKs/MacOSX11.3.sdk .
+.Pa /usr/local/mavergreen/sdk11-3/SDKs/MacOSX11.3.sdk .
 .It Pa /usr/local/mavergreen/var/longboat
 Where
 .Cm sdk install

@@ -14,17 +14,17 @@ sudo longboat sdk install 10.9
 It fetches the pinned SDK, checks its SHA-256, installs it as its own package, and prints where it is:
 
 ```
-/usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk
+/usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk
 ```
 
 Build against it:
 
 ```sh
-clang -isysroot /usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk -mmacosx-version-min=10.9 hello.c
+clang -isysroot /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk -mmacosx-version-min=10.9 hello.c
 ```
 
 `longboat sdk list` shows the SDKs on offer, 10.9, 11.3 and 26.1 today, and which are installed. 11.3's lands at
-`/usr/local/mavergreen/sdk-11-3/SDKs/MacOSX11.3.sdk`. 26.1 is not a Mavergreen build target, but some projects
+`/usr/local/mavergreen/sdk11-3/SDKs/MacOSX11.3.sdk`. 26.1 is not a Mavergreen build target, but some projects
 that run on 10.9 build against it, such as Aqua WebKit. To remove one, run `sudo longboat sdk uninstall 10.9`.
 
 `longboat sdk fetch 10.9 --into DIR` puts the SDK in a directory of your own instead, without root and

@@ -86,7 +86,8 @@ sdk_help() {
   uninstall  remove <version>'s installed SDK, as root
   fetch      put <version>'s SDK in DIR, without root and without installing it
 
-An installed SDK is at /usr/local/mavergreen/sdk<NNN>/SDKs/MacOSX<version>.sdk. See man longboat.
+An installed SDK is at /usr/local/mavergreen/sdk<v>/SDKs/MacOSX<version>.sdk, where <v> is
+the version with each dot a hyphen (10.9's is sdk10-9). See man longboat.
 EOF
 }
 

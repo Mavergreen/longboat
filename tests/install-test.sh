@@ -31,8 +31,8 @@ echo "int x;" > "$T/src/MacOSX10.9.sdk/usr/include/stdio.h"
 echo "stub" > "$T/src/MacOSX10.9.sdk/usr/lib/libSystem.dylib"
 COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX10.9.sdk.tar.xz" -C "$T/src" MacOSX10.9.sdk
 SHA=$(shasum -a 256 < "$T/served/MacOSX10.9.sdk.tar.xz" | cut -c1-64)
-echo "sdk-10-9 dev.mavergreen.longboat.sdk-10-9 longboat" > "$T/with-sdk-10-9"
-MAVERGREEN_PRODUCT_NAMES="$T/with-sdk-10-9"
+echo "sdk10-9 dev.mavergreen.longboat.sdk10-9 longboat" > "$T/with-sdk10-9"
+MAVERGREEN_PRODUCT_NAMES="$T/with-sdk10-9"
 MAVERICKS_SDK_URL="file://$T/served/MacOSX10.9.sdk.tar.xz"
 MAVERICKS_SDK_SHA256="$SHA"
 LONGBOAT_VERSION=20261012.1
@@ -62,7 +62,7 @@ test_shipyard_copy_holds_what_it_calls() {
   [ ! -s "$T/missing" ] || { echo "build/shipyard-scripts.list lacks:" >&2; cat "$T/missing" >&2; return 1; }
 }
 
-built() { [ -f "$T/dist/sdk-10-9-20261012.1.pkg" ] || sh "$LB" sdk install 10.9 --pkg-only "$T/dist" >/dev/null; }
+built() { [ -f "$T/dist/sdk10-9-20261012.1.pkg" ] || sh "$LB" sdk install 10.9 --pkg-only "$T/dist" >/dev/null; }
 
 test_install_needs_root() {
   [ "$(id -u)" -ne 0 ] || { echo "skip: running as root" >&2; return 0; }
@@ -73,10 +73,10 @@ test_install_needs_root() {
 
 test_pkg_only_builds_conformant_pkg() {
   built || return 1
-  [ -f "$T/dist/sdk-10-9-20261012.1.pkg" ] || return 1
+  [ -f "$T/dist/sdk10-9-20261012.1.pkg" ] || return 1
   mkdir -p "$T/repo"
   # spec: INGREDIENTS.md "## Conformance deviations" -- the SDK pkg is held to the deviations Longboat declares
-  #       (scheme, no-standalone:sdk-*), not to a copy of some of them
+  #       (scheme, no-standalone:sdk[0-9]*), not to a copy of some of them
   sed -n '/^## Conformance deviations/,$p' "$root/INGREDIENTS.md" > "$T/repo/INGREDIENTS.md"
   facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" "$T/dist" 20261012.1 "$T/repo")" || return 1
   printf '%s\n' "$facts" | sh "$SHIPYARD_SCRIPTS/check-artifact-conformance.sh"
@@ -84,28 +84,28 @@ test_pkg_only_builds_conformant_pkg() {
 
 test_pkg_payload() {
   built || { echo "test_pkg_payload: the package was not built" >&2; return 1; }
-  pkg="$T/dist/sdk-10-9-20261012.1.pkg"
+  pkg="$T/dist/sdk10-9-20261012.1.pkg"
   rm -rf "$T/expanded" "$T/payload"
   pkgutil --expand "$pkg" "$T/expanded" || { echo "test_pkg_payload: pkgutil cannot expand $pkg" >&2; return 1; }
-  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk-10-9' "$T"/expanded/*.pkg/PackageInfo | head -1)"
-  [ -n "$comp" ] || { echo "test_pkg_payload: no component PackageInfo names dev.mavergreen.longboat.sdk-10-9" >&2; return 1; }
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk10-9' "$T"/expanded/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "test_pkg_payload: no component PackageInfo names dev.mavergreen.longboat.sdk10-9" >&2; return 1; }
   mkdir "$T/payload"
   gzip -dc "$(dirname "$comp")/Payload" > "$T/payload.cpio" \
-    || { echo "test_pkg_payload: cannot decompress the sdk-10-9 component's payload" >&2; return 1; }
+    || { echo "test_pkg_payload: cannot decompress the sdk10-9 component's payload" >&2; return 1; }
   # platform: modern pkgutil --payload-files lists only a product archive's first component (the base), so
-  #           the sdk-10-9 component's payload is listed from its own cpio.
+  #           the sdk10-9 component's payload is listed from its own cpio.
   files="$(cpio -it < "$T/payload.cpio" 2>/dev/null)" \
-    || { echo "test_pkg_payload: cannot list the sdk-10-9 component's payload" >&2; return 1; }
-  printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk/usr/include/stdio.h' \
+    || { echo "test_pkg_payload: cannot list the sdk10-9 component's payload" >&2; return 1; }
+  printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk/usr/include/stdio.h' \
     || { echo "test_pkg_payload: payload lacks the SDK's stdio.h" >&2; return 1; }
-  printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/sdk-10-9/mavergreen.plist' \
-    || { echo "test_pkg_payload: payload lacks sdk-10-9/mavergreen.plist" >&2; return 1; }
+  printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/sdk10-9/mavergreen.plist' \
+    || { echo "test_pkg_payload: payload lacks sdk10-9/mavergreen.plist" >&2; return 1; }
   stray="$(printf '%s\n' "$files" | grep -v -e '^\.$' -e '^\./usr$' -e '^\./usr/local$' \
-    -e '^\./usr/local/mavergreen$' -e '^\./usr/local/mavergreen/sdk-10-9\(/\|$\)' || true)"
-  [ -z "$stray" ] || { echo "test_pkg_payload: stray paths outside sdk-10-9 in its component:" >&2; echo "$stray" >&2; return 1; }
-  ( cd "$T/payload" && cpio -id ./usr/local/mavergreen/sdk-10-9/mavergreen.plist < "$T/payload.cpio" 2>/dev/null ) \
+    -e '^\./usr/local/mavergreen$' -e '^\./usr/local/mavergreen/sdk10-9\(/\|$\)' || true)"
+  [ -z "$stray" ] || { echo "test_pkg_payload: stray paths outside sdk10-9 in its component:" >&2; echo "$stray" >&2; return 1; }
+  ( cd "$T/payload" && cpio -id ./usr/local/mavergreen/sdk10-9/mavergreen.plist < "$T/payload.cpio" 2>/dev/null ) \
     || { echo "test_pkg_payload: cannot extract the manifest" >&2; return 1; }
-  plist="$T/payload/usr/local/mavergreen/sdk-10-9/mavergreen.plist"
+  plist="$T/payload/usr/local/mavergreen/sdk10-9/mavergreen.plist"
   [ -f "$plist" ] || { echo "test_pkg_payload: manifest was not extracted" >&2; return 1; }
   /usr/libexec/PlistBuddy -c 'Print :appcast' "$plist" >/dev/null 2>&1 \
     || { echo "test_pkg_payload: manifest has no appcast key" >&2; return 1; }
@@ -113,7 +113,7 @@ test_pkg_payload() {
     || { echo "test_pkg_payload: manifest appcast is not empty" >&2; return 1; }
 }
 
-# spec: src/install.sh lb_install_copy -- sdk-10-9 carries shipyard's SDKSettings.json as a real file even when
+# spec: src/install.sh lb_install_copy -- sdk10-9 carries shipyard's SDKSettings.json as a real file even when
 #       fetch_sdk.sh leaves the cached SDK pristine (its default once the JSON is opt-in), and the install never
 #       opts in, since the opted-in SDK is symlinks into the cache; a stub fetch_sdk.sh around the real one
 #       strips the JSON and records the opt-in
@@ -130,13 +130,13 @@ echo "\$out"
 EOF
   LONGBOAT_SHIPYARD_DIR="$stub" sh "$LB" sdk install 10.9 --pkg-only "$T/json-dist" >/dev/null || return 1
   [ "$(cat "$T/optin-seen")" = unset ] || { echo "the install opted in to the JSON sibling" >&2; return 1; }
-  pkgutil --expand "$T/json-dist/sdk-10-9-20261012.1.pkg" "$T/json-expanded" || return 1
-  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk-10-9' "$T"/json-expanded/*.pkg/PackageInfo | head -1)"
+  pkgutil --expand "$T/json-dist/sdk10-9-20261012.1.pkg" "$T/json-expanded" || return 1
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk10-9' "$T"/json-expanded/*.pkg/PackageInfo | head -1)"
   gzip -dc "$(dirname "$comp")/Payload" > "$T/json-cpio" || return 1
   links="$(cpio -itv < "$T/json-cpio" 2>/dev/null | grep '^l' || true)"
-  [ -z "$links" ] || { echo "the sdk-10-9 payload has symlinks: $links" >&2; return 1; }
+  [ -z "$links" ] || { echo "the sdk10-9 payload has symlinks: $links" >&2; return 1; }
   mkdir -p "$T/json-payload"
-  f=./usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk/SDKSettings.json
+  f=./usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk/SDKSettings.json
   ( cd "$T/json-payload" && cpio -id "$f" < "$T/json-cpio" 2>/dev/null ) || return 1
   printf '%s\n' '{"CanonicalName":"macosx10.9","MaximumDeploymentTarget":"10.9","Version":"10.9"}' \
     | cmp - "$T/json-payload/$f" >&2
@@ -145,7 +145,7 @@ EOF
 test_pkg_only_shows_four_steps() {
   rm -rf "$T/sdist"
   out="$(sh "$LB" sdk install 10.9 --pkg-only "$T/sdist" 2>"$T/steperr")" || { cat "$T/steperr" >&2; return 1; }
-  [ "$out" = "$T/sdist/sdk-10-9-20261012.1.pkg" ] || { echo "stdout was '$out'" >&2; return 1; }
+  [ "$out" = "$T/sdist/sdk10-9-20261012.1.pkg" ] || { echo "stdout was '$out'" >&2; return 1; }
   prev=0
   for s in "1 fetching the 10.9 SDK" "2 copying the SDK" "3 building the SDK pkg" "4 adding the install floor"; do
     n="${s%% *}" label="${s#* }"
@@ -203,7 +203,7 @@ test_installer_success_prints_installed_path() {
   make_installer_shims ok
   rc=0
   PATH="$T/shims:$PATH" sh "$LB" sdk install 10.9 >"$T/iout" 2>"$T/ierr" || rc=$?
-  [ "$rc" -eq 0 ] && [ "$(cat "$T/iout")" = /usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk ] \
+  [ "$rc" -eq 0 ] && [ "$(cat "$T/iout")" = /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk ] \
     && grep -q '^\[5/5\] installing: done (' "$T/ierr" \
     && grep -q -e '-verboseR' "$T/shimlog" && grep -q -e '-target /' "$T/shimlog" || { echo "rc=$rc"; cat "$T/iout" "$T/ierr" >&2; return 1; }
 }
@@ -217,19 +217,19 @@ test_home_untouched() {
 
 test_install_failure_leaves_nothing() {
   mkdir -p "$T/fdist"
-  echo old > "$T/fdist/sdk-10-9-old.pkg"
+  echo old > "$T/fdist/sdk10-9-old.pkg"
   rc=0
   MAVERICKS_SDK_SHA256=0000000000000000000000000000000000000000000000000000000000000000 \
     sh "$LB" sdk install 10.9 --pkg-only "$T/fdist" >/dev/null 2>&1 || rc=$?
   [ "$rc" -ne 0 ] || return 1
-  [ "$(ls "$T"/fdist/*.pkg)" = "$T/fdist/sdk-10-9-old.pkg" ] && [ "$(cat "$T/fdist/sdk-10-9-old.pkg")" = old ] || return 1
+  [ "$(ls "$T"/fdist/*.pkg)" = "$T/fdist/sdk10-9-old.pkg" ] && [ "$(cat "$T/fdist/sdk10-9-old.pkg")" = old ] || return 1
   [ -z "$(ls -A "$T/fdist/cache" 2>/dev/null)" ] || return 1
   [ -z "$(ls -A "$T/tmp space")" ]
 }
 
 test_root_install_failure_leaves_installed_sdk() {
   [ "$(id -u)" -eq 0 ] || { echo "skip: needs root to take the real install path; hardware checks cover it" >&2; return 0; }
-  sdk="$T/root/usr/local/mavergreen/sdk-10-9"
+  sdk="$T/root/usr/local/mavergreen/sdk10-9"
   mkdir -p "$sdk/SDKs/MacOSX10.9.sdk"
   echo old > "$sdk/mavergreen.plist"
   rc=0
@@ -254,12 +254,12 @@ test_pkg_stamps_longboats_time_not_the_cwds() {
   want="$(git -C "$root" log -1 --format=%ct)"
   ( cd "$T/elsewhere" && env -u SOURCE_DATE_EPOCH sh "$LB" sdk install 10.9 --pkg-only "$T/edist" >/dev/null ) \
     || return 1
-  pkgutil --expand "$T/edist/sdk-10-9-20261012.1.pkg" "$T/ex" || return 1
-  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk-10-9' "$T"/ex/*.pkg/PackageInfo | head -1)"
+  pkgutil --expand "$T/edist/sdk10-9-20261012.1.pkg" "$T/ex" || return 1
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk10-9' "$T"/ex/*.pkg/PackageInfo | head -1)"
   mkdir -p "$T/ep"
   ( cd "$T/ep" && gzip -dc "$(dirname "$comp")/Payload" | cpio -idm --quiet ) 2>/dev/null || return 1
-  got="$(stat -f %m "$T/ep/usr/local/mavergreen/sdk-10-9/SDKs/MacOSX10.9.sdk/usr/include/stdio.h")"
-  [ "$got" = "$want" ] || { echo "sdk-10-9's files are stamped $got, want Longboat's commit time $want" >&2; return 1; }
+  got="$(stat -f %m "$T/ep/usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk/usr/include/stdio.h")"
+  [ "$got" = "$want" ] || { echo "sdk10-9's files are stamped $got, want Longboat's commit time $want" >&2; return 1; }
 }
 
 test_missing_version_exits_2() {
@@ -269,7 +269,7 @@ test_missing_version_exits_2() {
 }
 
 
-# spec: Longboat design decision 4 -- sdk-11-3 installs at /usr/local/mavergreen/sdk-11-3/SDKs/MacOSX11.3.sdk,
+# spec: Longboat design decision 4 -- sdk11-3 installs at /usr/local/mavergreen/sdk11-3/SDKs/MacOSX11.3.sdk,
 #       offered once the copied registry names it; Apple called the OS "macOS" from 10.12 on
 test_sdk_name() {
   ( . "$root/src/install.sh"
@@ -287,7 +287,7 @@ dist_title() {
 
 test_pkg_title_10_9() {
   built || return 1
-  got="$(dist_title "$T/dist/sdk-10-9-20261012.1.pkg")" || return 1
+  got="$(dist_title "$T/dist/sdk10-9-20261012.1.pkg")" || return 1
   [ "$got" = "Mac OS X 10.9 SDK (installed by Longboat)" ] || { echo "the 10.9 pkg's title is '$got'" >&2; return 1; }
 }
 
@@ -296,47 +296,47 @@ test_pkg_only_builds_11_3() {
   echo "int y;" > "$T/src113/MacOSX11.3.sdk/usr/include/stdio.h"
   COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX11.3.sdk.tar.xz" -C "$T/src113" MacOSX11.3.sdk
   sha="$(shasum -a 256 < "$T/served/MacOSX11.3.sdk.tar.xz" | cut -c1-64)"
-  { cat "$T/with-sdk-10-9"; echo "sdk-11-3 dev.mavergreen.longboat.sdk-11-3 longboat"; } > "$T/with-sdk-11-3"
-  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk-11-3" MAVERICKS_SDK_URL="file://$T/served/MacOSX11.3.sdk.tar.xz" \
+  { cat "$T/with-sdk10-9"; echo "sdk11-3 dev.mavergreen.longboat.sdk11-3 longboat"; } > "$T/with-sdk11-3"
+  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk11-3" MAVERICKS_SDK_URL="file://$T/served/MacOSX11.3.sdk.tar.xz" \
     MAVERICKS_SDK_SHA256="$sha" sh "$LB" sdk install 11.3 --pkg-only "$T/dist113" 2>"$T/err113")" \
     || { cat "$T/err113" >&2; return 1; }
-  pkg="$T/dist113/sdk-11-3-20261012.1.pkg"
+  pkg="$T/dist113/sdk11-3-20261012.1.pkg"
   [ "$out" = "$pkg" ] || { echo "install 11.3 --pkg-only printed '$out', want $pkg" >&2; return 1; }
   got="$(dist_title "$pkg")" || return 1
   [ "$got" = "macOS 11.3 SDK (installed by Longboat)" ] || { echo "the 11.3 pkg's title is '$got'" >&2; return 1; }
-  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk-11-3' "$T"/title/*.pkg/PackageInfo | head -1)"
-  [ -n "$comp" ] || { echo "no component PackageInfo names dev.mavergreen.longboat.sdk-11-3" >&2; return 1; }
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk11-3' "$T"/title/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "no component PackageInfo names dev.mavergreen.longboat.sdk11-3" >&2; return 1; }
   gzip -dc "$(dirname "$comp")/Payload" | cpio -it 2>/dev/null \
-    | grep -qx './usr/local/mavergreen/sdk-11-3/SDKs/MacOSX11.3.sdk/usr/include/stdio.h' \
-    || { echo "the sdk-11-3 payload lacks MacOSX11.3.sdk's stdio.h" >&2; return 1; }
+    | grep -qx './usr/local/mavergreen/sdk11-3/SDKs/MacOSX11.3.sdk/usr/include/stdio.h' \
+    || { echo "the sdk11-3 payload lacks MacOSX11.3.sdk's stdio.h" >&2; return 1; }
 }
 
-# spec: src/install.sh lb_install_copy -- sdk-26-1 is a fetch-only SDK: it installs at
-#       /usr/local/mavergreen/sdk-26-1/SDKs/MacOSX26.1.sdk with the SDKSettings.json it shipped, byte for byte
+# spec: src/install.sh lb_install_copy -- sdk26-1 is a fetch-only SDK: it installs at
+#       /usr/local/mavergreen/sdk26-1/SDKs/MacOSX26.1.sdk with the SDKSettings.json it shipped, byte for byte
 test_pkg_only_builds_26_1_as_shipped() {
   mkdir -p "$T/src261/MacOSX26.1.sdk/usr/include" "$T/src261/MacOSX26.1.sdk/usr/lib"
   echo "int z;" > "$T/src261/MacOSX26.1.sdk/usr/include/stdio.h"
   echo '{"DisplayName":"macOS 26.1","Version":"26.1"}' > "$T/src261/MacOSX26.1.sdk/SDKSettings.json"
   COPYFILE_DISABLE=1 tar cJf "$T/served/MacOSX26.1.sdk.tar.xz" -C "$T/src261" MacOSX26.1.sdk
   sha="$(shasum -a 256 < "$T/served/MacOSX26.1.sdk.tar.xz" | cut -c1-64)"
-  { cat "$T/with-sdk-10-9"; echo "sdk-26-1 dev.mavergreen.longboat.sdk-26-1 longboat"; } > "$T/with-sdk-26-1"
+  { cat "$T/with-sdk10-9"; echo "sdk26-1 dev.mavergreen.longboat.sdk26-1 longboat"; } > "$T/with-sdk26-1"
   rm -rf "$T/dist261" "$T/p261"
-  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk-26-1" MAVERICKS_SDK_URL="file://$T/served/MacOSX26.1.sdk.tar.xz" \
+  out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-sdk26-1" MAVERICKS_SDK_URL="file://$T/served/MacOSX26.1.sdk.tar.xz" \
     MAVERICKS_SDK_SHA256="$sha" sh "$LB" sdk install 26.1 --pkg-only "$T/dist261" 2>"$T/err261")" \
     || { cat "$T/err261" >&2; return 1; }
-  pkg="$T/dist261/sdk-26-1-20261012.1.pkg"
+  pkg="$T/dist261/sdk26-1-20261012.1.pkg"
   [ "$out" = "$pkg" ] || { echo "install 26.1 --pkg-only printed '$out', want $pkg" >&2; return 1; }
   got="$(dist_title "$pkg")" || return 1
   [ "$got" = "macOS 26.1 SDK (installed by Longboat)" ] || { echo "the 26.1 pkg's title is '$got'" >&2; return 1; }
-  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk-26-1' "$T"/title/*.pkg/PackageInfo | head -1)"
-  [ -n "$comp" ] || { echo "no component PackageInfo names dev.mavergreen.longboat.sdk-26-1" >&2; return 1; }
+  comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk26-1' "$T"/title/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "no component PackageInfo names dev.mavergreen.longboat.sdk26-1" >&2; return 1; }
   mkdir -p "$T/p261"
-  f=./usr/local/mavergreen/sdk-26-1/SDKs/MacOSX26.1.sdk/SDKSettings.json
+  f=./usr/local/mavergreen/sdk26-1/SDKs/MacOSX26.1.sdk/SDKSettings.json
   gzip -dc "$(dirname "$comp")/Payload" > "$T/p261.cpio" || return 1
-  ( cd "$T/p261" && cpio -id "$f" ./usr/local/mavergreen/sdk-26-1/SDKs/MacOSX26.1.sdk/usr/include/stdio.h \
+  ( cd "$T/p261" && cpio -id "$f" ./usr/local/mavergreen/sdk26-1/SDKs/MacOSX26.1.sdk/usr/include/stdio.h \
       < "$T/p261.cpio" 2>/dev/null ) || return 1
-  [ -f "$T/p261/usr/local/mavergreen/sdk-26-1/SDKs/MacOSX26.1.sdk/usr/include/stdio.h" ] \
-    || { echo "the sdk-26-1 payload lacks MacOSX26.1.sdk's stdio.h" >&2; return 1; }
+  [ -f "$T/p261/usr/local/mavergreen/sdk26-1/SDKs/MacOSX26.1.sdk/usr/include/stdio.h" ] \
+    || { echo "the sdk26-1 payload lacks MacOSX26.1.sdk's stdio.h" >&2; return 1; }
   cmp "$T/src261/MacOSX26.1.sdk/SDKSettings.json" "$T/p261/$f" >&2
 }
 
@@ -344,7 +344,7 @@ test_pkg_only_builds_26_1_as_shipped() {
 #       `longboat sdk install 10.9 --as sdk109` until every released toolchain requires the new name (shipyard
 #       QUEUE #174 step 5): the pkg is that registered earlier name's product, at its own tree
 test_pkg_only_as_an_earlier_name() {
-  { cat "$T/with-sdk-10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"; } > "$T/with-old"
+  { cat "$T/with-sdk10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"; } > "$T/with-old"
   rm -rf "$T/distas" "$T/as-x"
   out="$(MAVERGREEN_PRODUCT_NAMES="$T/with-old" sh "$LB" sdk install 10.9 --as sdk109 --pkg-only "$T/distas" 2>"$T/aserr")" \
     || { cat "$T/aserr" >&2; return 1; }
@@ -362,7 +362,7 @@ test_pkg_only_as_an_earlier_name() {
 #       earlier name (sdk and the version without dots); never another version's, an unregistered one, or another
 #       product's, and nothing is built
 test_as_refuses_other_names() {
-  { cat "$T/with-sdk-10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"
+  { cat "$T/with-sdk10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"
     echo "sdk113 dev.mavergreen.longboat.sdk113 longboat"; echo "clang22 dev.mavergreen.clang.clang22 clang-22"; } > "$T/with-others"
   for n in sdk113 sdk108 clang22 ""; do
     rm -rf "$T/asbad"
@@ -381,7 +381,7 @@ test_as_refuses_other_names() {
 test_old_install_form_keeps_stdout() {
   new="$(sh "$LB" sdk install 10.9 --pkg-only "$T/newform" 2>/dev/null)" || return 1
   old="$(sh "$LB" install 10.9 --pkg-only "$T/oldform" 2>"$T/olderr")" || { cat "$T/olderr" >&2; return 1; }
-  [ "$old" = "$T/oldform/sdk-10-9-20261012.1.pkg" ] && [ "$new" = "$T/newform/sdk-10-9-20261012.1.pkg" ] \
+  [ "$old" = "$T/oldform/sdk10-9-20261012.1.pkg" ] && [ "$new" = "$T/newform/sdk10-9-20261012.1.pkg" ] \
     && [ "$(sed -n 1p "$T/olderr")" = "longboat: 'longboat install 10.9' is now 'longboat sdk install 10.9'" ] \
     || { echo "old stdout '$old', new stdout '$new', old stderr '$(sed -n 1p "$T/olderr")'" >&2; return 1; }
 }
