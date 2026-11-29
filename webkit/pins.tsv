@@ -1,0 +1,4 @@
+# Tab-separated: version, short, file, url, sha256, bytes, expanded_bytes, os.
+# One row per downloaded file, in layer order; every row of a set carries the same expanded_bytes, a quarter of
+# the set's download bytes plus its measured peak work bytes, since lb_dt_space asks for 4 times. No set is
+# pinned yet.

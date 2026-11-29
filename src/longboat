@@ -3,8 +3,8 @@
 #   usage: longboat list                     both jobs, one row per OS X version
 #          longboat sdk list|install|uninstall|fetch ...     the sourced libraries beside this script
 #          longboat media list|fetch|verify ...              exec libexec/longboat/installmedia
-#          longboat xcode|clt list|install|uninstall|fetch ...  Xcodes and Command Line Tools for Mavericks
-#          longboat --help [sdk | media | xcode | clt] | <noun> --help
+#          longboat xcode|clt|webkit list|install|uninstall|fetch ...  Xcodes, Command Line Tools and period WebKit
+#          longboat --help [sdk | media | xcode | clt | webkit] | <noun> --help
 #          the old forms (install, fetch, fetch installer, verify installer) run as their new forms
 set -eu
 SELF_PATH="$0"
@@ -34,11 +34,12 @@ LB_INSTALL_SH="$LIBEXEC/install.sh"
 . "$LIBEXEC/devtools.sh"
 . "$LIBEXEC/xcode.sh"
 . "$LIBEXEC/clt.sh"
+. "$LIBEXEC/webkit.sh"
 
 usage() {
   echo "usage: longboat list"
-  { sdk_usage; media_usage; xcode_usage; clt_usage; } | sed 's/^usage: /       /'
-  echo "       longboat --help | longboat sdk --help | longboat media --help | longboat xcode --help | longboat clt --help"
+  { sdk_usage; media_usage; xcode_usage; clt_usage; webkit_usage; } | sed 's/^usage: /       /'
+  echo "       longboat --help | longboat sdk --help | longboat media --help | longboat xcode --help | longboat clt --help | longboat webkit --help"
 }
 
 help() {
@@ -53,6 +54,7 @@ help() {
   media   fetch install media into a directory, checked against its pins, or check an image you have
   xcode   install an Xcode that runs on Mavericks, remove it, or fetch it into a directory
   clt     install Apple's Command Line Tools for Mavericks, remove them, or fetch them into a directory
+  webkit  install a period WebKit for an OS X, remove it, or fetch it into a directory
 
 See man longboat.
 EOF
@@ -198,7 +200,32 @@ headers. See man longboat.
 EOF
 }
 
-# spec: tests/devtools-test.sh -- lb_devtool <kind> <verb> ...: xcode and clt share every verb but install
+webkit_usage() {
+  echo "usage: longboat webkit list"
+  echo "       longboat webkit install <os-or-version> [--pkg-only DIR]"
+  echo "       longboat webkit uninstall <os-or-version>"
+  echo "       longboat webkit fetch <os-or-version> --into DIR"
+}
+
+webkit_help() {
+  webkit_usage
+  cat <<'EOF'
+
+  list       each period WebKit set Longboat offers, with its OS, and whether it is installed
+  install    assemble <os-or-version>'s WebKit from Apple's own packages, check it file for file,
+             build it into a pkg and install it, as root; with --pkg-only DIR, build the pkg into
+             DIR instead
+  uninstall  remove <os-or-version>'s installed WebKit, as root
+  fetch      put <os-or-version>'s packages in DIR, checked against their pins, without root; also
+             on Linux
+
+<os-or-version> is the OS X (10.9) or the WebKit's own version (9537.78.2); they name the same set.
+An installed WebKit is at /usr/local/mavergreen/webkit<v>/, where <v> is the version with each dot
+a hyphen (10.9's is webkit9537-78-2). See man longboat.
+EOF
+}
+
+# spec: tests/devtools-test.sh -- lb_devtool <kind> <verb> ...: xcode, clt and webkit share every verb but install
 lb_devtool() {
   _lb_kind="$1"
   shift
@@ -316,7 +343,7 @@ case "${1:-}" in
   media)
     shift
     lb_media "$@" ;;
-  xcode|clt)
+  xcode|clt|webkit)
     _lb_noun="$1"
     shift
     lb_devtool "$_lb_noun" "$@" ;;
@@ -326,7 +353,7 @@ case "${1:-}" in
       "") [ $# -eq 1 ] || { usage >&2; exit 2; }; help ;;
       sdk) lb_sdk --help ;;
       media) lb_media --help ;;
-      xcode|clt) lb_devtool "$2" --help ;;
+      xcode|clt|webkit) lb_devtool "$2" --help ;;
       *) usage >&2; exit 2 ;;
     esac ;;
   *)

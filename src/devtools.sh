@@ -1,7 +1,8 @@
 #!/bin/sh
 # platform: host-agnostic
 #   usage: . devtools.sh     (sourced; needs LIBEXEC and LONGBOAT_SHIPYARD_DIR; uninstall also needs uninstall.sh)
-#          <kind> is xcode or clt: Apple's Xcode, or Apple's Command Line Tools, that run on Mavericks
+#          <kind> is xcode, clt or webkit: Apple's Xcode, or Apple's Command Line Tools, that run on Mavericks,
+#          or a period WebKit set (src/webkit.sh)
 #          lb_dt_pins <kind>            the pin file: LONGBOAT_PINS_DIR/<kind>.tsv, else the shipped
 #                                       LIBEXEC/pins/<kind>.tsv, else the checkout's <kind>/pins.tsv
 #          lb_dt_offered <kind>         one line per offered version, from its first pin row:
@@ -9,7 +10,8 @@
 #                                       non-zero when the copied registry cannot answer
 #          lb_dt_lookup <kind> <ver>    the one matching line; return 1 when none matches, 3 when lb_dt_offered fails
 #          lb_dt_files <kind> <ver>     every pin row of <ver>, in file order, as <url> <sha256>
-#          lb_dt_list <kind>            <version> <short> installed|available, one per offered version
+#          lb_dt_list <kind>            <version> <short> installed|available, one per offered version;
+#                                       webkit's lines carry the set's OS after <short>
 #          lb_dt_fetch <kind> <ver> <dir> [first]  fetch and verify every file of <ver> (or only its first)
 #                                       into <dir>, printing each path
 #          lb_dt_space <expanded_bytes> <dir>...  0 when every <dir> has 4 times <expanded_bytes> free
@@ -33,6 +35,7 @@ lb_dt_what() {
   case "$1" in
     xcode) printf 'Xcode %s\n' "$2" ;;
     clt) printf 'the Command Line Tools %s\n' "$2" ;;
+    webkit) printf 'WebKit %s\n' "$2" ;;
   esac
 }
 
@@ -75,11 +78,14 @@ lb_dt_files() {
 lb_dt_list() {
   _lb_all="$(lb_dt_offered "$1")" || return 1
   [ -n "$_lb_all" ] || return 0
-  printf '%s\n' "$_lb_all" | while read -r _lb_v _lb_s _lb_rest; do
+  _lb_kind="$1"
+  printf '%s\n' "$_lb_all" | while read -r _lb_v _lb_s _lb_url _lb_sha _lb_bytes _lb_xbytes _lb_os; do
+    # spec: tests/webkit-test.sh test_list_shows_sets_with_their_os -- a set is named by its OS as much as by its version
+    if [ "$_lb_kind" = webkit ]; then _lb_col=" $_lb_os"; else _lb_col=""; fi
     if [ -f "${LONGBOAT_ROOT:-}/usr/local/mavergreen/$_lb_s/mavergreen.plist" ]; then
-      echo "$_lb_v $_lb_s installed"
+      echo "$_lb_v $_lb_s$_lb_col installed"
     else
-      echo "$_lb_v $_lb_s available"
+      echo "$_lb_v $_lb_s$_lb_col available"
     fi
   done
 }

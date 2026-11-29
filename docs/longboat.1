@@ -62,6 +62,19 @@
 .Cm clt fetch
 .Ar version
 .Fl \-into Ar DIR
+.Nm longboat
+.Cm webkit list
+.Nm longboat
+.Cm webkit install
+.Ar os\-or\-version
+.Op Fl \-pkg\-only Ar DIR
+.Nm longboat
+.Cm webkit uninstall
+.Ar os\-or\-version
+.Nm longboat
+.Cm webkit fetch
+.Ar os\-or\-version
+.Fl \-into Ar DIR
 .Sh DESCRIPTION
 .Nm
 does two jobs, each for a particular OS X version such as 10.6, 10.9 or 11.3:
@@ -80,14 +93,16 @@ It also installs the Xcode
 .Pq Cm xcode
 and Apple's Command Line Tools
 .Pq Cm clt
-that run on Mavericks, each checked against Apple's own signature.
+that run on Mavericks, each checked against Apple's own signature, and a period WebKit
+.Pq Cm webkit
+for 10.6 or 10.9, assembled from Apple's own packages.
 .Pp
 .Nm
 is an unofficial community tool, not affiliated with Apple.
 SDKs are fetched from third-party mirrors onto your own machine and never redistributed.
 .Pp
 Each word has its own help:
-.Dl longboat \-\-help | longboat sdk \-\-help | longboat media \-\-help | longboat xcode \-\-help | longboat clt \-\-help
+.Dl longboat \-\-help | longboat sdk \-\-help | longboat media \-\-help | longboat xcode \-\-help | longboat clt \-\-help | longboat webkit \-\-help
 .Ql longboat \-\-help sdk
 and
 .Ql longboat \-\-help media
@@ -259,6 +274,27 @@ Remove the installed Command Line Tools product, as
 does.
 .It Nm Cm clt fetch Ar version Fl \-into Ar DIR
 Put the version's packages in
+.Ar DIR ,
+checked against their SHA-256, without root, and print their paths.
+.It Nm Cm webkit list
+Each period WebKit set
+.Nm
+offers, as
+.Ar version short os
+.Cm installed | available .
+A set is named by its OS X or by its WebKit version, 10.9 or 9537.78.2, alike.
+.It Nm Cm webkit install Ar os\-or\-version Oo Fl \-pkg\-only Ar DIR Oc
+Install a period WebKit as the product
+.Pa webkit Ns Ar v ,
+where
+.Ar v
+is the WebKit version with each dot a hyphen: 10.9's is
+.Pa /usr/local/mavergreen/webkit9537-78-2 .
+Needs macOS and root.
+.It Nm Cm webkit uninstall Ar os\-or\-version
+Remove the installed WebKit product, as root.
+.It Nm Cm webkit fetch Ar os\-or\-version Fl \-into Ar DIR
+Put the set's packages in
 .Ar DIR ,
 checked against their SHA-256, without root, and print their paths.
 .It Nm Cm media list
