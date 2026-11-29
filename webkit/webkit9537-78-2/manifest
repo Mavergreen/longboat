@@ -1,0 +1,1066 @@
+# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "The manifest's independent check" -- webkit9537-78-2's
+# manifest, written by build/webkit-manifest.sh from webkit/webkit9537-78-2/recipe on 2026-11-29 (OS X 10.9.5) and
+# checked by longboat webkit fetch on this Mac and on Linux. Every binary BaseSystem's no-macho layer dropped is
+# supplied by the 10.9.5 combo, so the recipe drops none. Its binaries' sha256s equal the spike's (WebKit, WebCore,
+# JavaScriptCore, WebKit2 9537.78.x, fat x86_64+i386; WebClip 9537.86.7.6 from Safari 9.1.3). The comparison with CI's
+# clean 10.9.5 guest (.github/workflows/webkit-reference.yml, build/webkit-reference.sh) is still to be made; each
+# difference it finds will be explained here.
+d	Library
+d	Library/Widgets
+d	Library/Widgets/Web Clip.wdgt
+f	-	712770e03af79bdc05025d76af13023662216f7a8478ce6d461d88439eab69ed	Library/Widgets/Web Clip.wdgt/Default.png
+f	-	6acead1cfbd1e86092feed3ce6db4875d4b7e947d118bf545485468acc8137e5	Library/Widgets/Web Clip.wdgt/Default@2x.png
+d	Library/Widgets/Web Clip.wdgt/Dutch.lproj
+f	-	0b8ee21652dc09ce97aa5fde091d1e3eccccf11ff1c096515ef21d405ab9f347	Library/Widgets/Web Clip.wdgt/Dutch.lproj/InfoPlist.strings
+f	-	4f20d8ee6333cc6c4e918cddc6baa483b6b235f9f7ba340d9d4e8ccc0229a346	Library/Widgets/Web Clip.wdgt/Dutch.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/English.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/English.lproj/InfoPlist.strings
+f	-	ca70839c2cc0be8b40ffa4c2aa0c3fe7b632bdc7fabe69493f636568fad4f756	Library/Widgets/Web Clip.wdgt/English.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/French.lproj
+f	-	1daf88763541e47b0cfe43c2f9440a57f237dc8f5fc0af96b4aa2ca279d19889	Library/Widgets/Web Clip.wdgt/French.lproj/InfoPlist.strings
+f	-	b1b9a17f4271cfffa4a0363671eed3d6e465e691c0c02a87a92fcf35ca76bb66	Library/Widgets/Web Clip.wdgt/French.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/German.lproj
+f	-	d7af8397c7ead78bb2ee2f6c59d9dda8ba13efe89cea656d1f3217e8ab4ce843	Library/Widgets/Web Clip.wdgt/German.lproj/InfoPlist.strings
+f	-	f6f9dac64cc7ed465439686a7343189750e1e1df7be13cae34b3c9b3ffdaf5b4	Library/Widgets/Web Clip.wdgt/German.lproj/localizedStrings.js
+f	-	5d783a983b42f8b0f973bc5e5972a1b64a0e9e0f6bce2317fb39b79102fbfa02	Library/Widgets/Web Clip.wdgt/Icon.icns
+d	Library/Widgets/Web Clip.wdgt/Images
+f	-	5f377ca9c30ec22a8117f2da547427ea6de2cdccc86f459c3417e8d3308ef940	Library/Widgets/Web Clip.wdgt/Images/backside.png
+f	-	239018541d2d0e33de8e201fbd8ddb377cbc119c4335f81aa890b4971ef5e9d2	Library/Widgets/Web Clip.wdgt/Images/backside@2x.png
+f	-	1d5432ec29c05f6b5f64d321ec3c068b22724c654bb028c1fb977ff70f525761	Library/Widgets/Web Clip.wdgt/Images/blackicon.png
+f	-	7c9e1901f82d1132b7b5ef92ea997c693972430f11a1661294be41c03ee5b65f	Library/Widgets/Web Clip.wdgt/Images/blackicon@2x.png
+f	-	452db199d4461a35f333c4463fc92a09d942de404dde792e0be12afe2399829c	Library/Widgets/Web Clip.wdgt/Images/deckledicon.png
+f	-	0cf0156cb702fee307b9ce8209a7e150d8a1179ec0af7dc9abab9776a1eb858d	Library/Widgets/Web Clip.wdgt/Images/deckledicon@2x.png
+f	-	b4da896c6e903d05d5da91f4561e8662c7252a39f60d8870dfeb0afe2c828008	Library/Widgets/Web Clip.wdgt/Images/glassicon.png
+f	-	6bbecc0455e3bcfdd151ac601ca20a42e3dd06888dd79161a1fb7cf83cc138a6	Library/Widgets/Web Clip.wdgt/Images/glassicon@2x.png
+f	-	68e2b1a1ed9e12f9bcbcca895bbc8cfd224996c8855e4bf226800f569de2e867	Library/Widgets/Web Clip.wdgt/Images/pegboardicon.png
+f	-	9b6053ba9728e217251d4bec32432afc895b6ce1693676f590e571ec63bc623c	Library/Widgets/Web Clip.wdgt/Images/pegboardicon@2x.png
+f	-	f4e76189c59b8b7cc8870e4b78c4d85de6b2ce660060343fd6fbe3c98d116685	Library/Widgets/Web Clip.wdgt/Images/selection.png
+f	-	e2c919fbb5d06bafc42e5d74707ad42e5c7fb7899336a4c5edf0f4e48a6f3ed1	Library/Widgets/Web Clip.wdgt/Images/selection@2x.png
+f	-	7e9248cccfd37aa46eabc1d44d24062d9310151f5f389c6c183d9a99ea35c427	Library/Widgets/Web Clip.wdgt/Images/thinlineicon.png
+f	-	3c146d3408b2f1722b42e7d2b07adaf20b3266d4cddfbb84f2ffb8a64b3c94af	Library/Widgets/Web Clip.wdgt/Images/thinlineicon@2x.png
+f	-	e24ef5ca8d516f0201dab27ec7d02586bc907df92895ecd471a45b67b5ba40d1	Library/Widgets/Web Clip.wdgt/Images/vintageicon.png
+f	-	628d27db5136fb8513f517099ac94b90aec6f504f88825fc8b069a8ffe29b416	Library/Widgets/Web Clip.wdgt/Images/vintageicon@2x.png
+f	-	621b9b0607a88064d8fd12c7ac7d424ad07701a386ea5b704accee4f288e2477	Library/Widgets/Web Clip.wdgt/Info.plist
+d	Library/Widgets/Web Clip.wdgt/Italian.lproj
+f	-	1daf88763541e47b0cfe43c2f9440a57f237dc8f5fc0af96b4aa2ca279d19889	Library/Widgets/Web Clip.wdgt/Italian.lproj/InfoPlist.strings
+f	-	7fbc4f56aec2c9100d735d73423d99b812286454e63d21c3c7a9790159ac0208	Library/Widgets/Web Clip.wdgt/Italian.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/Japanese.lproj
+f	-	c8c23201a0357ea057db7c7ed705afc7e127a90d39302b3e0de61a258ac27182	Library/Widgets/Web Clip.wdgt/Japanese.lproj/InfoPlist.strings
+f	-	69c55e3cdae473d3abcd81cbb27f8985ad72752206e8aded5e9dcbadb01b20eb	Library/Widgets/Web Clip.wdgt/Japanese.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/Spanish.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/Spanish.lproj/InfoPlist.strings
+f	-	9cf05bbce4e67ebb2a0f221d97d798650974fedcab50415375afbf90090792a1	Library/Widgets/Web Clip.wdgt/Spanish.lproj/localizedStrings.js
+f	-	1f2db732528f0a178a8f1a5d56bf53160dd2529fe2fd0cd5613774aee0685867	Library/Widgets/Web Clip.wdgt/WebClip.css
+f	-	6a23c292aa7dbf964266ab833a24a9c4e197f7f4f02d889ed4632314e4bd36f0	Library/Widgets/Web Clip.wdgt/WebClip.html
+f	-	af01d667cea9e828a4f228ca6b9f96674a8cc739a8bf55d49996d25a1f90b663	Library/Widgets/Web Clip.wdgt/WebClip.js
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents
+f	-	24fdb629421e954238cf92d9cb2f811d380331d69c354e278e4e32b19fa88056	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Info.plist
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/MacOS
+f	x	e2397f5d5317b128465308cde21caaa921051554a656b34321c7616061c872a2	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/MacOS/WebClip
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Dutch.lproj
+f	-	7c22048f95c64fefe84d9003c89dba15d3036a493fc797e63088a247a5b6a5ca	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Dutch.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Dutch.lproj/StringsNotToBeLocalized.txt
+f	-	246320b707c91afbb58c6a34ebf14324236b0c1a4f95d07f5ee9bdfc766fb45b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Dutch.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/English.lproj
+f	-	cfb780a5526dddb548c1525367494c1ea7d86464c1640141d64b332502742a09	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/English.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/English.lproj/StringsNotToBeLocalized.txt
+f	-	482cd444fe3798201796148ff99dcd3a8c5d5128af57d28f96f2c4777b5f4f90	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/English.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/French.lproj
+f	-	326c6bfb0d23886f2632a5e60a2fc1b92b2291b4b7d5d2053e616471adba7f03	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/French.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/French.lproj/StringsNotToBeLocalized.txt
+f	-	809d984cb7f547935e8975a7e63219056fb0a58137925c35ce3d6bb36b1e4c94	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/French.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/German.lproj
+f	-	31072a2bd32c34fa06c2685cd1aefd0b561d296bd29f6ad2a45886ba33ea20ce	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/German.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/German.lproj/StringsNotToBeLocalized.txt
+f	-	8ecf36e15846748fd5121ffc1d5bad5c0144ef7611fcddf0d0d429b0bc2d0d66	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/German.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Italian.lproj
+f	-	678850c177b0b65f26bc819dcf54719682a97908d5e67c2c66e46951aa9b8792	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Italian.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Italian.lproj/StringsNotToBeLocalized.txt
+f	-	cd2c5081b790ae56e3992d006cea93e676ded2eb708f230a20430999619ed8e0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Italian.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Japanese.lproj
+f	-	8b3c5873fd73641b323dd5c9770ede13d65aa54140cb9ff8ccf9974c02460165	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Japanese.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Japanese.lproj/StringsNotToBeLocalized.txt
+f	-	a031e45771241442de05f1d76e8ab3b04f72b6effb5d3e29533b2aa66059ac32	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Japanese.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Spanish.lproj
+f	-	651b24314862cb3a337069429ecef5cf50b1a689a780650e2c763ca389da996e	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Spanish.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Spanish.lproj/StringsNotToBeLocalized.txt
+f	-	2b91da3a38a1bc58f395d4ac3d3248d32884dc77c83e92800bc409064179f4ad	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/Spanish.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ar.lproj
+f	-	1b75798f9e094bfa9ab255f858518403f719490d4c7a4e07a68d805954740283	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ar.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ar.lproj/StringsNotToBeLocalized.txt
+f	-	2f6976eb2ed9fdcd90f115aa88b0bac7f7f4d5c0c85e49e896f183735f02aa8a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ar.lproj/welcome.html
+f	-	3c780bae65aea12720135375a58ed5ce2dcabcd67f7169137e57dc109b1c6b4d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_bottom_left.png
+f	-	f40672dd0405a4c1ad6804ef5288ed2f89f71697a4d60f861635232158e3b703	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_bottom_left@2x.png
+f	-	4f344db8a1c82e4627a72018980e29a0869f7aa7cc45f047b28952fa19139cf3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_bottom_mid.png
+f	-	8a1526bcd80d4f4711016f5758cbc95fede872b709c517e6ca0c26b63d69d528	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_bottom_mid@2x.png
+f	-	5e7ead76749567f0634291276a671892ad28033144ffaed6c720309a8e51e9ed	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_bottom_right.png
+f	-	bfd6f83f8cfa9a4af9708059843d1418942c859d58364973876e10547fb3c7d9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_bottom_right@2x.png
+f	-	648ebb5fbf2caf560d122a8af996f151feb3a7051e6c75af09443ecb04795b26	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_mid_left.png
+f	-	f3407fc3dd3d915a02b9dfd3462dd0802abd73b72e98fbee90a7e897fe77efa9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_mid_left@2x.png
+f	-	9a1b16fa35468147b256ec294fe7e4379084dad098a9428d89499fb59c411079	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_mid_mid.png
+f	-	1ddb1193a81f9ad481f862fba670df1d84006e42e4849b09772fc8d974e6e540	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_mid_mid@2x.png
+f	-	a46569c73eb82d2b046722bc65a9ac099f160682172e109b23b631f2d0b2bac4	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_mid_right.png
+f	-	e69d29334cc10dbad217b594849d29f6a250deb97bc31ac13c209399934e1f81	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_mid_right@2x.png
+f	-	a662f74b7e352cb345f451b63ce8165665d0fbd00d623f8ca6e31859453b6c96	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_top_left.png
+f	-	50cf64581d264f8beaefcb4d437562f30f2e2300059980eafc0e95898c09778c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_top_left@2x.png
+f	-	79e098a0ccdfe5e123ac2bf6314e08acdf1e24bc992e88dbf533dce75981882e	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_top_mid.png
+f	-	dbe213f8addedc80a4d2b36fe56708ae5bb0e6779770bbbbfc5ce390ffefd906	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_top_mid@2x.png
+f	-	ca5b8de473db9e1258dfc68b34b4aacae2f799fbb9be6bd6b813a733f40b49d2	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_top_right.png
+f	-	ccd7e286761fbeaa216f7c0c16e2be2ea3b1ba8cc2a6fda49e6dae46b9b2f4f3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/blackedge_top_right@2x.png
+f	-	313cc1226ef23586e1f0a4c4788da687b021a5e4807602ab0d8401fa9e54c8c8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left.png
+f	-	4d2994ac031ea6bad1b23eca6be92f5e265ab73c1f36e7c281c7f05808c071d9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left@2x.png
+f	-	c9f47cea8eb630d7f0c10c9c60b6d0e0cb181a507b6fad078eed9082fa71edae	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left_inner.png
+f	-	6912261b616ab8bbad43ad93562992f44560dd100c4154425c00ff2442c6419d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left_inner@2x.png
+f	-	785666b70e4ad538f4c6443567c37acbb111345140e5daa5db9eb58194a6648b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left_mask.png
+f	-	6c65fe372e61faf3b1ee5c91cb05a90e03b64474c2171c537c6286b81de82701	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left_mask@2x.png
+f	-	9868b48df98d0e58d66330134155715fd58254a50efeb9ccea24b67bea529c12	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left_shadow.png
+f	-	bec4e7fa67369adaae6dab9ad07ff4ca7a2a2ba822f5de1842b513f0b59d8cd8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_left_shadow@2x.png
+f	-	6ff5ae669871669f451657de17aadbc40990644ba973007fb2c36ed7c29fd2f1	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid.png
+f	-	4ae43b939a78d36ca9937dc5ca4d1a53ec7e84470e5f95abfd0e1e571433c830	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid@2x.png
+f	-	c0797630f2ad5225892e0e5760aad264f5ab4dfcf75c509a63a056b48f1a103d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_inner.png
+f	-	c2714a9d741c98e389458a2808d7445ae7130a2c2eb601264bb7370040dfaf26	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_inner@2x.png
+f	-	51b9c5f3dc8cb5489b8fbdfd1daa61dd958fa768e02afd7365a7e55042f19f52	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_mask.png
+f	-	75581069933d8e32d5a22e030aa92ab200cde090717d9dc37ff9f470ca623b61	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_mask@2x.png
+f	-	b4b533159f7172951fbf5d9049526465da5a712a15c2de98e6916d65da2845cd	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_mid_inner.png
+f	-	edb353d8daa324c1993d4e434a13beffa2e07a71831f02c358fe095f8df65d1f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_mid_inner@2x.png
+f	-	82ce50c551679fa3fd467be2ce9935213418794f68cba1b944b0a5dfa5aa17b0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_shadow.png
+f	-	de6d08a8d10bf806ba64ee08394b665d70caa24d52696a57bae8e6ff0ff9a784	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_mid_shadow@2x.png
+f	-	7486206a49aa8b2f0aa7fa2ff3f33ff8e4ecab07329c1a355b0a5b8ab5f16cc3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right.png
+f	-	404ad323328d1c4afe552ddb278d29678ea81cd58dccc679c33d43eef60951cd	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right@2x.png
+f	-	5fbe1c8b20a39b8ca2d0275d782227465c9a9ffbb64790038e0484c9922d707b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right_inner.png
+f	-	bc328af2b418b61d5660e58b2fa988ff9424d040c62643e4b41b0a9971068a50	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right_inner@2x.png
+f	-	9083afe029ca34722dd007eca90b26bbef4ffa45be09050f4ee1a89dc985c9a3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right_mask.png
+f	-	335d60c1380527a7398183909219d52f27e26fb2c6639dcc398375f4631d1b21	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right_mask@2x.png
+f	-	ff7adec9b189cab3ac2daff8b3b0c456dd606d3b0a6f50079c62905588e4c753	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right_shadow.png
+f	-	90a6e7c65c081818a00a74622be0b6211808571d6ef489d1ea5f800bcf5d0492	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/bottom_right_shadow@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ca.lproj
+f	-	8d7a2166ff9118a0ec3e63d8bd41806d51396ed99c2914b638055837d2bbef44	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ca.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ca.lproj/StringsNotToBeLocalized.txt
+f	-	883d28d5391c81498ff0548c6aaaa614797d03aaae43bc09469680414741bb01	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ca.lproj/welcome.html
+f	-	c47987e5ebf3112440a14668c531f995a7e6dc3e2243e79a0fb8d3e5fb1d1b6e	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/compass.png
+f	-	a6f5f0ce16bcee2f721e189e3801447fc0cc9397f626908fb4157f3e414e3851	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/compass@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/cs.lproj
+f	-	979394fec7de33062c43e72f603661fec3eeb32cc519517614456c0ff30c5d6f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/cs.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/cs.lproj/StringsNotToBeLocalized.txt
+f	-	2a69f597316e0cf9641471b3dfe191a03d2e4b9266f5f0cac8800a03b4186923	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/cs.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/da.lproj
+f	-	8c8a8c3da4d90f4af57b706114fecdc161e0c027eef4dc69e081a1c125c6f29a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/da.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/da.lproj/StringsNotToBeLocalized.txt
+f	-	0a5be38d72aa508df2ef84bc02cfa5e49b396019a71ce8cdf358e330acefc3fc	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/da.lproj/welcome.html
+f	-	3756ba8f27cb07e4f0046a53fb0ff6f0dc126ea55712d51bd10ea1fd3d9983ec	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/done_move.png
+f	-	3db20b61e65a7787f9f23668f0c1aad66d63458b1784ddf1aaff0d9f3b684727	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/done_move@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/el.lproj
+f	-	8cb464f8eb1d06cd303568d1fe3a0a237996cf4c396dd66983ded00af8370150	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/el.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/el.lproj/StringsNotToBeLocalized.txt
+f	-	28d13eddb91cac3b1dc14c7a21d0c6388169562e8bab655a52785fe2037133d9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/el.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/fi.lproj
+f	-	be276f7e3379b22b8ddb03785a2f0a48f74c21e8dc42b43b140aa88e4822f368	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/fi.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/fi.lproj/StringsNotToBeLocalized.txt
+f	-	d5c584718434eb8132df880d3b15281253d12f843c86057a1ff822a809245c6a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/fi.lproj/welcome.html
+f	-	b70eb3b12a8c61a317299b6c16f450a85e7097aca6185a2802324a232ad19c48	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/flipper.png
+f	-	3bb7aad34032c53df819c9a6aeeb5d66cadc0265bb68bfb5243f3294709234e3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/flipper@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/he.lproj
+f	-	d305d8eb0a46f5643535ca13f8fa83f2cd4b7103d03cd2dde88b498d4f12664a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/he.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/he.lproj/StringsNotToBeLocalized.txt
+f	-	5fd56e2529b64c563947e21ce59b3140eac80fecdf58c4203b8a56652483a632	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/he.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hr.lproj
+f	-	52226f786520fa95f0fec973d9febd9154c58bd49c889e42025167e2e181295b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hr.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hr.lproj/StringsNotToBeLocalized.txt
+f	-	d8f396bf9458de779ea1097b7fe6e7f451090562e25b57d06c008be5fa3a6b7d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hr.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hu.lproj
+f	-	d27b03f46e23346dfbea7f946b68acac4ab083dcc923d69745bd65e8f5183e5f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hu.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hu.lproj/StringsNotToBeLocalized.txt
+f	-	7f9921b1f3f5bd4465e7b2ddd30239b095ea3bd39e3299d52273cf84c51942a8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/hu.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/id.lproj
+f	-	18da4e1bc9b7d0a1152a82da3b2192bf83bb66e35771aa4738790a60751a48b5	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/id.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/id.lproj/StringsNotToBeLocalized.txt
+f	-	2def98b582628ee70ae30bb50bb212044d9ae2f2e7b9ce3eac73c9464170f2bc	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/id.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ko.lproj
+f	-	9f36aab8908de35db906aabe8c8f593272f25f9ebc809490db2e7d23b5ed5c34	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ko.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ko.lproj/StringsNotToBeLocalized.txt
+f	-	1f82dac30e03a4c2fd505a88f5fb2fdea8d8ba0686842ef634c19d31c6ff9fda	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ko.lproj/welcome.html
+f	-	affc2a1c13614010e8c0e59c75d0becbb277b9863b1e4f065846a10e8fc1c57b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_left.png
+f	-	a86e47362c757c114cb00565338da7c20b85c801d6a4c7d35585453fb736928c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_left@2x.png
+f	-	d5fab715f7dfea560cc8db3b87a9be1bc97e9c214a409217989f5194a8f9c3f9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_left_inner.png
+f	-	b0f886d5d87e1fe201132502297a828b5fa99a09b6df762798b4b51fe8932289	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_left_inner@2x.png
+f	-	0a9c6221d190b0354c81b3af7c2852a63ca639e57ef5f46c8677ca70cdca9a9a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_left_shadow.png
+f	-	bf62aa0ff6e923f55818e39126d0d4b7b43f5ea83cc953cd52a06117815a75c0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_left_shadow@2x.png
+f	-	aa6d0192d76bca514bee181420956dd059e1ee8845ebc53635e69068912aa87f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_mid.png
+f	-	6f3b13186b8dd20eb4262466e8dba648bc5fb2dc67a1f8b817e6d475df20c037	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_mid@2x.png
+f	-	70e97c7920e2d60c6472f5a9024c20731b054aa5d78f7f01d36c7c65a700701c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_right.png
+f	-	d4b6db7a5956a435cc6e1fd27d6cba3c1366aebfa06bba336c8ff50038876ac2	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_right@2x.png
+f	-	d5fab715f7dfea560cc8db3b87a9be1bc97e9c214a409217989f5194a8f9c3f9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_right_inner.png
+f	-	b0f886d5d87e1fe201132502297a828b5fa99a09b6df762798b4b51fe8932289	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_right_inner@2x.png
+f	-	eeeabf44a87e9010144c0adf4e2ce12f89590040fbe851bb700359e5f718f92b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_right_shadow.png
+f	-	c188fe0bea6a308e547a03cb6273f8b15b4f3308461c6ba457cd470f20cdff49	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/mid_right_shadow@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ms.lproj
+f	-	96880bb106db4fb369043dd1f210a201c4ee540e054a0886e7bbdc9623b1cd29	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ms.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ms.lproj/StringsNotToBeLocalized.txt
+f	-	a6602a23ceeb6bd04a2d345cbee990cae489de4d92303c4fde8fda758666d205	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ms.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/no.lproj
+f	-	36d9077f37d7355c84338a1ebf9b26b1da22ebbec39f90dd4d23728880b1837c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/no.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/no.lproj/StringsNotToBeLocalized.txt
+f	-	d1bf63f5edf9aa5f704c4cbefc70771bab5e586cdfdec6ec99257b8332c49a16	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/no.lproj/welcome.html
+f	-	cda7730db9cdf09b0512485d9b05843b08342e2e40ba7554ed9c17fb02d95b64	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomdone.png
+f	-	9559c82774659a9c11f0b1a8f0cfee30002701e23a3d3d1bd5128e1f776ea87f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomdone@2x.png
+f	-	e8ba32800f9cad53fb72ad861fc4d4c2694c1b7bc8f7c5ab6fbbd6ae9e90c51f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomhorizstretch.png
+f	-	d941645cdd8a588a8b489a7539a44ab1d6c22e8ef95c02ca86766d10cdc7b829	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomhorizstretch@2x.png
+f	-	f66076c75db02863e5ce63dde8992869cf30ba9049cdf1dac4fa066d7b04bf77	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomlt.png
+f	-	f4876d40782ec3fdd8be1cb182ff561ba469a4b204affe8bff746cc9e11e61cd	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomlt@2x.png
+f	-	b13fe0575f1fc7768c635756925d068f028de21851be3003fb018cb8525cf787	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomrt.png
+f	-	9c866636ef050d7d1dfcd17d7e0d735dd3ca6b35f7e1f53fb3685c60aca3d47b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_bottomrt@2x.png
+f	-	51b5aa41b694de1e49eb45bacf36b777509ec52356ff68a676539da79c75fbbf	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_horizstretch_top.png
+f	-	f3e09b1a704b249deffb950a11c07ff6f03c411253a579d1dfdbaaa63e4b4d40	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_horizstretch_top@2x.png
+f	-	cda7730db9cdf09b0512485d9b05843b08342e2e40ba7554ed9c17fb02d95b64	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_mid_done.png
+f	-	9559c82774659a9c11f0b1a8f0cfee30002701e23a3d3d1bd5128e1f776ea87f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_mid_done@2x.png
+f	-	b94d6bd755eac2131fe920b137e63c751f98f7049ca77319422768365f3f4ac9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_topleft.png
+f	-	2edd37d0ec4c47d1eb20c53652d56495b17208b8be1b9cbceea22e300fc27953	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_topleft@2x.png
+f	-	4a58246768f7227117a7bc72f3981a2c3ece2029be75a0aaaffb8a43e700901b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_toprt.png
+f	-	840a973442080f9220afd6cf8fa06a4dcaf9e55f60a8b7abc522be1f79dadf21	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_toprt@2x.png
+f	-	807f013e26e072c7a716a3989a82be6d3dc6c781c842b0935a5897313079c44c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_vertstretch.png
+f	-	deb34bdcf301aa9cdfa9bc006ef15bac25f6bdfa35c673a841a6742e81c281b7	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pan_vertstretch@2x.png
+f	-	de99b2689eba45a425dfd03aaecf45fdefb20dbc3006d83876ae9a105be59c6a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard.png
+f	-	4595d43cfffd09eed0b39646ae02ee739a9a1d69f9767548bc2d5a70f7101965	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard@2x.png
+f	-	e7c86147da09bd50641c496d0b62a99cc824b1e65b9f6410ab7d1327c8098482	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomleftmask.png
+f	-	42191870a0c68161918375015aef59c2e889f26d560ec552f9080a6b6b16cdd6	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomleftmask@2x.png
+f	-	6db5e3aef9083fdb59a8edb3cf62e5188adf7d0408f3109023edc008d8a8497a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomleftmetal.png
+f	-	b279449ed3228e6deae6ef0d315c8b0e1d0e514dbcddf8cc9012370d547c9583	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomleftmetal@2x.png
+f	-	18772b9db85d6b5cadfca9fa39ba8bb752ae4df7f975e93345ab668bda2d65cf	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomrightmask.png
+f	-	0151e3a3f4dd3f2b709b966ebc3038b289e039cafcb944ed285567a60cd9a127	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomrightmask@2x.png
+f	-	987f97db784e4849157c9058fba2f5bc335eca7217251157abb1854de0b1f410	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomrightmetal.png
+f	-	0310bd434f3746bb47ed67483359a923d4b3b89d2ed51d26e2fd3a3aeee568ec	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomrightmetal@2x.png
+f	-	48913f88fb5bd2d113bd7a9b14ecdd68ff3a007d8e1ecf8f8a124a23d2d3b974	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomstretchmetal.png
+f	-	7dddb7d7f10d5b443d68b1e6ddcaa2db1eec38506abeeb0f55283c3a4fae8db2	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_bottomstretchmetal@2x.png
+f	-	d6ff7879e98857d1585e7b78ab74dff795770600dca1c48a54eb2110183ddc95	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_leftshine.png
+f	-	60a41eba20b27d35ba5498e83c220bf5cb4ffd516778a8e8beab2a5addcf0c0b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_leftshine@2x.png
+f	-	1c8bfe7407973e76b581a021c9a449a3a23dd68d5435b216f109e9cbd56bc968	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_leftstretchmetal.png
+f	-	fbf82d314585275a84bff06f07e5ad4f772f4a5a1919c74dfebd5b038d3afab0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_leftstretchmetal@2x.png
+f	-	98dda0b8b8d12b0577b17b94b2c3eaff82cbab6ad41a109f90a88dc00e2eb90c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_rightshine.png
+f	-	feea24f41d12c48370cca040764e178f9a0cf201c21e652cfea4742eae74d6c4	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_rightshine@2x.png
+f	-	afb1acddf9bb56b6938126c73d689278b01b59027eb44ea72cfa2f5eca8b4531	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_rightstretchmetal.png
+f	-	33af16e259efef63a788f23c28bebd293a2fbd4ba89e9bd540d65d98eaba46ac	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_rightstretchmetal@2x.png
+f	-	8ac6e1096f75b4a30ece4027d280cd803307a8670ae2de89e160207a00a98881	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_stretchshine.png
+f	-	c3fca8a9df8f7134264238fcaa889b15fe23e677c1d7d8b38e57c8661b873044	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_stretchshine@2x.png
+f	-	8af599b9c163b4f7ab7f13b618405bda58c1986ee4b49b88661bf2bc2e591ad0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_topleftmask.png
+f	-	eb320a769525d1d5f8ca1ddd034acb6a52f8d8040a561f0c9eb11b75a01bcdf5	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_topleftmask@2x.png
+f	-	554bf8d5f754f03a65fc0a6242f992731f38f00a8c52756e95679992d82c4d06	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_topleftmetal.png
+f	-	f509b3f00215219e8f14ba46836bc76be9f7d3de73f6ebad4208250cc668066a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_topleftmetal@2x.png
+f	-	e50dc3fbda34ca34a69439e50603977fe4c2618606b8c5c6fd844e4d8d8d6e17	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_toprightmask.png
+f	-	5f9be6dbe8feeb037df7ccc98cc24f674516ff8370536874cac1a872e9cc94b2	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_toprightmask@2x.png
+f	-	56058a49cc2fa7eaeb96b9074f8c80bf4fdd566e59cce51465ef44eb48457171	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_toprightmetal.png
+f	-	a71d32750cecfe27a5bd43fd1a52ff6f892a43b7a74b66b06c16d0c09a9e4a51	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_toprightmetal@2x.png
+f	-	49be34057d6da1bccff21c220df45e3880b980d3c7ed6a979b7e89bf03196f4f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_topstretchmetal.png
+f	-	2f8fe257da0dbecc3ff7db56b1494d2188be57e0df3c4cf9d4d49bb40176c0e4	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pegboard_topstretchmetal@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pl.lproj
+f	-	10595c1495e2fc7ea06ecd2da828cafd3f6cd0e6cce286bc0a74d16262c47865	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pl.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pl.lproj/StringsNotToBeLocalized.txt
+f	-	ac55e982a72455fc569713552eb8d5948d896fd4db6319e50c28daf54caa90d9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pl.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt.lproj
+f	-	09860bdf95c7c8b38b3ba276e67bf6fa551e229a453270e839fda88972aab6ec	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt.lproj/StringsNotToBeLocalized.txt
+f	-	6bdb678e2a3afae639823124b41bf91873ea6a98560455f9b45f1905c4829653	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt_PT.lproj
+f	-	e202dacd04d6a3b19c77ea3e365f01dbe440ab8835d79e65a452daf1e5c912e3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt_PT.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt_PT.lproj/StringsNotToBeLocalized.txt
+f	-	6aad78f23638a284c560aa45a1219d9020e8dd01689cb85ea1d0408604de6a6b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/pt_PT.lproj/welcome.html
+f	-	8673efd85ddc973f8a9e9bfb51a297039af3f95d2fc35ae5e140ed1edb023732	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/resize.png
+f	-	d52ef92ca60abe48298a015adc5ca22fdf2e0e623cbdfc6c35851ef59300c480	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/resize@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ro.lproj
+f	-	b102421c2242bc0d93766db577f536afc43aed616103f78cc8562e2cffd9e385	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ro.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ro.lproj/StringsNotToBeLocalized.txt
+f	-	16dbc642f351af367896e739f94aef0a57c7437f6f8b5f8c252f21be059e2943	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ro.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ru.lproj
+f	-	b7eea1bab93dcf52775192a06be87587e8c9192baefda77e42e907c79ea064af	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ru.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ru.lproj/StringsNotToBeLocalized.txt
+f	-	578c7b49e6dd97e275cdfae41181471e957946222ebd2e39a77f68f76268f423	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/ru.lproj/welcome.html
+f	-	567250ad893105e3aab3282429ddfabecb06879344b987cd1784e7dfffc97a01	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_bottomleftcorner.png
+f	-	5a8341f559a96400a8a891994a1915572787f388e1b0c7923429da2a1889dce3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_bottomrightcorner.png
+f	-	fea789c7912e09d3fc740024d2798dce502183da9b83348a38b1604128362ecc	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_bottomrowtile.png
+f	-	63082cb8fdb1ed360db39cf25df9f6dc4b45940ee37f9404593a384a447dd303	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_leftedgetile.png
+f	-	5825d3c6e7cb282b863f4cdb596707d579a599f89db2f7aaa03ec600c081a81c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_rightedgetile.png
+f	-	e12ebdac8b864f84af1c7d0a6e2b0d1a837a1067a72f962f4fdf7afbceb54c0a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_toprowtile.png
+f	-	f3621ef77ead90393708d10b6b1f2dcfdd461a544e3c80769d658c0d0ffc2239	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_upperleftcorner.png
+f	-	fccb98512c7427cace5add1de834465032a63e4e9d86cba289ebd0984a5da1f0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/scalloped_upperrightcorner.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sk.lproj
+f	-	bf95e3ee7eb33a37605a2f4bec923a35962f12cc7910d87939d36de72a3d0646	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sk.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sk.lproj/StringsNotToBeLocalized.txt
+f	-	562f940a7b957b59223dfe9cfcf374566c845cbc86f6244fe29199e5a00f312a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sk.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sv.lproj
+f	-	2ce8afd9ed84fa86f14450ab71bd612043546fed642c77a6c001ce3598e04462	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sv.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sv.lproj/StringsNotToBeLocalized.txt
+f	-	eab74e24dd1cb15f77abea1eccb4811aafc8aef97c0c453b3bb6b6f3510fb877	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/sv.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/th.lproj
+f	-	16f124fdb73f34a632d915dc7c89157b43dfe41e4ea4bdeee1511ecfd1a78a6a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/th.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/th.lproj/StringsNotToBeLocalized.txt
+f	-	3dbc40e0a26b97e800e87680b283d1b460efc15e1676f47b6bcf264a3a904b2a	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/th.lproj/welcome.html
+f	-	126634aa51c4d1ff6107dbf74dd8da937638aca190d8807c1483f125848fc5ce	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left.png
+f	-	f60aa84a05ea9ef54ea65c2f6e849eb03d37d0d8f1c32e5632556a07cb55deb7	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left@2x.png
+f	-	1196f65b452d3d6398837353fe11984d92ea243ef6d6d0d2f7fc69c608dee46f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left_inner.png
+f	-	0d269489e8e136f6af77dc2e10c15eede0099f891b5a9668a556358db451e9bf	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left_inner@2x.png
+f	-	c1300c58f3a397f2651b509b16ab06f8f3cefb9cabdac42ab52b9d662eeb6ead	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left_mask.png
+f	-	f1f3c67503878df2079d4498a87630193bb4a59924dfdcadb8cd363987356d02	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left_mask@2x.png
+f	-	a98a6f3344efa6b9910bf54ae1a0fd27e5418a3c3ac0fe4991247e04dd7d1bae	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left_shadow.png
+f	-	1fe7ee2f81e856526f83438cc3857c2483b57299c6a10ba05a2b5f93503379c5	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_left_shadow@2x.png
+f	-	c909da0b592e473341d8c5b26d579853b59281853a819e5094e81a1f595c21a0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid.png
+f	-	ba5ac962a54991c28025361f4ee222c4d1517bc24e5ae23ce699f219ff144490	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid@2x.png
+f	-	c145c573b9b0a996252b64fd55642bbc73a9817e467abec6d8eec329d62225f5	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid_inner.png
+f	-	bd41f24983d9a6d0cd469b665448c291ba05772e77b2b5c8c443ca308e904e49	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid_inner@2x.png
+f	-	b9154f4c777b2aa26605d01e0f5a597330e4c1c0d161b997315f11c05d65dea8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid_mask.png
+f	-	799c67395b5cbc475bafc15ddadf1d7b7217573e2440966da5d80fa454779d4c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid_mask@2x.png
+f	-	604a0ae9cebabfb6d1875375f63a24f41b3a858dd0cbdd7780e135a32f4f9ea5	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid_shadow.png
+f	-	7803c50fa7de62000adb1bb985927fa4b4498a6e289a9a3ec6c0fbd15de2778b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_mid_shadow@2x.png
+f	-	efb44cba3466f059100288a6621a1d31f8f09ad4bcaa07b96fcec358238c2d7e	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right.png
+f	-	eac160884ec7c977793569fa7e12b9e3fe857ca57970c6a50aa02f4c44ed4190	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right@2x.png
+f	-	5d657ed6fc3b5471c4572fc4b1009ca4e5b8fde6217725d179aee85e421a1b09	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right_inner.png
+f	-	b963701f667a9ae84dca4e46e698337e2398473cf5abc64b9e11f4edac207a9f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right_inner@2x.png
+f	-	a8109fee6ef1892b0fcaaa05db521511f3fbe757771d6252878d293c096b2657	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right_mask.png
+f	-	9fb1b407b34b9106123eb38a8ac4ebdc853e63ca2f927ad6417829f5d40d72c3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right_mask@2x.png
+f	-	f39d778fb206e3e3e4c356af3f61341716ad5c085adbf84f0ca35b1d5b8cc7f7	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right_shadow.png
+f	-	ef96cf9bde908e4f4b7e72eeef47c9ead0473056d7da56aefb76f5baf5cddfe8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/top_right_shadow@2x.png
+f	-	7b0567df5361dd3a05863becbd410c99e60126f7707cc0e8349dc4ab2ea52d1d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_bottom.png
+f	-	045e04a7f2c2231fea9b11906404343d71aa1653561b80b651762e7e50f0e91d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_bottom@2x.png
+f	-	ebe1fe270ca8783a15b566e3bddbe1b21e1dcbe8b54878fe95953cdd6258e642	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_bottom_stretch.png
+f	-	899363452b4eee8a6388e22adeea28b272b4675b4a8a43c62dd920b90dfa7541	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_bottom_stretch@2x.png
+f	-	d917362312814ada3fa732ac844b1fc5fb85b302e9221054da2ec7bd9ecfe775	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_corner.png
+f	-	f33993bce0ff658ad9362102435f0c2cb8ce8ed1e5efd99d9769b76c1ff9b56e	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_corner@2x.png
+f	-	12ccfbe1107914ce236d4457369d00fbc73966477492dbf366d6e93594a86284	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_bottom_center.png
+f	-	87996a9ddaf063898db4d2206dec4c4dbb90e82cbd4ee69162ebff5650b7a8d5	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_bottom_center@2x.png
+f	-	a9fa1c01b970b3073a41a2780e2020564045cf84b970befddf324bea1fa15b23	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_bottom_left.png
+f	-	1c9f7c80f64bbc01253d446b53b77b1f56003b6820181511d2c7e0c6398bd421	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_bottom_left@2x.png
+f	-	63cdea2510ab9d74cbf05398c022feded93c58a829c4e43516528c5dcd47faf6	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_bottom_right.png
+f	-	ae40d9207ebeb1b550763473df5f5b81e9b79d4be9869f5937e82a636548f44b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_bottom_right@2x.png
+f	-	51b5aa41b694de1e49eb45bacf36b777509ec52356ff68a676539da79c75fbbf	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_horizontal.png
+f	-	ee45163a76c55dd05851b3b66f6452acc293f739fec5678c15fae395f96008e3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_horizontal@2x.png
+f	-	b94d6bd755eac2131fe920b137e63c751f98f7049ca77319422768365f3f4ac9	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_top_left.png
+f	-	a232e760223006f674d88c12c3457f8c9d3f76025a8c47aa161b26a6525add90	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_top_left@2x.png
+f	-	4f7d52f75b58235a34a930adbb15f9db5a3521a6645e810233e382a157123289	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_top_right.png
+f	-	66ae2130a6f365f8d695f1d415c5556afa61a8ee7e388df168d4b7f6672de992	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_top_right@2x.png
+f	-	51b5aa41b694de1e49eb45bacf36b777509ec52356ff68a676539da79c75fbbf	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_top_stretch.png
+f	-	ee45163a76c55dd05851b3b66f6452acc293f739fec5678c15fae395f96008e3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_top_stretch@2x.png
+f	-	807f013e26e072c7a716a3989a82be6d3dc6c781c842b0935a5897313079c44c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_vertical_left_stretch.png
+f	-	d1645f1805ca1faf463d2b6695c331f071092b53010b45720e0d50d217b3dd4d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_vertical_left_stretch@2x.png
+f	-	1b77228c45dd2091edf75aeae45e712bde4bdb777fc8d7512e0c42e4a13b7ff0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_vertical_right_stretch.png
+f	-	0005a3d19ad7256aac184164fbf7032c0c357f59c1fa5d1aff2191f0649081e8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_pan_vertical_right_stretch@2x.png
+f	-	59509396b6156edcc1f8bc1b070400ebb4d7f5f6d7f12dd1f236b266dfca965d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_top.png
+f	-	df73a8554896f14cf7869bdb45677cf7ceaceddb9e31dcc7cba6fc18b005eb97	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/torn_top@2x.png
+f	-	d24547dc546a5db9a43fcea05edcbf3596ad661b763db9c39cd0c5952cc6b5fe	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/tornedge.png
+f	-	22f3abe08b616258732b7e9c1d504b505ef319880f61f3a746fe83fc97708e83	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/tornedge@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/tr.lproj
+f	-	60bb553a93164a29ac898f5096da828b2cd002bb6033df822567f266aee60f14	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/tr.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/tr.lproj/StringsNotToBeLocalized.txt
+f	-	7472b2571d60bf26096d4034753af19358d2fa2f06500db8b4735f6c2366c19c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/tr.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/uk.lproj
+f	-	54f46636381a302ea33100ad2de5e8d3dd5aaf036aea62eda5f83f3ef78d846c	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/uk.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/uk.lproj/StringsNotToBeLocalized.txt
+f	-	36a90e668d35e0d27bc205fbffaf1b4cb572f6ab3477dfc0a9582b4cf0554fe6	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/uk.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vi.lproj
+f	-	0c481eef74681ea2b7aa21f3761df1286d13dfab1217236de3a92bbb918e7102	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vi.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vi.lproj/StringsNotToBeLocalized.txt
+f	-	b6f3f1765fd4558510bb12a63e233e4761b027310b4860044e86401c37f1de9e	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vi.lproj/welcome.html
+f	-	2751d413b042fc075dd54a29cbf855cf23e04ab14283087a32db8847cba48d6b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_bottomleft.png
+f	-	1686bf141e7408f7c0346ad58770d9390516ed53abbf8ec76a0f22bc3f964266	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_bottomleft@2x.png
+f	-	4eb6bbdcfe77ebd327036856d94aa3e3a03de7f7fbc3371c79db2295eec6d4f8	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_bottomright.png
+f	-	395fb59f7b2774fb46f4556bc1b8befd8714ea4843aaa2df2a30f8d8556749f2	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_bottomright@2x.png
+f	-	0ce9b48c8b51b185106867026b1db11b75234a1e00e1bda513b3450c5912d14b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_bottomstretch.png
+f	-	68bd2e7a2ebc42f5c1d31593aae3d8df07899e73fb95eab0e1b947fce3e6f184	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_bottomstretch@2x.png
+f	-	af1496d528dc1d5d96f7cdb12c4e0e3269794d5ab8d6d72ad9f6951af927bc06	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_leftstretch.png
+f	-	c6aae128d6f66841728c959354084cc916d1a44787b951916527cd4c487a86c3	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_leftstretch@2x.png
+f	-	2dec992096cb16d9a435f17e634287733c817ce31fbe568af1c89cced1928927	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_ref.png
+f	-	3ae371504e4b67ca3cba1864625cbc580cb87f3a4a44e68c622093759ce6ccb7	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_ref@2x.png
+f	-	8ce2ad4ee9016470a369f7f8497219e61f0b3e42025564a734f8b9221dc3549f	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_rightstretch.png
+f	-	71764ee716bd1be9cd9617a92ab4b052b165cfc3d3d71af3369354ff3991e6b0	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_rightstretch@2x.png
+f	-	350eaa9773b780155cc5331a6969f8aca5fef2082641693b86deb89dec03d9d7	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_topleft.png
+f	-	416633a034f5d1fbd42747072fa9b51c600334f26bf3db5e5f09b097b92b05ee	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_topleft@2x.png
+f	-	89630f15a157c31bb4aa00562bb01c1de79ac235b6ddf71d53e7b22b993ce78d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_topright.png
+f	-	9bc131ac001e331e09b420c39177b825c90bf760299faa75036c64b8917a6522	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_topright@2x.png
+f	-	338edd5bbc84a4e38606940a4850f9332098600b40e8d3107228470feb46f842	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_topstretch.png
+f	-	e35ccea9aa03573e72d26cb3223c45d9c7fe7b297ff8ee90954d44d61cfcc465	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/vintagecorners_topstretch@2x.png
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_CN.lproj
+f	-	266485d6afe3b46738a0cf3747d82e7649db4b9348b031b85194ba5183472dee	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_CN.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_CN.lproj/StringsNotToBeLocalized.txt
+f	-	5e2a3e05243e26e6f48727fb6eba65adc92fa87ac0115579881a9bde66aec47b	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_CN.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_TW.lproj
+f	-	3be2dfabf55a81a6ba9bcae180ec51c9a5fe5bf53c975197e464156c96ea62ba	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_TW.lproj/Localizable.strings
+f	-	28d01a4c48fb9a07cd27e6f0f24ae382114ec64c5ddbc2f7c8b51b2e03711925	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_TW.lproj/StringsNotToBeLocalized.txt
+f	-	e9e93ed2463fc85615d5d3a1f47629df930e19cbadea130be9fbb36608143954	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/Resources/zh_TW.lproj/welcome.html
+d	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/_CodeSignature
+f	-	15254b24914d3a9d7aeba4ac350d3d6065be19c5513196d84e1c8948578c5413	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/_CodeSignature/CodeResources
+f	-	0a576729eebd30faa9b7f011e40d29e8a4738e31d2fc9ec39a0ee7aa07710542	Library/Widgets/Web Clip.wdgt/WebClip.plugin/Contents/version.plist
+d	Library/Widgets/Web Clip.wdgt/_CodeSignature
+f	-	eb031bc9846e97af436a0a79572227e4e345f9ef825cabe48ec84b6f6f45b73c	Library/Widgets/Web Clip.wdgt/_CodeSignature/CodeDirectory
+f	-	b75dc4e94a2c5ccfe524506e7434f184301113cb52258234b1471762cb6f1eab	Library/Widgets/Web Clip.wdgt/_CodeSignature/CodeRequirements
+f	-	45b1f82dc074d47d65a64c3324270e65743beffd663e3f96d385bc57f2a7a77d	Library/Widgets/Web Clip.wdgt/_CodeSignature/CodeResources
+f	-	9d0edf7c993350137d431a53b1ddc6adccd8cb93c8e0368875b125b796d9efad	Library/Widgets/Web Clip.wdgt/_CodeSignature/CodeSignature
+d	Library/Widgets/Web Clip.wdgt/ar.lproj
+f	-	8edf712fba2018a6aa14e988cb4fe61cb9aa641a5c26013303f8bc591f70954e	Library/Widgets/Web Clip.wdgt/ar.lproj/InfoPlist.strings
+f	-	136b01c635258caf67031907205d750adbe029db080ff427ba8ea8840412cf60	Library/Widgets/Web Clip.wdgt/ar.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/ca.lproj
+f	-	1daf88763541e47b0cfe43c2f9440a57f237dc8f5fc0af96b4aa2ca279d19889	Library/Widgets/Web Clip.wdgt/ca.lproj/InfoPlist.strings
+f	-	0dce0a46faee8e8c9fa00da1cc4f3855fc28799e8bc3cc3eb9e02208794431dd	Library/Widgets/Web Clip.wdgt/ca.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/cs.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/cs.lproj/InfoPlist.strings
+f	-	66f0c425fe353a1a19852ffe86d4fc853f6bb7db56ce5536b6980e1587fac6ce	Library/Widgets/Web Clip.wdgt/cs.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/da.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/da.lproj/InfoPlist.strings
+f	-	5d80f7fa2e7718432e04b04633fd42707d7c53338f1615e8f5a965227a0831ce	Library/Widgets/Web Clip.wdgt/da.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/el.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/el.lproj/InfoPlist.strings
+f	-	f43a79fdb5dfac027e6379d6f0bb560062563d88581e16d54ad98e9f961d2378	Library/Widgets/Web Clip.wdgt/el.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/fi.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/fi.lproj/InfoPlist.strings
+f	-	4b4c37e2401949f66a26b7ebd77f7de18d70d694113549d63d316198085d6043	Library/Widgets/Web Clip.wdgt/fi.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/he.lproj
+f	-	0553a3dc33cc1e91e3b7dde0c075878bd5f849aa9370b29a9e35411b88dc0e00	Library/Widgets/Web Clip.wdgt/he.lproj/InfoPlist.strings
+f	-	ba4669f2b38f0a102dacb80880051ad7f4b6c94b221b293247d394e321adad19	Library/Widgets/Web Clip.wdgt/he.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/hr.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/hr.lproj/InfoPlist.strings
+f	-	8135e079c3d7cba906e3790219d4f3eebda5486481f2e2a9238492042ad04e17	Library/Widgets/Web Clip.wdgt/hr.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/hu.lproj
+f	-	a89039b108718f00f42ff5d3081f3026258e7d09d348fa8457bad64a44a98327	Library/Widgets/Web Clip.wdgt/hu.lproj/InfoPlist.strings
+f	-	185093f88a7d8be45ba45a43cf1f1c662771e7192547290ad7675e8d29551330	Library/Widgets/Web Clip.wdgt/hu.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/id.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/id.lproj/InfoPlist.strings
+f	-	c3124209e20269d916cb0489c56df220fc3dbb5c9b0d18d119ec5f79930526c1	Library/Widgets/Web Clip.wdgt/id.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/ko.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/ko.lproj/InfoPlist.strings
+f	-	7d00fa7400b4ffe0fb219c4e29e622c309a6da094160c5f5eeb38004d0dd463c	Library/Widgets/Web Clip.wdgt/ko.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/ms.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/ms.lproj/InfoPlist.strings
+f	-	8b9058f6ec78b7d878deff3ef58db4f6bbf5a09fb50e9e8bfcac78d8edcbe560	Library/Widgets/Web Clip.wdgt/ms.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/no.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/no.lproj/InfoPlist.strings
+f	-	4ece3c46a72956d6c285ffd23914271205693c8b04c545281d807e8bf693531e	Library/Widgets/Web Clip.wdgt/no.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/pl.lproj
+f	-	a2c534f5850b12a9e4668488277d58234fdd53ab54ba90a10909f1653dd92938	Library/Widgets/Web Clip.wdgt/pl.lproj/InfoPlist.strings
+f	-	2f58c5274a069a33de64a08e14373dcb68208024c2cff31840383c4acc0d4686	Library/Widgets/Web Clip.wdgt/pl.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/pt.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/pt.lproj/InfoPlist.strings
+f	-	a74e7ea211ea6ce5c0c9c5dbe6239c2d799cfd006aa39ea66e874af3616e0323	Library/Widgets/Web Clip.wdgt/pt.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/pt_PT.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/pt_PT.lproj/InfoPlist.strings
+f	-	37caafd5a2aad249ae9d03abad7224ba0ae7669a56a1f72f6edd093edd817406	Library/Widgets/Web Clip.wdgt/pt_PT.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/ro.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/ro.lproj/InfoPlist.strings
+f	-	e6776a9bdcd211cf83dbe8f40244e7b2ec9b1385aa5aff9c5a10bc6509e187c7	Library/Widgets/Web Clip.wdgt/ro.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/ru.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/ru.lproj/InfoPlist.strings
+f	-	1066e18bb80ac76176d3f90b66d4f096d9526b306ba964be238d7b55636464db	Library/Widgets/Web Clip.wdgt/ru.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/sk.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/sk.lproj/InfoPlist.strings
+f	-	b9ff1e916f2b757ae732f73d549e2046d54da48de1c1d27b6a9e0d39508b69e2	Library/Widgets/Web Clip.wdgt/sk.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/sv.lproj
+f	-	65081bc89efb72a9421206c4fffc8270e733c2f66f800430903942727da0e804	Library/Widgets/Web Clip.wdgt/sv.lproj/InfoPlist.strings
+f	-	f89d44cb5f921dcace2e43805edfe70adfbd3f653a4045eb5a01dd467c9b1d67	Library/Widgets/Web Clip.wdgt/sv.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/th.lproj
+f	-	6552d23977ed8e4aa8e5964f6254120eaa46fa9903f55294df9bb1dc25790261	Library/Widgets/Web Clip.wdgt/th.lproj/InfoPlist.strings
+f	-	b8a5d1c810fe417b1772bb18982b57ab071e50314606ba25380b0ffd654e9d02	Library/Widgets/Web Clip.wdgt/th.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/tr.lproj
+f	-	1211ec07e6221cac4caa7d22203d1fa573cf2b1d3f3ce1f47117e1ee16a72c59	Library/Widgets/Web Clip.wdgt/tr.lproj/InfoPlist.strings
+f	-	f83fde6fac18ff973b9754f5a892bcc82baa9ea48b2e336c728e39eb5d53482e	Library/Widgets/Web Clip.wdgt/tr.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/uk.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/uk.lproj/InfoPlist.strings
+f	-	f0360446e9ba668ad432cd823264009de7c6d4390bdbe0a91668ed055f2f4471	Library/Widgets/Web Clip.wdgt/uk.lproj/localizedStrings.js
+f	-	0a576729eebd30faa9b7f011e40d29e8a4738e31d2fc9ec39a0ee7aa07710542	Library/Widgets/Web Clip.wdgt/version.plist
+d	Library/Widgets/Web Clip.wdgt/vi.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/vi.lproj/InfoPlist.strings
+f	-	1b9e8f13f98cfcda904c71e772a382a8668473a49ed26eecfa813df04e098b23	Library/Widgets/Web Clip.wdgt/vi.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/zh_CN.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/zh_CN.lproj/InfoPlist.strings
+f	-	a461d5ec3f80545cb7f799181252518f877bbe3b78662a59b0a641c362d788b8	Library/Widgets/Web Clip.wdgt/zh_CN.lproj/localizedStrings.js
+d	Library/Widgets/Web Clip.wdgt/zh_TW.lproj
+f	-	375a0a90271339df0c0c4c13d0ea8e82b426b90a727e8c7e3c7c95808a2ddcf9	Library/Widgets/Web Clip.wdgt/zh_TW.lproj/InfoPlist.strings
+f	-	5867de84de5d4d3d31000f4a3cd86b60229d6ce9a622e54710f2282d27a0ecbe	Library/Widgets/Web Clip.wdgt/zh_TW.lproj/localizedStrings.js
+d	System
+d	System/Library
+d	System/Library/Frameworks
+d	System/Library/Frameworks/JavaScriptCore.framework
+l	Versions/Current/Headers	System/Library/Frameworks/JavaScriptCore.framework/Headers
+l	Versions/Current/JavaScriptCore	System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore
+l	Versions/Current/Resources	System/Library/Frameworks/JavaScriptCore.framework/Resources
+d	System/Library/Frameworks/JavaScriptCore.framework/Versions
+d	System/Library/Frameworks/JavaScriptCore.framework/Versions/A
+d	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers
+f	-	8e18fe26df16e2c1deecc5d21d8acfae76d311ccd631c709781c79c54fe8f4ec	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSBase.h
+f	-	d33b75e73fa7b924b7db5e11b68ae35233f5b0f91392e2f5f991a8c6a6eb9733	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSContext.h
+f	-	5dc2d33bb7d5358a26d6ca761c271dc054eaa0eca3989b2902cb008243ab24d5	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSContextRef.h
+f	-	ef7b61fd4c51165bf752eeede74b121240cdaa9bb41d4782541b87322cf97c4c	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSExport.h
+f	-	edaeb1ef2295753946464e02e76aaa54dfbf75a039cbee3ae54739d3158df295	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSManagedValue.h
+f	-	104023343cd14b96b1916589e79e93c28232ec4cf05291fa40c788af90038fac	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSObjectRef.h
+f	-	bd12c95bd3275ceaa9e1df5ab18ea306cbe60d7ca832359d6c1e55ad71fdbf46	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSStringRef.h
+f	-	374c06fa7643db7d04664d725b24637be5ebd7509c7b51d57625f7f3e891ee8c	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSStringRefCF.h
+f	-	20dff4018760aa11829638ef5ebcea9eb7dddfb01de7ce97d5e18f8b0be79a52	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSValue.h
+f	-	52e55ea7fc46ef489e129fadb9ce204ef3b95063229f43cae8519a9d43d4e18c	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSValueRef.h
+f	-	4971ec7a8417c21a66a96f8c472065c9e092c3242acbeef4d6d76166fb32e4f6	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JSVirtualMachine.h
+f	-	dd164f448f0f0c4cda542ce4578059ca7f562a23dc84ef466a76b9c497fc3675	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JavaScript.h
+f	-	7d373b39cf1f11cb520e4a80cc8a2acf3e5b570f1ee70b8da4d07bd4529aadb7	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/JavaScriptCore.h
+f	-	20f6da8bf3a9e762eedc7f069a157c0b576b52d383f2ef715c3b04c37b8998ac	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers/WebKitAvailability.h
+f	x	7b3108f2efcf175e29721225fd8ebb1c0ef96c5a0ad6fd96d32a763034560a9d	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/JavaScriptCore
+d	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources
+f	-	50ef710e2fb58c5222fbb45ffe90ecc69cb03820f1b13391752a199fc55bc0b2	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/Info.plist
+f	x	215ed6eaec4f12237fb0408de3ef505994a72587c5750776f2f02d483f58908c	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/jsc
+f	-	32d10568f74b2567e6618dea7f0c114ed75e9791aa67fb4f2e9085ac8f84566e	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/version.plist
+d	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/_CodeSignature
+f	-	69c613abec7985ebda5edfa5cfb7b84208f2a1542876ad0e365a63c0a32cd361	System/Library/Frameworks/JavaScriptCore.framework/Versions/A/_CodeSignature/CodeResources
+l	A	System/Library/Frameworks/JavaScriptCore.framework/Versions/Current
+d	System/Library/Frameworks/WebKit.framework
+l	Versions/Current/Frameworks	System/Library/Frameworks/WebKit.framework/Frameworks
+l	Versions/Current/Headers	System/Library/Frameworks/WebKit.framework/Headers
+l	Versions/Current/Resources	System/Library/Frameworks/WebKit.framework/Resources
+d	System/Library/Frameworks/WebKit.framework/Versions
+d	System/Library/Frameworks/WebKit.framework/Versions/A
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework
+l	Versions/Current/Resources	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Resources
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Dutch.lproj
+f	-	e5bd9d23d4a03635911965dc1db6a13668efd7de1e8c741587d3626e685fc61f	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Dutch.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/English.lproj
+f	-	afa3f9ca21d60bb72192080128b978c63c0d8e548515564d0b716e206600a84b	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/English.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/French.lproj
+f	-	19e730f9f17dc451454c1fed3d26850f035f799b6deb18affb31e4730c967d9f	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/French.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/German.lproj
+f	-	1176b2f7686bf0417846ae1b9917710151b8e8ae5786dd8ae021d3d6c2a7767e	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/German.lproj/Localizable.strings
+f	-	77a5f4387e78171314e524855101f1765d7db097f17df282e13a9e536bc3f13c	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/IDNScriptWhiteList.txt
+f	-	cef6fd75924cf8d3eea69e8fba641d193de3602b74f720a1fa9a02d1e7eeca88	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Info.plist
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Italian.lproj
+f	-	907ce49c5ff7afcf34567a2c142a421962e5341e046a9b96b53a25fd2c90ca98	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Italian.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Japanese.lproj
+f	-	cbe9d1d69dfc310d0e82f4c7b22709a2b04e32f4c76a37e2d4125647106e9460	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Japanese.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Spanish.lproj
+f	-	f5911f5bfed79a7cfda7c54fa034413c10b504d98ed08c662cc7d24c8e548ee9	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/Spanish.lproj/Localizable.strings
+f	-	9749f9ddd57f380fab49c187e80160c444f32b670929ff9e02af0146615b1e89	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/aliasCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ar.lproj
+f	-	1e5876574874d0b0c19d7909e1b141d849daa395e82e9087a5f5ad5e63c35c30	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ar.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ca.lproj
+f	-	cd17c77e450a43bd4b7a4d7cbd58b23477426e42cdbcd02890c468c7bc235198	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ca.lproj/Localizable.strings
+f	-	d973f9e1dd5bcd47aac8614d24f8979cc05caef5cb5d54f1da0bf92b58ebcdb1	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/cellCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/cs.lproj
+f	-	1029eedab636180814e1b90c8b09f72396cdc79bb077c573837ce5a119b288e4	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/cs.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/da.lproj
+f	-	833591bd86554cd302e0c16f5a6211d0093bc165c4df2c2956aa6f708277310a	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/da.lproj/Localizable.strings
+f	-	1d917bd580694cc59f68b8257e98220c213967a6a4a03db7a3ad21b170aaad52	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/deleteButton.png
+f	-	213ab48e964dc8d33ab19595c2e86aeb19136676fbc1346103870ae39cd59f0f	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/deleteButtonPressed.png
+f	-	f798869d45701df3c44b07d27165f016ca9891447945aaf336578942fa899436	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/eastResizeCursor.png
+f	-	86d60c1c2787f9eaa6d6741ad4f9be2c6b3ffc3ecebe0a924c1c940ab01e1ae0	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/eastWestResizeCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/el.lproj
+f	-	960aae6d673793ec0260ea5b3bdc35926a97d47d5e31a8bf44d747f3922f89aa	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/el.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/fi.lproj
+f	-	70d9b0cf4581ef0c2d6a918182e5b65ad01e61effc9e791e4c68fc7d846ea6e2	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/fi.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/he.lproj
+f	-	910774a1ecc76c3a7fd4b58a6ac0750237376fbb3403c23626739c772122d503	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/he.lproj/Localizable.strings
+f	-	f3ae92c21c9205feb7fc4241985fc2b715a57865e67fac8ca311d37071ae691c	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/helpCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/hr.lproj
+f	-	d760e409e5bc51602b7f9403dab4ca26508541dcd14931adaea193574c485c4c	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/hr.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/hu.lproj
+f	-	b478f02195d9b217a31639a826964ff40f41401a715feb37f8b42ff8fe8e99d8	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/hu.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/id.lproj
+f	-	5e8295e99bcd4e9be1bf2f1cf4c2e45b2ba67789140eaf9f36b47f6a79db30c6	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/id.lproj/Localizable.strings
+f	-	d6557ce9f4008f72ef1dd3dfe3d41af668076ba69e95ac2bc69f53334a42c7b9	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/inputSpeech.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/inspector
+f	-	4a2c72eb510d1b8537c9912b39bf780dad17ea82e3a3aee0ff7bd831b74396e4	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/inspector/InspectorBackend.js
+f	-	fdaf1d2f059146787740c544e7b5d96892707b6fbead7ae1edbdb56c692821b1	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/inspector/InspectorBackendCommands.js
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ko.lproj
+f	-	32f9cd3c304e25607119c1a2273c9f51c49d380befbb358d58c3f3c00cf268b5	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ko.lproj/Localizable.strings
+f	-	25e3578d2f8834f261f450fd18f5399fc822ccca9af583a5fa73d20241b2b7e6	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/linearSRGB.icc
+f	-	85a1fdb49f6f616a2919e3cb5fa82ef9c322d02f2a226a0de6f68e80abd6d803	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/linkCursor.png
+f	-	1c94b11214194f82e9a3425c63dd51f6bfdab1ef0830e875595bd533b3b7f0c6	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/missingImage.png
+f	-	22c57dc7c8703e083c2f11183690b4de9e61a056d2d25aee41d44a0de70e6fbb	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/moveCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ms.lproj
+f	-	5fba8337c16f53101e7c39ffc78a6e62b5b433ff0439d5463de086a5b90dd4f3	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ms.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/no.lproj
+f	-	15d066a42bfc3071147fac79877d07e8cc6f3387c2301f7d0e06498d876564e0	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/no.lproj/Localizable.strings
+f	-	7af2bc1fef145987c45c6987b87d298ce84afc0037b1f223235dfb4cac622218	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/noneCursor.png
+f	-	925677a3279e35d7ed567036a0499f17fd7183bb2edd2c27a3884829b451fd97	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northEastResizeCursor.png
+f	-	c30dd217e99d07ce6d25320690827101c4c833593eb3a485cc534d40974ef3f2	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northEastSouthWestResizeCursor.png
+f	-	23b6972781a28ca70fe7be7500056fc76c0b8ec8f87c45c33877c7461c0ceee1	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northResizeCursor.png
+f	-	24ca63c30c2d16e50e1712114d5d3ae37a80067a419ee53fb0806a583ecd9db8	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northSouthResizeCursor.png
+f	-	d81e4d0ef0a2daf04b3af6d4e9fabcd162c6966756a73ee11ccd70806b38d13e	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northWestResizeCursor.png
+f	-	c89e8b19528ea2bbbcc31897d603f6135eb671ef483723fe9c5d067c34382d46	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northWestSouthEastResizeCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/pl.lproj
+f	-	06eca5a2007376b769981e255163e57f77c9f85734a13037465a8f521816f29c	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/pl.lproj/Localizable.strings
+f	-	70335a0864d6f930334af96b33169f9d9492a2f3201f45d4f3c7b2994c9e2a8a	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/progressCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/pt.lproj
+f	-	4b0b2c90717be5b9467b87fc56d033d8b6e2c953edacdf9d8ad68c81dfc745c6	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/pt.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/pt_PT.lproj
+f	-	b0b945c51ac05d9a58c60dfa1ec390f7bcde25a5a481ded9896317904ae84a26	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/pt_PT.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ro.lproj
+f	-	088999d18d4a78828f3108f4c2f3c5d8acad63991b8d692f77edc9be0e1f2ec2	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ro.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ru.lproj
+f	-	ee2dda8a2ed45c442c78e5330825de1c37263f6ee6dd685b90c555b43769d496	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/ru.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/sk.lproj
+f	-	9cc304dedeeb78384f76c0c4153e94667f5b29c0e83f9528a71426b9468bafcb	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/sk.lproj/Localizable.strings
+f	-	6415cd11e5684e6945425e5e6b66a0a31b45ef14587eebcbe7d9718644e87a2a	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/southEastResizeCursor.png
+f	-	e4bcfaf09000d4f43f854b3f2364450fcce71de7d78db4e92be8da9651879d7f	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/southResizeCursor.png
+f	-	1cb7df68488c9e6ccd8011a767065e8576f19c6947fe085cff3004bccd1b82e7	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/southWestResizeCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/sv.lproj
+f	-	5fe5ac10edb4bbc91b3a2671b51f31cfdfe9e1d8926142a751855d5d54313008	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/sv.lproj/Localizable.strings
+f	-	8284749c71efc4e70b779d3b193f3059c7c68d6ed5064e82b236d6566e7bdbc1	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/textAreaResizeCorner.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/th.lproj
+f	-	584214b7d06dc9252f5b2ced281ed7a6fcceb5cff38d8cee9b1df1c6021bbbbb	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/th.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/tr.lproj
+f	-	60633db6f5c1ccdf17c2e8c0bf10ab113b0a3a1da611523c5be9bb0ac2d9cd7e	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/tr.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/uk.lproj
+f	-	da9d3145f5c3130129bc7e98c237224a90dc6cd48214cb07770894a4d1b5af47	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/uk.lproj/Localizable.strings
+f	-	e494f8795a3151ace82851738357d53b2c765a65777a7fd1346b24a30e09a11b	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/version.plist
+f	-	d8cbbaab095760dfffb69db4f04e0ce47b71ec3a1c9907f2639bceb6e8c03241	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/verticalTextCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/vi.lproj
+f	-	1d4088c2f950a67f6dda305345151cc6c9d9be95396cfa330cdcc321ea6f872d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/vi.lproj/Localizable.strings
+f	-	552d0286ae805b24e4d36391cb357717bcc789bf3d1adb1f3d1977208244555d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/waitCursor.png
+f	-	2010d14ca2950915ddb3e517a684016dd6eca06060c9095e23e6bab040d60a97	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/westResizeCursor.png
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/zh_CN.lproj
+f	-	70493cb36ef848e37f55a4514a7a681beb5cd84dc41235a14a10adc7be9d5b64	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/zh_CN.lproj/Localizable.strings
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/zh_TW.lproj
+f	-	b31e344eef76a64278e0bba427dd228adad9f6a40be80836f12ac5f596cbe51d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/zh_TW.lproj/Localizable.strings
+f	-	7bed232d761eab5c0a8c5b108b09e0c4da41944982075d92cbb028bbdcb198fb	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/zoomInCursor.png
+f	-	1fd163ec750bb79a26a317370a6abb33d5754fb00e3d68bb2b063a3c234200ff	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/zoomOutCursor.png
+f	x	69dcc4469a8408a735574a14f7d237d6380f6aad46305f17137bec64b85b7e74	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/WebCore
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/_CodeSignature
+f	-	f992af3883c0a887637e539b17621b7b41301f7523b044c69c1659ec7a1860fc	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/_CodeSignature/CodeResources
+l	A	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/Current
+l	Versions/Current/WebCore	System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/WebCore
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers
+f	-	dd464346c99c1097b291ad053afff67dd98c90134dad27a2e2f8fac020873f6d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/CarbonUtils.h
+f	-	3ed96b6b9755300091bfd0977fa74ab65047092ca57625059ecfc33b54d7beb0	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOM.h
+f	-	927c7cb5ce042eb0a0ac72a3b5d0bad6a48d95469c5c85d95e19ee6a79d0f45c	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMAbstractView.h
+f	-	65a4d8eab5bece5cae44cc3b50efab39effde97091dd3971d212cc8ea8bd0cb2	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMAttr.h
+f	-	e234a08de0afa06eacae963cd0a47047d7947f0640edde59401d225df568cbad	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMBlob.h
+f	-	2a049ca90ab7017c7d0015874ad871db4bb04609d09d8fcbb6736078403d5cb9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCDATASection.h
+f	-	5b4743e69bfdd20c67bdde5481e421babdd7673d0c5afeee7f3796c2f4c75685	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSS.h
+f	-	33036cee82605aa02fd2f442d7fddf38c3a470310459f7aaaaccbef5e0f193f9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSCharsetRule.h
+f	-	1ab281aaec1da26f94ed8a376521e9bd6e96fb25d7c490176676ac3fbf7348bf	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSFontFaceRule.h
+f	-	40794b4c2cb8e3f3eb82573353e4a7c7a57658acf1d20b2dcfbe4c9714a1d78a	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSImportRule.h
+f	-	6b80e0bb06a920d31060cd2ffa60fb28e45a6a6ecbc5fb6905be6ca53d61216d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSMediaRule.h
+f	-	605ddf9de8dc93c4187b10b62b486d27a28af724648c0890d94a9ce6456dab18	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSPageRule.h
+f	-	084c20beb5d60564b358555e91ab10d6f2e14370194e859b2c9835fff449ce0f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSPrimitiveValue.h
+f	-	e912adf64369c96a2ab54de88dbe23e5394e2af9609f9ee01ba0bb97b68f579d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSRule.h
+f	-	d0ef32173088f3106609438604314f8460b44accf9c24f47d5ae4965d2bc26d9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSRuleList.h
+f	-	2289cec1e713a455e901a3e86e45c5a9ae618358e4dc0fa2a7e1c6e806b82dcc	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSStyleDeclaration.h
+f	-	166757a2e0aaac4630d240a56e4f1b2b80f0412ee0f3e174838f4880d59cd7c9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSStyleRule.h
+f	-	9c2269887fc2132b4bb4d6ad19eeac5fd159f3db5d99fdcb4a2bff9a1739a97b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSStyleSheet.h
+f	-	e22483ba2facd422d3b3926b0fd9379867d16fe7d1306cb0c5c2e1d2d232617c	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSUnknownRule.h
+f	-	bbffc58c64e27818a2f64143c3ea496196a60d3384b64f2478be280e7bc52a4b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSValue.h
+f	-	d0dec5fded6ee7a5ae0bb2901f101444313a389f9d26823689930ad74991e17a	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCSSValueList.h
+f	-	3e50664dcd7a380d34dcf864ca5e08831ead1880afee4ec1db298834c1b79db2	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCharacterData.h
+f	-	3d1edcb557c65898f7b3b67cd27e22c18feb43b9186aa658036321b4c689fa06	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMComment.h
+f	-	a20bf3364b41823d1156946dc37679751a733cca45f7c9399299adcd95cd045d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCore.h
+f	-	2858dba1b6247b5b38f95a13c009b03b4fc27bdf1546da497bdaab3f20583b33	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMCounter.h
+f	-	5f0d4645dab250b179257a3d9520572cfa0b0c826487e6ea9d762dc9ac52d67d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMDocument.h
+f	-	8610149339d0fc39645bb45e821974c8f78026094520de86ef4d5e39d2365f4c	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMDocumentFragment.h
+f	-	0dedfc7c1be005a6ee435508586ce5e33f6a427d216e56235eaf00a142d20b52	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMDocumentType.h
+f	-	87e26a25bdd0e5914a67e6fd24c5bb8a472d4df93a863c24e7ec8420f6447bd5	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMElement.h
+f	-	eacb20fec23a4e7fb281db899fd5f7c6851b41ef90a8b94d642682f0a30997f4	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEntity.h
+f	-	0cedc71940dac62c7e1447181d2a6f4f56d6b37453911225e2f161e4efd48c2e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEntityReference.h
+f	-	f3784babfcbe847b1650ec531a96af4519ad139ace01d328a94440531858cb69	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEvent.h
+f	-	e364d86889555e1ffdeaeaaeadda2f1076bf6070650795c22930a7667e01f711	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEventException.h
+f	-	69f3e43c28ba0728d8658ed1c5a8c6abaa476048bfc5c7064d0576954f106d73	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEventListener.h
+f	-	fda2e01260a8d1566122b7fd959c523064fcbb09857e7d1b609736018cd29cd1	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEventTarget.h
+f	-	b1b383a8e967aadf0680b6636c73bba10149ed2fc82c978d2cdda3c9104368cd	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMEvents.h
+f	-	9a3a7bf5997209854fb294b8870c669134c5afc27675505edcdc7c9879422e5f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMException.h
+f	-	bde714c6220f16a198803fce5bba764e9aa4739931227591a57e010b9b66597b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMExtensions.h
+f	-	7152c1d646f4fefd330f03817caf61fbfa8f50db4f7f5e2db9ce9f74980f3357	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMFile.h
+f	-	c5785ac7f5f4683212c94ec06e3c67beec39f926310e5505a7e41d5938be6e9f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMFileList.h
+f	-	5fe9d78fef86177648c84d0100174d9126e0daca63b174de7e61160a44f9d25e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTML.h
+f	-	9eafc798675253ab2b7677631f3df2b7a3e6db6da3a4db696e494326a35c7454	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLAnchorElement.h
+f	-	a0dc519deef62147d7d94e0a7d785b2a93d08fade6c3acb0bae4d0bfc2b68409	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLAppletElement.h
+f	-	2b98a119e2afde30d88c97f8f4395c5d3d0109f714dfe24a4b63d4fe91dd4f27	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLAreaElement.h
+f	-	e418282f88dd4ec728e02052667d7fb8020fe13c6a6cdabda47cbd061c7b58ba	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLBRElement.h
+f	-	c2bd2e8e0aeeffda23d67db2130c393666f7ca54216202726ba88acd2e167296	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLBaseElement.h
+f	-	dba3e335844ef7f8a36c2264c38b34cb7bf620c7be6b5900dede491370dd8912	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLBaseFontElement.h
+f	-	6a2eff9129a48bcf68d95f934b690ae0d6247bdad80ce64a8f3d7e0f8218d918	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLBodyElement.h
+f	-	5ba7dcddffc26974cb99c5cee78fdb9a5e046ada2dcd791093b8185246f5dbfd	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLButtonElement.h
+f	-	9aabf652452e52877a8d61c8ab88c5ceb4e95ffe530e6c77031e8789b6c3ee0b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLCollection.h
+f	-	9fd856155ba30ab91114aa3a2a0763b9ce503ceddfe542e5e80338128502c28f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLDListElement.h
+f	-	5e9e89fc134140c9bf6804d46e66139b93c2777c284ff965c08221f63378ead5	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLDirectoryElement.h
+f	-	b1fe26b0cda6528f1982484c3e488021a8ef962bff55599dec57c4616c89454c	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLDivElement.h
+f	-	6a214646da7cc740ccfea9531b77481c4694bca4731f99d34565a202e703fb34	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLDocument.h
+f	-	9f48f59d626460944d0f840deb148269e7ee14b07e2da76f45aa9b4993c79e4e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLElement.h
+f	-	b1985afbaae042a687bf201bf4edb924ab7ef4421f7faec5b1254f9006be92fa	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLEmbedElement.h
+f	-	1f536de6ca06705e534e3f83c42bf08d88279776639729bea07974722e1e79d1	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLFieldSetElement.h
+f	-	fdffdbffed5b7360af15918ef1f9f9072585bf53ed584c19f38bfe1d2e2a7356	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLFontElement.h
+f	-	f63b5e57d61f165326e7e3ddda76b6ec069d376ff6e3ada7ba3d74e2d2e13f4a	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLFormElement.h
+f	-	77a08567dcd0a8b0684c795e307511304a9e848d946d85def92f4fbc5aadc5b9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLFrameElement.h
+f	-	6dcfa75fe007fbf3d28ab2962b921e0fcf42783fb3c73a9852e67e4765814021	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLFrameSetElement.h
+f	-	220636a65a7efff03b5763b46d019a758efdc4a9b3341f5131491f1485fc3178	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLHRElement.h
+f	-	9010de5916c35c4ece62880ef229dad64435f43f83eb15cc1c7037a662fa989b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLHeadElement.h
+f	-	4fb4310c6e4af4095838db6847ce397a13e74d8360a7b859f980d708146497d1	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLHeadingElement.h
+f	-	f773640180276d4ec389247bc736bcbc12281c01cebc7e0a8dd7d0a97cc636e9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLHtmlElement.h
+f	-	dc18bb427672d9529a83f37277ecb79811ea3cf1311d22a8c1c2ab4ebe4837ac	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLIFrameElement.h
+f	-	e4cbe9738eea9f8e3c273d280410a34e0123fe3866a0cf0618b9aa089e0ec437	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLImageElement.h
+f	-	f33a7a18711b4a9142e371befbb7d55b832d1e6a37fe04985876a9492fc19864	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLInputElement.h
+f	-	d6a93ae264f99802f5a922469e6f6a2e4eb3ede32e1e8f7efe6984684c816cee	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLLIElement.h
+f	-	7a0c99c225ffde15f15c77c8b9a1456c5e0e540f0a146b04d54d56d72ea51c41	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLLabelElement.h
+f	-	02062175db8462bdb2b75d811b42e9c39933c50930517a55c87198c9baf5403a	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLLegendElement.h
+f	-	25befc8db3e09ee5c62dde3a38c292e2772be03b7bbd3a75ce53ddbade851889	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLLinkElement.h
+f	-	dd706e0713c1cb9ad40e6cd9ec684d59baf36b9d0d76a83929ef78e2c8db7d15	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLMapElement.h
+f	-	c4ff96767770ad7025719377bf8927b64bb3faac081ff4ca0a7fb251ce4c1dab	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLMarqueeElement.h
+f	-	3b71881f82518b2f2aee6873868365794429d1906e1d97f4e627357ad801b6fa	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLMenuElement.h
+f	-	6067dd6afa1f3a254c4549ba67cb095178d8220d6489a70394f308d207e1cd9d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLMetaElement.h
+f	-	b40db0a9902d8f0870557c55b7a54fb57114c49bbb80ce174d8fc61f77b8b8b0	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLModElement.h
+f	-	d5f739833d5c35f7c28f67e4fea9c1ff6471573ea24c86bc3223bfb45e8f59dc	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLOListElement.h
+f	-	27989a8bd244696046d7076b2885b5baba9aa4e57f6b9fae1382367bd1770b0f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLObjectElement.h
+f	-	f96490fa8328033fb667f1e778f7bd35b4ae0856838c8d84996a328cc2a4854a	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLOptGroupElement.h
+f	-	cb41d2e173e0e0ec006a84cc9bb9118d191bc1812cfea438c6ef6fe731f97bac	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLOptionElement.h
+f	-	0233b3f2eac45930beb744f4ce9639179c45c1a3878067420e2a3baae4eacad5	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLOptionsCollection.h
+f	-	4f4d72b73188b0d5618f84a6e1d194dfb70d64a677e0165e5ca023a38cb6b58c	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLParagraphElement.h
+f	-	c2a1b1a8356b59087f9e97a3efc599e8b84ae12e60791b4a5b772a4b72b571a0	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLParamElement.h
+f	-	3f989ef90cc82034c36bd8b8a2d8f067264205265832732813e5f6aaf59658f7	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLPreElement.h
+f	-	c7078ee2e9abeab72ab7484b45c168acf50ddecd6d4c072e108ba458a5ccda3e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLQuoteElement.h
+f	-	4d36bce36c79dc8ae434d09dd642739c46b2f1c81e8248d3ef2461eed553221e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLScriptElement.h
+f	-	e3fa55b51f5b0fb1b52e981aa0f3387b48df03c70ae9a2c44a3c2a1cb15007e4	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLSelectElement.h
+f	-	7dc9c50f0169dde2edbf3456d275fa6337b8222e0dcd1a2fcb29648830cccb86	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLStyleElement.h
+f	-	80095b3114bfe202d278a8a7ea7fe7fcd21a5c66ed0a09df49d5325df2d45969	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTableCaptionElement.h
+f	-	0305e1975301901c2e0c44cdf99b51f495ae0fbaa3c24e55892179831517e3bf	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTableCellElement.h
+f	-	d60bcdbbd978c8252005edd43527cf6a2e62ec7ede09f83650c404d4e127ac33	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTableColElement.h
+f	-	7517b2bde55d07d7c72b840ac02b03a49fa6ac8538f421edb79b441ef0011497	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTableElement.h
+f	-	6a7ad7a4e87022ab4b5dc28f730e218a25bf509a0d1da1e8222dc3dffe01d717	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTableRowElement.h
+f	-	d97596d247c080a0a0ee1ee578af92f6253115992b91ed9c3f5390282061888b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTableSectionElement.h
+f	-	7978bfe3d77e17f493c42781c3a43b0cf8033d153164af1164f5e4d30c277174	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTextAreaElement.h
+f	-	11f2dea5da5de027daa2b5251da9275c9294b68a2e9ea9578b9a1a2b15f4ccdd	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLTitleElement.h
+f	-	c7b8fe5ae9ed6fd02f1d96bfa2a289963192075e195c55a4807194463100812f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMHTMLUListElement.h
+f	-	a3529288b124225f3193e445f017873c8acc39f61f96e1da7f37b37ab6b871d5	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMImplementation.h
+f	-	0af594e6f37d32cb369f8289206f63b4daab5ae2cc9e439695cd2bafc3d497d9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMKeyboardEvent.h
+f	-	2f1e42b75e244951ac58de2ea26926c846615f7d6f74efba1ebb8f38f1cc49a6	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMMediaList.h
+f	-	7d1c1a35354b1ce3257cb01b1a8a8715a0e280ffed6ce02a85a5230fbd15bd3b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMMouseEvent.h
+f	-	ab7c013f6fcd8826520a43fd32209657abb47057a91371bb643daf3068c1a7ec	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMMutationEvent.h
+f	-	1d1076fc6cb9eb99891b9ee022dbb328ec41f58a3ac8955cbbbe69f600e10c59	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMNamedNodeMap.h
+f	-	ceae0170f13d3cb7cdd9334d0b522f1fdc51d0c3336a8dc38032d2ebb0eab5f2	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMNode.h
+f	-	4d4d40edbf839ef5b6691407ae93f71f8b01cf56597528db1acc5a8969a540f8	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMNodeFilter.h
+f	-	be8a46db1c148f27ae9d03d1b92a06622841f9ec4a94599dad2ae84f833c2263	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMNodeIterator.h
+f	-	4eab272e491629691919e0bc04bad90211d7346e4d99f8767b0a0acfd0d4cc09	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMNodeList.h
+f	-	7a448cafce30d3a8657ecdba8911a8b4be807ca2a62fa43ff6781f74eecb9af8	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMNotation.h
+f	-	d8220b7a9bcb1b588ff7658c97fd51d0360b70f3730b9cc20b959e86e07a0040	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMObject.h
+f	-	f889601817c51d905239620c29a3ab47cb85da2248920b14535b8d01ef0a0461	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMOverflowEvent.h
+f	-	4d94efe1a65178273fd55e1544353a76fcb25faac54d9b8293f36457c3da6e26	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMProcessingInstruction.h
+f	-	c87839d0ec3422d083b6d0b86f6a51fbf3dfd507313fcd8cadba7f0f41cdd66b	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMProgressEvent.h
+f	-	b24457606db870c166a817e11912af3caf23a79abf6e065cf02582c63aba5027	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMRGBColor.h
+f	-	356ac8efc74c22db9de098d1d7425a2752d0caa7434de47dabb57c62584ebf88	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMRange.h
+f	-	522bbd2cbc0735b695d5cc30b8c32669984374cacd4957b2e66834c1e49716cc	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMRangeException.h
+f	-	8b4e8ab48ef40613902e481b3b57be5ed116ed2bb1227a3d4a8d1e97a79b6e89	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMRanges.h
+f	-	c668c276eb439788dcc8b09cd7440db8b3d9c62cdde8c8cc7e6455b593715e86	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMRect.h
+f	-	7c161b94773705ff5bd12c8d8615fbcc35d635fecd53204fc52afb93dd2c425e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMStyleSheet.h
+f	-	980c7c56795f67d2cb892749e8fd9f6b91a2440d22a788205fea6dfe9c38576f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMStyleSheetList.h
+f	-	4ebb90008ee7287f02420a7e37dc73ee8b0dda09a2cf74519e12b04980b231ac	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMStylesheets.h
+f	-	8e431bda5355c190211107c46c77c3577cff92e37a547ba1955dd4ede5dc8210	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMText.h
+f	-	e892b327fc9548f439a7a9dce2676dbb3e339cbbe23c771fa90d9f590de012eb	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMTraversal.h
+f	-	c820431181c63d7bc52160f24cc772322d5cc143067dbefe7283a565214c4105	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMTreeWalker.h
+f	-	65b329c10d9e6c8a36c6bc3b4a59e455cf0ff7d0c6c13f558c02f531706da153	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMUIEvent.h
+f	-	e3abf945ee9f213cd1ba0d5ad274ae68cfd3c0c26374cc8b7b67b4aef9c1af2f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMViews.h
+f	-	3713a8efb99e0e6be5a11d630cfa0fdcaf34dc61e6ffa18c72b4eec13f7bd6cc	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMWheelEvent.h
+f	-	095b0584e3aa3c3edaf0f8858f9dfd940fa78b515019ab4339a5d1a744dd7970	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMXPath.h
+f	-	2e121cdf6c2d4ed0fd4d4446de37a391bf4881739469191f28f91e72b40a172a	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMXPathException.h
+f	-	84a7c667636ca681e0e6cff34ca149c5a0275170e0ed2bd60e35910665e557a7	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMXPathExpression.h
+f	-	469db9ab668cb3fc3318f3f8ab729c3ab4153ade38b75867b7b8c48411d0a000	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMXPathNSResolver.h
+f	-	7ea838c3a4869ba5e44d21964d1cf64b6dab9554b82da05491ffdb33469432b0	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/DOMXPathResult.h
+f	-	168a4c0cb21e214b3fde5be5ba2bec5f127e34a3f820976a60e84e14291de5a9	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/HIWebView.h
+f	-	5b918b27408877e6b640df035512bbd1e94b5cc83f6721b595736c461feac5be	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebArchive.h
+f	-	fdd470041305743bfb79ff1e3687dd00a353f5b91819ed18f9f684fffa20bd02	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebBackForwardList.h
+f	-	ee006a466586e52729e2c41f2ffe36b9a47fdcacc5d6e51e9a660ea75ef76c5d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebDOMOperations.h
+f	-	c30455b8c59af55da7098f2ea9a8ccdbcbca3119f5bdc3f1b57d35f81180d712	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebDataSource.h
+f	-	a1b9b08d7ab1b5e18558b2da713697aeec0205ccca0916319dfcfa7b27c3b6e1	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebDocument.h
+f	-	20516c70231b5f34994d83d2b102429ff29fb3efacb5e333dbd81f0330b1174e	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebDownload.h
+f	-	181e15d2d81a9b952327ff8df4a17723fdb02e7a992eecd403db4f0877114072	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebEditingDelegate.h
+f	-	53659ec74b912e95df766a1eb9050b9a300c1d6703fadadc0bd3a85f896d970f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebFrame.h
+f	-	63346c0f78a5fc82ee773678c674e72dcbbe524ed4aa58b7b8db7d24c566d63f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebFrameLoadDelegate.h
+f	-	d61afa7b839cd068431bd8d289716d5aeaccc2f5956404bb8f10b28f99660ae8	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebFrameView.h
+f	-	5b2c9f28173e8b1b9a35d133d49622b230d666fb59cf0be7e26196448a0ec223	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebHistory.h
+f	-	3992190aa79f9baffe38cb8496416b79d2f9435b3a4f06495ccbb4a41b8893dc	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebHistoryItem.h
+f	-	841dbef8ed84dbdbe7d03e794fcd4cd2d751b68e2c1becf0550558847fa97081	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebKit.h
+f	-	216b2ef35e8a6b3c8620887b93f56eb970f358f52a0f94c32e445486fa6e2f71	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebKitErrors.h
+f	-	39a22afe833675043aeee88b3f9d48cbdd573cac723cfd86576b00cb23005834	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebPlugin.h
+f	-	6dbb87f7216b316157f14d3028e094ad14c173593253968b93ddebf5d3d4a6ec	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebPluginContainer.h
+f	-	689b151d7fce1afb19fc017360a9f6bdac5d1e2b9c70cd62ea35f58e4313449d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebPluginViewFactory.h
+f	-	f7d4f20c7a76430fc4a17475fac9958b4f8ea9b8f0e903515cf3acc5ca822d79	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebPolicyDelegate.h
+f	-	40250571425682d0641e00b6181342bd88662c27d5303b6d4d67bc8b305de0ea	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebPreferences.h
+f	-	61de6f857893b41647922ecda13610c7d983f73b862d65a068999874b762abf8	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebResource.h
+f	-	172f239fd556c008ab5b6b2c8d955534930a695f7bb0ac76763009ec0510a8b4	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebResourceLoadDelegate.h
+f	-	e53531af73c49d2bcd3649495e948633897c3fa6d76fef76895e70116c5656ed	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebScriptObject.h
+f	-	0d8859740cc4d242676d3ed9e94112305cbc0e5a0fe097c8d33ad3fbf4d2cb0c	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebUIDelegate.h
+f	-	6c7588cd428824d80705245d884f50da8b6238b74f3f3d817be015df9199ad25	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/WebView.h
+f	-	8a58dcfacbc039f45e82e03442c87373c292b6f6365096dda489075ad43f9e01	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/npapi.h
+f	-	db369169e5f4cda1f8622fd5f7ae06a0232c8f1f579eeb33613266dc1757d412	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/npfunctions.h
+f	-	569e1e9b73ebee0698314817b847c56a7414af6ae6d431e6d47779216958668d	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/npruntime.h
+f	-	5a95b0cfedef732596bf156e1fd3b755c31b8eb39cba772703270c07c7a37f3f	System/Library/Frameworks/WebKit.framework/Versions/A/Headers/nptypes.h
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/BridgeSupport
+f	-	49815ca2c1711e6e7ffbe511c09544f594f824ee5f5705de7e319b0f7f41a9db	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/BridgeSupport/WebKit.bridgesupport
+f	-	124a09fe10e9182c9763367286a24f0464b216877e8154d1bd89d1ccaeec88d7	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Dock.pdf
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Dutch.lproj
+f	-	c5cbe43b3e605fb3ffe0bf6b93103513883ac37ffd1d57f3d6776cb316a51529	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Dutch.lproj/WebAuthenticationPanel.nib
+f	-	997790fca0fba4824fe222f3ace2df1a075406a94e0dd6c2adfc50b2c0b02f2d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Dutch.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/English.lproj
+f	-	abb197b8f38c633dab02aa65a56672239a41fc5e0abf15aebaa6ccc5385047c9	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/English.lproj/WebAuthenticationPanel.nib
+f	-	274838104d39bef892031a23199ddc5618d4aa6c0e483d696225db467513ee5d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/English.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/French.lproj
+f	-	0520122a3a5a84ada81149247fecb9e629344721a51c0347e0959d7315be3fe9	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/French.lproj/WebAuthenticationPanel.nib
+f	-	97c2391524fe4bc66e915d1841023f5b0db2226e4a69b4439d178d3cbe3eb925	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/French.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/German.lproj
+f	-	b596d4f64e4bb3f07d8f98c5ad602afb47d5f833af4e62b554ac426e3e688461	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/German.lproj/WebAuthenticationPanel.nib
+f	-	e930526df45af3344c89996a7af3c4fe7ecde2d8747abb445aea2a13b8f1bdff	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/German.lproj/WebJavaScriptTextInputPanel.nib
+f	-	e5eb648efd759ab50e16f6ccba2629d1e770a511c4746a8d08633f168b4c761b	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Italian.lproj
+f	-	5a7235003365648380839f736127f7b7e5d9ac881071de9326f384b56733c4a6	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Italian.lproj/WebAuthenticationPanel.nib
+f	-	1f8d0e96774a654fa94f1cdc6c5ffdbb5cd3ab7d65aabf68a5de4688ff60cab0	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Italian.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Japanese.lproj
+f	-	6b49d0510bd6dbf1b94abc8bf9d145850131483e160970de256c039a918c1525	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Japanese.lproj/WebAuthenticationPanel.nib
+f	-	314a22944379cdd45a73ddd82550ca8363b77657b95fc53474d9fdd7ecfec387	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Japanese.lproj/WebJavaScriptTextInputPanel.nib
+f	-	7c97402341d90b6cd5c967f3c77679f0db71da439e76ade66c38355e2c9dc557	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/MailQuirksUserScript.js
+f	-	0ae6a5d816e767d4c882619b5ca3282d0b2b76b1db81560b0065aff49a63d227	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/OutlookQuirksUserScript.js
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Spanish.lproj
+f	-	b1f5004aeac37ecc51380e5d673d8b1cd1beb581d64c2312df02b48c22d11d1c	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Spanish.lproj/WebAuthenticationPanel.nib
+f	-	28104594a9efe070476159f4bd9425b53be11b0d6f3b22c3b83a5c445ed0acda	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Spanish.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ar.lproj
+f	-	38d40d4f364baa75b5c505d7852b1801065a2ae3e464f30e187a74479b6d06a0	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ar.lproj/WebAuthenticationPanel.nib
+f	-	4aa085f340b042c4d5932d13d94a594dfc6dd6dbfeacd8675a706b2ad0320a0e	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ar.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ca.lproj
+f	-	632d71e7303fe7c9968fb98fdc288d7e069fb8eb27697131de8e2859d7be133f	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ca.lproj/WebAuthenticationPanel.nib
+f	-	9874e19370e980b0a74d91eddaaedf3c3bd0a6a5c45c7828b30b7ed3b3e0c084	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ca.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/cs.lproj
+f	-	ecde6067b8499d8a33095c7a399245d8bbaed8e75fe1174a5bac8b9137824975	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/cs.lproj/WebAuthenticationPanel.nib
+f	-	1ced987e326c6a83202db4566265e90492ef844eb328d30e87d2f58075f96ca6	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/cs.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/da.lproj
+f	-	816f95c88198b37820c2116ec3bc57176e586660758999de04af4604bb2f95a8	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/da.lproj/WebAuthenticationPanel.nib
+f	-	df7ef2564a8166e446b73d87ca27a964f1cbc3377a0bc377f7b8f485141111e2	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/da.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/el.lproj
+f	-	c77e45c374164b085dd36c099d884bea0c56692ce171fc16a8601652660ba59f	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/el.lproj/WebAuthenticationPanel.nib
+f	-	cb1dd510d6f839d476e2f6caad886b352bb76d92e6923eea9851a382f6c4debb	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/el.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/fi.lproj
+f	-	285c16570fe1062533564ddb60a16ea70d37e31ab6bfb8c45fa2f0472ee884e5	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/fi.lproj/WebAuthenticationPanel.nib
+f	-	2a12adecc57fcd8bc43438ac963efde65e6568555e2910bc4a5951e7dd864556	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/fi.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/he.lproj
+f	-	bbeeea7498be02f5a5bdb9e61e30f8e90132df882c9ffc4457d11a832b4f1013	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/he.lproj/WebAuthenticationPanel.nib
+f	-	4777f7f27660503a3f6164e6bce3ab4259e95cb48bf152e9ed435fba243e1c13	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/he.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/hr.lproj
+f	-	fe7d86a9ffc3480b0ffa367139f40da67859a35639630a4f1228a4e4af2bf669	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/hr.lproj/WebAuthenticationPanel.nib
+f	-	4a6f3e8861c3dc76444e297ad224a34ad8202f551df3a238c17fbfd1f49057e0	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/hr.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/hu.lproj
+f	-	0c4a9c3a38bfbc002af39c11f183e60842662c1bb00975caae3ae840b35e2852	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/hu.lproj/WebAuthenticationPanel.nib
+f	-	a495db373b77731b7aa7c76b9d592a5f5b289eb03e7ac139065c28a65a20f991	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/hu.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/id.lproj
+f	-	747ebd4e6cdad9bc2d8cc86104a9739a2f0f71b133589773357f16f57f82976e	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/id.lproj/WebAuthenticationPanel.nib
+f	-	c6d3604d7afffb36236e9f4f2db5705ed5cc0625687ee0fdea8e9c73c0ce1999	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/id.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ko.lproj
+f	-	2180610c00f693c18c96953d4ec3f0b9f45d014e542c53dd08950174ed39d875	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ko.lproj/WebAuthenticationPanel.nib
+f	-	70e2732b6606884ec40c25be6cc64409d5ee982c641b96f2be71bda43ff26f08	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ko.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ms.lproj
+f	-	5b49f047d8ac4508ccf6c98e487cce3065e223b967d8ed7a0ed4b872489ac81a	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ms.lproj/WebAuthenticationPanel.nib
+f	-	2f4a4f7385bd2384d0fe51958477497c8f65861333c958ac94c68e22136c12de	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ms.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/no.lproj
+f	-	79219b2b83d47ea8086e53afa1331c9e59a9451d00b64989a63f326c15010de9	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/no.lproj/WebAuthenticationPanel.nib
+f	-	47559017622da0a290af6d10415ca1af319cb4ec1043736593209889536b41d9	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/no.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pl.lproj
+f	-	b7867ec1ccbcf59dfe1ea8363fa74690d3024aa14994396d1bae0dd6f322e8c6	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pl.lproj/WebAuthenticationPanel.nib
+f	-	ac526ab136ffb49f4416742dcb37d3bb8c60702bdb00a1d28a8ad1f9f01fab3c	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pl.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pt.lproj
+f	-	2bba4a9ce857f9f51f5542e37e79d4ae6aeee8492ad944a98a1d2b14314ecf59	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pt.lproj/WebAuthenticationPanel.nib
+f	-	84823653df583cf0debc7274d012d24f1680aa4bb23cbbb5010072a769829dc3	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pt.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pt_PT.lproj
+f	-	9a83b16288b0a97e8e6913331def290247e2a2f4e6774ffcdfd2626228bb4e78	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pt_PT.lproj/WebAuthenticationPanel.nib
+f	-	e834c05fc1d3687f78f7e7d5a77fb329cebc328ce4239c7ee2dee06fe8a0b773	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/pt_PT.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ro.lproj
+f	-	1b64926d6e0f38ba3b0f98c74b1387893cff2ba23b7b910bcb16e76b4b3b6079	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ro.lproj/WebAuthenticationPanel.nib
+f	-	88605bee65f2cc122f5a0ff86f4e968dab2ef20d56269d68e3b1fb0a32fe0888	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ro.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ru.lproj
+f	-	6c71399d6142e5bd1a5ebeb4b5c08cd024fcebcdfbef2d958cd73dae81bd78ea	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ru.lproj/WebAuthenticationPanel.nib
+f	-	fad22eeaba5347bbd8220e455378d587ec2d56c8f5e44166453ec133c9f5850c	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/ru.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/sk.lproj
+f	-	49ed2d1f471793f5f0d65fec71b7dab018c1e776f6fcde58ccfb3ddf4184aedf	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/sk.lproj/WebAuthenticationPanel.nib
+f	-	e2e5b26bf256c4a910a23310ae75357c406863e6250d2b739494e6e048e83e7c	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/sk.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/sv.lproj
+f	-	54b4c22b45977082cd0919747906e7a3266b0f8cc9d80f601ab363083dad5db1	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/sv.lproj/WebAuthenticationPanel.nib
+f	-	bb987dfd2066ee4c1b6053451824ad0886171a1c392e88696bf57268612f544d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/sv.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/th.lproj
+f	-	3b7fd7e5aa6d929fdce7656b8679dc3901795b2c8e166786065a12bc419f4621	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/th.lproj/WebAuthenticationPanel.nib
+f	-	402df0b6947593bce15deeb1d35a1b9b4b3d8ea304571062a9b492a132606f27	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/th.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/tr.lproj
+f	-	3dccb631679b586d963d1d25c5e58a39510fe1d1882a06d8a71fe79cbedf6a86	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/tr.lproj/WebAuthenticationPanel.nib
+f	-	bb10f052d3176d95a9c3fecf5bd6157dac74e1b69068b69a822d2f0714f8b144	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/tr.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/uk.lproj
+f	-	83760e579cef15206e48fed2ebc8d6735bdfa96eef5026220408fac76d5211d9	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/uk.lproj/WebAuthenticationPanel.nib
+f	-	b71207d3116e28c7862149763572052785a2e6ea3e79a9950ec33fb7eb828392	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/uk.lproj/WebJavaScriptTextInputPanel.nib
+f	-	69e04f8f33ebfe8789ce8c62278b42678f5b90fdaec5a45a909857df86abb22a	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/url_icon.tiff
+f	-	29c7e9be049d95b56fb019002e32162577e2b8e93f81b773f43de775ffc68c0f	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/version.plist
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/vi.lproj
+f	-	c891bf0df8f8161649b747f3b3ecab5a4de2d1de3b2d7fc93120fee5ec579e96	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/vi.lproj/WebAuthenticationPanel.nib
+f	-	ec5e7d3b64528a709cbcd361525f8e9a48f98534e76340614b85bb6906360e3b	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/vi.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/zh_CN.lproj
+f	-	1820504d8bc4eca40fbe28869a67f103b25084b920f9acae20016af73fa34cd1	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/zh_CN.lproj/WebAuthenticationPanel.nib
+f	-	5985c474fbcbde7039941d41ac9aaebc3186dedaa20f60dc0b9e5e9d03f52b34	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/zh_CN.lproj/WebJavaScriptTextInputPanel.nib
+d	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/zh_TW.lproj
+f	-	dd4e2b371f0ec75a89624c73f0bbee3169b210b9356faa24aa2b13770e5d11b5	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/zh_TW.lproj/WebAuthenticationPanel.nib
+f	-	bc2fd2379ae4f9af795db158da8083094e65d1a00936648cf6600b93dd69a956	System/Library/Frameworks/WebKit.framework/Versions/A/Resources/zh_TW.lproj/WebJavaScriptTextInputPanel.nib
+f	x	258c7333fe4112825128d08a9204523541e09f6f9d903c8c0fe77368fb463247	System/Library/Frameworks/WebKit.framework/Versions/A/WebKit
+d	System/Library/Frameworks/WebKit.framework/Versions/A/_CodeSignature
+f	-	fd38df74cd8cb2adb6ef4fe2cfd12ff9c410afaa504d7e90d021f83f8b4e7bc2	System/Library/Frameworks/WebKit.framework/Versions/A/_CodeSignature/CodeResources
+l	A	System/Library/Frameworks/WebKit.framework/Versions/Current
+l	Versions/Current/WebKit	System/Library/Frameworks/WebKit.framework/WebKit
+f	x	81fa11b4bbe5183bee2b003a878d25d732d11714894743840cb0ba3504b39e24	System/Library/Frameworks/WebKit.framework/WebKitPluginAgent
+d	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app
+d	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents
+f	-	00b764fcb4de91742339e6b4af7f6912c692b8c1888a4654278cce143f4b8ccc	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/Info.plist
+d	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/MacOS
+f	x	c3ca60c3bb2ae454208f072ca716ddb6b20fb3d9091bfaf70a6625154c6f056c	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/MacOS/WebKitPluginHost
+f	x	96d4ea219bf24f8c43d19ccbddaed92520327416c1cf85af6d3dce1a3f71627a	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/MacOS/WebKitPluginHostShim.dylib
+d	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/_CodeSignature
+f	-	1379c5b7504d41ca149fb7354ca9310390b92e1bd260de4354a3b23bdae4557e	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/_CodeSignature/CodeResources
+f	-	dafffb9dde1dc3365873723e8300c3c4a69c27139c1b340eab9ef4ef1d62e3d2	System/Library/Frameworks/WebKit.framework/WebKitPluginHost.app/Contents/version.plist
+d	System/Library/PrivateFrameworks
+d	System/Library/PrivateFrameworks/WebKit2.framework
+d	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app
+d	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents
+f	-	8cafc83ac4b899587c8ff60faa521df2a29965b70c25249b158961fdb27c3626	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/MacOS
+f	x	e738ef53bf744176cc847833212d6009933ba7a235f20a8b9acffd0e0803b071	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/MacOS/NetworkProcess
+f	x	a271ae6535f677cab7f95d8ce669b29fd1445f4714e7552b54210195f3d76368	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/MacOS/SecItemShim.dylib
+f	-	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/PkgInfo
+d	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/_CodeSignature
+f	-	0c022578deda0fde3e67cf12ed4ad638ddc9dcca487100e85f348a8ef7f327ed	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/NetworkProcess.app/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app
+d	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents
+f	-	2603dc000d02f3a366693be38ef086917804d1f3ec3c0f488c3f3a6f03665276	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/MacOS
+f	x	4f46a4b5e15be402015299b9837f630ad79a96e2cc034bcd912d386fac80961f	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/MacOS/OfflineStorageProcess
+f	-	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/PkgInfo
+d	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/_CodeSignature
+f	-	981032a17d4eec87d297d4eda5c9bf626e5f81eb32f156cfb734032f0da9b336	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/OfflineStorageProcess.app/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app
+d	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents
+f	-	201db576463b81a4b5f64ea9c5193274400722f0b861c532ee61769d5769ca85	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/MacOS
+f	x	1ff639119e739bb50c3e25af26ebcc2bc618a46212b0967d3f357fd150e19c9c	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/MacOS/PluginProcess
+f	x	5a6dc2b68699f1b879428fd63d5eb07bda5c331956bc99d5025d54597297742a	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/MacOS/PluginProcessShim.dylib
+f	-	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/PkgInfo
+d	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/_CodeSignature
+f	-	9f786596d8f9ba0ff34e76e813044e0861f0288b8f3d1958f10439f48cccc215	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/PluginProcess.app/Contents/version.plist
+l	Versions/Current/Resources	System/Library/PrivateFrameworks/WebKit2.framework/Resources
+d	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app
+d	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents
+f	-	3c28dcb3a0c61c4182bb7dfc1e72106be44e54cf9d4c886207773da882524aa2	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/MacOS
+f	x	963abc9118e42fd404d402083aa546e5b78c19f41fc89d7a9511bf931c563f64	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/MacOS/SharedWorkerProcess
+f	-	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/PkgInfo
+d	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/_CodeSignature
+f	-	842f138f24554815faf870347b3b76b4d3d378276d3d5ebf8d817e6d3199c396	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/SharedWorkerProcess.app/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources
+f	-	124a09fe10e9182c9763367286a24f0464b216877e8154d1bd89d1ccaeec88d7	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/DockBottom.pdf
+f	-	190f2a18dc3443e810b9a267640a3d0528b165f69bf388c4d78852ecefd6dc06	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/DockRight.pdf
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/English.lproj
+f	-	9261ecceda608ef174256e5fdc774c1e6e3dcf533409c1bc393d490d01c713f1	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/English.lproj/InfoPlist.strings
+f	-	fa8d8c0ba928b70e4a2ef1fcd967460e76cc4d546ef169215930e413a46b73d3	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles
+f	-	96ab798067af9ae60756cf62173c627e7844126bed5d5d26b73deb17b5d4ce90	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.apple.QuickTime Plugin.plugin.sb
+f	-	3b21c15ff87bddc1cb030d2bfd321b0eb4c2a1eaaea97b29cdaf7b3568a1b5c2	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.apple.WebKit.plugin-common.sb
+f	-	4885bc7fe5dbbcfb7b4e704822559bb4a0dfbfdaa45fe67286f7896ca38d62b9	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.apple.appstore.CodeRedeemerNetscapePlugin.sb
+f	-	12926c77562b0e1d75968f72d842a8d53a734667c4ed297bf7500d5371e4f5a0	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.apple.ist.ds.appleconnect.webplugin.sb
+f	-	68fab6487aa4af10dd9a285ee43254405ddc4ef20aae0e0631ea9a21273b3df6	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.macromedia.Flash Player.plugin.sb
+f	-	d9213164e75dbe14e774f1dc8c436b15621c489f0a90f9671e854a24156fcaa7	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.microsoft.SilverlightPlugin.sb
+f	-	e2963c1f12c71f7870d55976508cc331a0242efe50369739dcad79dd70a67133	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/PlugInSandboxProfiles/com.oracle.java.JavaAppletPlugin.sb
+f	-	4ec341d0d5cd6cd98f77041bd109c7ce8344c78ee9eda573fab97c983a7048f9	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/com.apple.WebKit.NetworkProcess.sb
+f	-	78817077d043eed380d25a57072a3dc95140c7c9dd9abb2d6c258aed8e9a3cae	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/com.apple.WebKit.OfflineStorage.sb
+f	-	78817077d043eed380d25a57072a3dc95140c7c9dd9abb2d6c258aed8e9a3cae	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/com.apple.WebKit.SharedWorkerProcess.sb
+f	-	5747ff269cae0d31957906dee3cb90929b52d1491863fed5b9c8617a8ff2164c	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/com.apple.WebProcess.sb
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/Resources/version.plist
+f	x	c3d95116391249c658fa82931c0b7f715a3906e1d383d88c44b183b3532cf644	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/WebKit2
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents
+f	-	5b4d7d1905fc1bc70487ad44b77487a0365db35eaf5972cc447866a9ca4d202e	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents/MacOS
+f	x	bce0e8ca0435271ad4806fc969de9be3beb325cc8e3b802da7cb0ea51230a3c5	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents/MacOS/com.apple.WebKit.Networking.Development
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents/_CodeSignature
+f	-	2946d33a7d1a11ccd0e19cee9fac22b3bb9aebab16f82501c3b179bda1467129	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.Development.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents
+f	-	126de06f8e76251113558d2d76a7314dc0556bb7860124a57cf94ddeedf06be2	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS
+f	x	bc17256409aa776196ee9b0d25168f802c0ad9d957c0a26716661d774245e51f	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/_CodeSignature
+f	-	6478c1e002973e9bc169e1341b08ef058e7579a6398a9d12d412ae9d45b7ed9e	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents
+f	-	7d7dbadb9b70825560dcf04274c56b04dd9396d98fa8f76cb6bdc24b934497ed	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents/MacOS
+f	x	5bba8384acf4996071626aa3ab0041f482d5929d281975a31af89ce974a0796b	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents/MacOS/com.apple.WebKit.OfflineStorage.Development
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents/_CodeSignature
+f	-	f3e758421bc173daf51127175b2b970e998e474a9e321590becfc5c848fb98fd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.Development.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents
+f	-	8f4e34eb26e50c7507bb39b6c8a2740554c8ed05dbb0494eda267816c5d22fd0	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents/MacOS
+f	x	c3894568bf4fa60130e4801100e93c2bbbbfbe26425c1608d4ec4243c22db041	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents/MacOS/com.apple.WebKit.OfflineStorage
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents/_CodeSignature
+f	-	47ad53ad06c0071471959cec8512100c774975efcee494557ce3945e039e00fd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.OfflineStorage.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents
+f	-	2b92ea2a12e706223d56cfde9dc16da1286512045bc3a5b14bf09c57d71121ab	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents/MacOS
+f	x	cec6269d7969ba82d145bfef0c78bd0adae074f83462e38a70745817dd774589	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents/MacOS/com.apple.WebKit.Plugin.32
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents/_CodeSignature
+f	-	119a384926eae8c5de48fee694e7d16c02b6f37196d95abcbab27f7265516d68	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.32.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents
+f	-	a175e55504a5b99b2f550ae555e23ac0ae2d5385426972b636f2f44abbd55944	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents/MacOS
+f	x	8d3cbf2f9c0b246377dd9dcb1c94e1deb6eead95c5141a17176c2d2591866c0b	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents/MacOS/com.apple.WebKit.Plugin.64
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents/_CodeSignature
+f	-	99e6469d5ed7e56a3d66fd5edd86a837e24fa82b12ae4533329d2ddf16a192c6	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.64.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents
+f	-	d26ff9ba2ffc3ff4b26add55a3e4b087cb6eb52402dbb95ec17554d13d3dc6de	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents/MacOS
+f	x	a6fd5082e835f8a3d5be72e9ece40123aa120c905ba0deff8b60bcd6d304060e	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents/MacOS/com.apple.WebKit.Plugin.Development
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents/_CodeSignature
+f	-	a02c5adc9203d66c4b5db1625349a984aadd25584ef07a2c807d17ac374aa35e	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.Plugin.Development.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents
+f	-	d3cfaeb70fdd626f9e54caa4a59e79a0ee12f0cd5d9df41c708e5ed589746668	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/MacOS
+f	x	a3fbbceeaebff58072b3e68176dee35434539adff5950fe0032bd5645b9104a4	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/MacOS/com.apple.WebKit.WebContent.Development
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/Resources
+f	-	c2d359b14b011fb958b3fad7d4a082b83b855b01ce6a4cff31bd24bfc52cba69	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/Resources/WebContentProcess.nib
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/_CodeSignature
+f	-	52d8db23d58cbfc4d9a5bffa3fa157063d789477202f12350b48935505f4a717	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.Development.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents
+f	-	c1835c72c3d3683624cbc72f9fa8c735776c9300bbc2460c190964d943ecaf77	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS
+f	x	18851fb69faa06d910400cb971b6a6c04575f57196e2148dc056399a980d4eed	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/Resources
+f	-	c2d359b14b011fb958b3fad7d4a082b83b855b01ce6a4cff31bd24bfc52cba69	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/Resources/WebContentProcess.nib
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/_CodeSignature
+f	-	923ae725cef2ac3b01c8fcc9bf00088398c1f59a5d3d2d5227ed3fcec44c5699	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/version.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/_CodeSignature
+f	-	b51c3d476a9c34d540cfcdd45edb97ab398e597fbcb5becf95123687304f4fae	System/Library/PrivateFrameworks/WebKit2.framework/Versions/A/_CodeSignature/CodeResources
+l	A	System/Library/PrivateFrameworks/WebKit2.framework/Versions/Current
+l	Versions/Current/WebKit2	System/Library/PrivateFrameworks/WebKit2.framework/WebKit2
+d	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app
+d	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents
+f	-	9711d201d19c6c891b383ea60969066c5465bcb39ea5f376af5d45a6c0672353	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/Info.plist
+d	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/MacOS
+f	x	36deab4d4b21d35fa18044b05ed5ac7aa17b4c1bb5613d853920194d8ca093d4	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/MacOS/WebProcess
+f	x	ca9787d761af0667882e38a178454f36ae0de20cfb07ce71f57ac78dacd6c0bc	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/MacOS/WebProcessShim.dylib
+f	-	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/PkgInfo
+d	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/Resources
+f	-	c2d359b14b011fb958b3fad7d4a082b83b855b01ce6a4cff31bd24bfc52cba69	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/Resources/WebContentProcess.nib
+d	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/_CodeSignature
+f	-	98d212ff72362ead9616445cb009990cebcbb761308e077cd82f38425b8ef74a	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/_CodeSignature/CodeResources
+f	-	1b08672a5743a8b1868c4ff288d637f997ac72bc2482c92835f79787d70e02dd	System/Library/PrivateFrameworks/WebKit2.framework/WebProcess.app/Contents/version.plist
+l	Versions/Current/XPCServices	System/Library/PrivateFrameworks/WebKit2.framework/XPCServices

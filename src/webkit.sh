@@ -26,7 +26,9 @@
 #          lb_wk_unsupplied <tree> <recipe-file>
 #                                         exit 1 naming each <tree>.dropped path the final tree lacks and the
 #                                         recipe (a file of lb_wk_recipe's output) has no drop line for
-#          lb_wk_manifest <tree>          prints <tree>'s manifest
+#          lb_wk_manifest <tree> [<path>...]
+#                                         prints <tree>'s manifest; given paths, only the lines of those entries and
+#                                         all under them, with their parent dirs (a path <tree> lacks gives none)
 #          lb_wk_check <tree> <manifest>  exit 1 naming the first ten differing lines (- expected, + found)
 #          lb_wk_signatures <step> <ver> <cache>
 #                                         progress step <step>: Apple's signature on each of <ver>'s pinned files in
@@ -37,6 +39,9 @@
 #                                         assembled from <ver>'s fetched files in <cache> by its recipe and checked
 #                                         against its manifest. <work> is the work dir _lb_ww, made by the caller
 #                                         with lb_dt_workdir webkit, trapping lb_wk_cleanup
+#          lb_wk_layers <ver> <cache> <work> <short>
+#                                         lb_wk_assemble's step 4 alone, unchecked: <work>/tree and <work>/recipe,
+#                                         for build/webkit-manifest.sh to write the set's manifest from
 #          lb_webkit_fetch <os-or-version> [--into DIR]
 #                                         assembles the set into DIR/<short> (DIR defaults to the current dir, its
 #                                         downloads cached in DIR/cache) with a MANIFEST, and prints DIR/<short>
@@ -179,17 +184,16 @@ _lb_wk_attach() {
 }
 
 # spec: tests/webkit-layer-test.sh -- _lb_wk_unpack <stream> <dest> <path>...: <path> and all under it, from a cpio
-#       or tarball, compressed or not. bsdtar reads every one; on a Mac, as the spikes did, cpio reads a Payload and
-#       tar a tarball (10.9's tar reads xz itself).
+#       or tarball, compressed or not, its kind told by magic bytes (a gzip or bzip2 stream by its first decompressed
+#       bytes). bsdtar reads every one; on a Mac, as the spikes did, cpio reads a Payload and tar a tarball (10.9's tar
+#       reads xz itself). In a tarball, an AppleDouble ._ entry is its sibling's metadata, not a file: a Mac's tar folds
+#       it into the sibling, so bsdtar elsewhere skips it there (test_tarball_appledouble_is_metadata). A cpio Payload
+#       is unpacked as it is on both hosts: Apple's hold no ._ entry, and the manifest check would name one that
+#       made the hosts differ.
 _lb_wk_unpack() {
   _lb_us="$1" _lb_ud="$2"
   shift 2
   mkdir -p "$_lb_ud" || return 1
-  if [ "$_lb_wk_os" != Darwin ]; then
-    bsdtar -xpf "$_lb_us" -C "$_lb_ud" "$@" && return 0
-    echo "longboat: cannot unpack $_lb_us, opened from $_lb_lf" >&2
-    return 1
-  fi
   _lb_uk="$(_lb_wk_kind "$_lb_us")"
   case "$_lb_uk" in
     cpio) _lb_udc=cat ;;
@@ -197,6 +201,14 @@ _lb_wk_unpack() {
       "$_lb_uk" -dc < "$_lb_us" 2>/dev/null | head -c 262 > "$_lb_ls/peek"
       if [ "$(_lb_wk_kind "$_lb_ls/peek")" = cpio ]; then _lb_udc="$_lb_uk -dc"; else _lb_uk=tar; fi ;;
   esac
+  if [ "$_lb_wk_os" != Darwin ]; then
+    case "$_lb_uk" in
+      tar|xz) set -- --exclude '._*' "$@" ;;
+    esac
+    bsdtar -xpf "$_lb_us" -C "$_lb_ud" "$@" && return 0
+    echo "longboat: cannot unpack $_lb_us, opened from $_lb_lf" >&2
+    return 1
+  fi
   case "$_lb_uk" in
     cpio|gzip|bzip2)
       for _lb_up in "$@"; do set -- "$@" "./$_lb_up" "./$_lb_up/*" "$_lb_up" "$_lb_up/*"; shift; done
@@ -609,9 +621,11 @@ lb_wk_unsupplied() {
 #       tab-separated, the path last: d <path>; f <x or -> <sha256> <path>, x for any execute bit; l <target>
 #       <path>. Sorted by path, LC_ALL=C, as tests/webkit-pins-test.sh checks a committed one. A path holding a tab,
 #       a newline or a backslash (which the hash tools escape), or an entry of another type, is refused.
-#       Hashed as shipyard's verified fetch does: shasum -a 256, else coreutils' sha256sum.
+#       Hashed as shipyard's verified fetch does: shasum -a 256, else coreutils' sha256sum. Given paths (relative, as
+#       the manifest has them), only those entries, all under them and their parent dirs: build/webkit-reference.sh
+#       lists a clean OS's root that way (test_manifest_of_some_paths).
 lb_wk_manifest() {
-  [ $# -eq 1 ] && [ -d "${1:-}" ] || { echo "usage: lb_wk_manifest <tree>" >&2; return 2; }
+  [ $# -ge 1 ] && [ -d "${1:-}" ] || { echo "usage: lb_wk_manifest <tree> [<path>...]" >&2; return 2; }
   if command -v shasum >/dev/null 2>&1; then _lb_mh="shasum -a 256"
   elif command -v sha256sum >/dev/null 2>&1; then _lb_mh=sha256sum
   else echo "longboat: no SHA-256 tool (shasum or sha256sum) to make the manifest with" >&2; return 1
@@ -620,33 +634,53 @@ lb_wk_manifest() {
   _lb_mrc=0
   (
     cd "$1" || exit 1
+    _lb_mtree="$1"
+    shift
     _lb_nl='
 '
+    : > "$_lb_md/d"
+    if [ $# -eq 0 ]; then
+      set -- .
+    else
+      for _lb_mp in "$@"; do
+        shift
+        [ -e "./$_lb_mp" ] || [ -h "./$_lb_mp" ] || continue
+        _lb_mq="$_lb_mp" _lb_ma=""
+        while case "$_lb_mq" in */*) true ;; *) false ;; esac; do
+          _lb_mq="${_lb_mq%/*}"
+          [ -d "./$_lb_mq" ] && [ ! -h "./$_lb_mq" ] || { _lb_ma=""; continue 2; }
+          _lb_ma="$_lb_ma$(printf 'd\t%s' "$_lb_mq")$_lb_nl"
+        done
+        printf '%s' "$_lb_ma" >> "$_lb_md/d"
+        set -- "$@" "./$_lb_mp"
+      done
+      if [ $# -eq 0 ]; then : > "$_lb_md/f"; : > "$_lb_md/l"; exit 0; fi
+    fi
     _lb_tb="$(printf '\t')"
-    _lb_odd="$(find . \( -name "*$_lb_nl*" -o -name "*$_lb_tb*" -o -name '*\\*' \) -print)"
-    [ -z "$_lb_odd" ] || { echo "longboat: $1 holds a path with a tab, newline or backslash: $_lb_odd" >&2; exit 1; }
-    _lb_odd="$(find . ! -type d ! -type f ! -type l -print)"
-    [ -z "$_lb_odd" ] || { echo "longboat: $1 holds an entry that is no file, dir or symlink: $_lb_odd" >&2; exit 1; }
-    find . -type d ! -name . | awk '{ sub(/^\.\//, ""); print "d\t" $0 }' > "$_lb_md/d" || exit 1
+    _lb_odd="$(find "$@" \( -name "*$_lb_nl*" -o -name "*$_lb_tb*" -o -name '*\\*' \) -print)"
+    [ -z "$_lb_odd" ] || { echo "longboat: $_lb_mtree holds a path with a tab, newline or backslash: $_lb_odd" >&2; exit 1; }
+    _lb_odd="$(find "$@" ! -type d ! -type f ! -type l -print)"
+    [ -z "$_lb_odd" ] || { echo "longboat: $_lb_mtree holds an entry that is no file, dir or symlink: $_lb_odd" >&2; exit 1; }
+    find "$@" -type d ! -name . | awk '{ sub(/^\.\//, ""); print "d\t" $0 }' >> "$_lb_md/d" || exit 1
     _lb_mx='( -perm -100 -o -perm -010 -o -perm -001 )'
-    find . -type f $_lb_mx -exec $_lb_mh {} + > "$_lb_md/x" || exit 1
-    find . -type f ! $_lb_mx -exec $_lb_mh {} + > "$_lb_md/n" || exit 1
+    find "$@" -type f $_lb_mx -exec $_lb_mh {} + > "$_lb_md/x" || exit 1
+    find "$@" -type f ! $_lb_mx -exec $_lb_mh {} + > "$_lb_md/n" || exit 1
     awk -v t=x '{ p = substr($0, 67); sub(/^\.\//, "", p); print "f\t" t "\t" substr($0, 1, 64) "\t" p }' \
       "$_lb_md/x" > "$_lb_md/f" || exit 1
     awk -v t=- '{ p = substr($0, 67); sub(/^\.\//, "", p); print "f\t" t "\t" substr($0, 1, 64) "\t" p }' \
       "$_lb_md/n" >> "$_lb_md/f" || exit 1
-    find . -type l > "$_lb_md/ls" || exit 1
+    find "$@" -type l > "$_lb_md/ls" || exit 1
     while IFS= read -r _lb_ml; do
       _lb_mt="$(readlink "$_lb_ml")" || exit 1
       case "$_lb_mt" in
-        *"$_lb_tb"*|*"$_lb_nl"*|'') echo "longboat: $1/$_lb_ml is a symlink to an odd target" >&2; exit 1 ;;
+        *"$_lb_tb"*|*"$_lb_nl"*|'') echo "longboat: $_lb_mtree/$_lb_ml is a symlink to an odd target" >&2; exit 1 ;;
       esac
       printf 'l\t%s\t%s\n' "$_lb_mt" "${_lb_ml#./}"
     done < "$_lb_md/ls" > "$_lb_md/l" || exit 1
   ) || _lb_mrc=1
   if [ "$_lb_mrc" -eq 0 ]; then
     cat "$_lb_md/d" "$_lb_md/f" "$_lb_md/l" | awk -F '\t' '{ print $NF "\t" $0 }' \
-      | LC_ALL=C sort -t "$(printf '\t')" -k1,1 | cut -f2- > "$_lb_md/all" && cat "$_lb_md/all" || _lb_mrc=1
+      | LC_ALL=C sort -u -t "$(printf '\t')" -k1,1 | cut -f2- > "$_lb_md/all" && cat "$_lb_md/all" || _lb_mrc=1
   fi
   rm -rf "$_lb_md"
   return "$_lb_mrc"
@@ -776,11 +810,18 @@ lb_wk_assemble() {
   _lb_ashort="$(echo "$_lb_aline" | awk '{ print $2 }')"
   _lb_amf="$(lb_wk_dir "$_lb_ashort")/manifest"
   [ -f "$_lb_amf" ] || { echo "longboat: no manifest at $_lb_amf" >&2; return 1; }
-  lb_wk_recipe "$_lb_ashort" > "$3/recipe" || return 1
+  lb_wk_layers "$1" "$2" "$3" "$_lb_ashort" || return 1
+  lb_step_run 5 "checking every file against the manifest" _lb_wk_verify "$3/tree" "$3/recipe" "$_lb_amf"
+}
+
+# spec: build/webkit-manifest.sh -- lb_wk_layers <ver> <cache> <work> <short>: step 4 of lb_wk_assemble alone, which
+#       the maintainer script that writes a set's manifest runs without a manifest to check against
+lb_wk_layers() {
+  lb_wk_recipe "$4" > "$3/recipe" || return 1
   rm -rf "$3/tree" "$3/tree.dropped" "$3/layers" "$3"/layer-* || return 1
   mkdir "$3/tree" || return 1
   _lb_an="$(_lb_wk_split "$3/recipe" "$3/layers")" || return 1
-  [ "$_lb_an" -gt 0 ] || { echo "longboat: the recipe for $_lb_ashort has no layer" >&2; return 1; }
+  [ "$_lb_an" -gt 0 ] || { echo "longboat: the recipe for $4 has no layer" >&2; return 1; }
   _lb_ak=1
   while [ "$_lb_ak" -le "$_lb_an" ]; do
     { IFS= read -r _lb_af; } < "$3/layers/$_lb_ak.layer" || return 1
@@ -788,7 +829,6 @@ lb_wk_assemble() {
     lb_step_run 4 "unpacking layer $_lb_ak of $_lb_an" _lb_wk_one "$3" "$_lb_ak" "$_lb_ax" || return 1
     _lb_ak=$((_lb_ak + 1))
   done
-  lb_step_run 5 "checking every file against the manifest" _lb_wk_verify "$3/tree" "$3/recipe" "$_lb_amf"
 }
 
 # spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_bundle_version <bundle>: its Info.plist's
@@ -810,8 +850,10 @@ _lb_wk_bundle_version() {
 #       (framework or widget) with its CFBundleVersion, each source file with its pinned sha256, and the recipe's notes
 _lb_wk_write_manifest() {
   _lb_wv="$1" _lb_ws="$2" _lb_wo="$3" _lb_wt="$4"
+  # spec: tests/webkit-fetch-test.sh test_manifest_names_the_os_as_apple_did -- Mac OS X through 10.7, OS X after
+  case "$_lb_wo" in 10.[0-7]|10.[0-7].*) _lb_won="Mac OS X" ;; *) _lb_won="OS X" ;; esac
   {
-    echo "WebKit $_lb_wv ($_lb_ws) for OS X $_lb_wo, assembled by Longboat from Apple's own packages and checked file for file"
+    echo "WebKit $_lb_wv ($_lb_ws) for $_lb_won $_lb_wo, assembled by Longboat from Apple's own packages and checked file for file"
     (cd "$_lb_wt" && find . -type d \( -name '*.framework' -o -name '*.wdgt' \)) | sed 's|^\./||' | LC_ALL=C sort \
       | while IFS= read -r _lb_wb; do
         printf 'component\t%s\t%s\n' "$_lb_wb" "$(_lb_wk_bundle_version "$_lb_wt/$_lb_wb")"

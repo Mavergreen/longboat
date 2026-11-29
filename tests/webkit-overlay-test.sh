@@ -245,6 +245,22 @@ test_manifest_round_trips_a_path_with_spaces() {
   [ "$rc" -eq 0 ] || { echo "check: exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
 }
 
+# spec: src/webkit.sh lb_wk_manifest, build/webkit-reference.sh -- given paths, only the lines of those entries and all
+#       under them, with their parent dirs, as the whole tree's manifest has them; a path the tree lacks gives no line;
+#       a path that is a symlink is listed as one, never followed. So a clean OS's root lists like an assembled set.
+test_manifest_of_some_paths() {
+  mkfinal "$T/some"
+  mkdir -p "$T/some/Other/Deep"
+  echo other > "$T/some/Other/Deep/o"
+  ln -s Other/Deep "$T/some/Linked"
+  wk lb_wk_manifest "$T/some"
+  [ "$rc" -eq 0 ] || { echo "manifest: exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+  awk -F '\t' '$NF ~ /^Library(\/|$)/ || $NF == "Linked"' "$T/out" > "$T/some.want"
+  wk lb_wk_manifest "$T/some" "$WC" Library/Widgets/Missing Linked "$WC/Contents"
+  [ "$rc" -eq 0 ] || { echo "manifest of paths: exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+  diff "$T/some.want" "$T/out" >&2 || { echo "the listing differs from the whole manifest's lines" >&2; return 1; }
+}
+
 test_check_reports_each_kind_of_difference() {
   mkfinal "$T/diff"
   wk lb_wk_manifest "$T/diff"
@@ -295,7 +311,7 @@ for t in test_later_file_replaces_earlier test_write_through_directory_symlink \
   test_overlay_refuses_an_escaping_symlink test_overlay_refuses_a_link_a_later_layer_turns_outward test_overlay_refuses_a_symlink_loop \
   test_unreadable_file_in_no_macho_layer_fails test_no_macho_drops_binaries_keeps_resources \
   test_no_macho_drop_removes_the_earlier_binary test_unsupplied_binary_fails_unless_dropped \
-  test_manifest_round_trips_a_path_with_spaces test_check_reports_each_kind_of_difference \
+  test_manifest_round_trips_a_path_with_spaces test_manifest_of_some_paths test_check_reports_each_kind_of_difference \
   test_manifest_ignores_comment_block test_check_notices_a_duplicated_line; do
   check "$t"
 done

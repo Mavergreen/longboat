@@ -166,6 +166,32 @@ test_tar_root() {
   expect_tree "$T/o-tar"
 }
 
+# spec: src/webkit.sh _lb_wk_unpack -- an AppleDouble ._ entry in a tarball (the 10.6 SDK's mirror has one beside every
+#       header) is its sibling's metadata, never a file of the set: a Mac's tar folds it into the sibling, and bsdtar
+#       elsewhere skips it, so both hosts make the same tree
+test_tarball_appledouble_is_metadata() {
+  _h="$T/fx/ad/MacOSX10.6.sdk/$FW/Fake.framework/Versions/A/Headers"
+  mkdir -p "$_h"
+  echo '/* header */' > "$_h/Fake.h"
+  # spec: src/webkit.sh _lb_wk_unpack -- a 120-byte AppleDouble header with no attributes, as the 10.6 SDK's mirror has
+  printf '\000\005\026\007\000\002\000\000Mac OS X        \000\002\000\000\000\011\000\000\000\062\000\000\000\106\000\000\000\002\000\000\000\170' \
+    > "$_h/AD_Fake.h"
+  dd if=/dev/zero bs=1 count=38 2>/dev/null >> "$_h/AD_Fake.h"
+  printf 'ATTR\000\000\000\000\000\000\000\170\000\000\000\170' >> "$_h/AD_Fake.h"
+  dd if=/dev/zero bs=1 count=24 2>/dev/null >> "$_h/AD_Fake.h"
+  # platform: a Mac's bsdtar folds a ._ name into its sibling even as it writes the archive; its pax writes the name
+  if is_darwin; then
+    (cd "$T/fx/ad" && pax -w -x ustar -s ',AD_,._,' MacOSX10.6.sdk) | bzip2 -c > "$T/fx/ad.tar.bz2"
+  else
+    bsdtar -cjf "$T/fx/ad.tar.bz2" -s ',AD_,._,' -C "$T/fx/ad" MacOSX10.6.sdk
+  fi
+  bsdtar -tf "$T/fx/ad.tar.bz2" | grep -q '/\._Fake\.h$' || { echo "the fixture tarball has no ._ entry" >&2; return 1; }
+  wk lb_wk_layer "$T/fx/ad.tar.bz2" "" MacOSX10.6.sdk "$T/o-ad" "$FW/Fake.framework/Versions/A/Headers"
+  [ "$rc" -eq 0 ] || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
+  _got="$(cd "$T/o-ad/$FW/Fake.framework/Versions/A/Headers" && ls -A)"
+  [ "$_got" = Fake.h ] || { echo "headers: $_got" >&2; return 1; }
+}
+
 test_member_inside_a_tarball() {
   layer "$T/fx/inball.tar.gz" "x.pkg>Payload" "" "$T/o-inball"
   expect_tree "$T/o-inball"
@@ -400,7 +426,7 @@ test_recipe_refuses_a_bad_line() {
 }
 
 for t in test_recipe_normalizes test_recipe_refuses_a_bad_line \
-  test_flat_pkg_gzip_payload test_nested_component_bzip2_payload test_dmg_in_pkg test_tar_root \
+  test_flat_pkg_gzip_payload test_nested_component_bzip2_payload test_dmg_in_pkg test_tar_root test_tarball_appledouble_is_metadata \
   test_member_inside_a_tarball test_only_taken_paths_are_extracted test_a_missing_take_refuses \
   test_layer_needs_a_relative_take test_layer_needs_an_empty_outdir test_layer_needs_a_work_dir \
   test_an_unknown_container_refuses test_layer_leaves_no_scratch_behind test_interrupt_detaches_and_cleans \

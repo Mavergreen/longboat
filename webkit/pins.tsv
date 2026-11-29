@@ -1,4 +1,59 @@
 # Tab-separated: version, short, file, url, sha256, bytes, expanded_bytes, os.
 # One row per downloaded file, in layer order; every row of a set carries the same expanded_bytes, a quarter of
-# the set's download bytes plus its measured peak work bytes, since lb_dt_space asks for 4 times. No set is
-# pinned yet.
+# the set's download bytes plus its measured peak work bytes, since lb_dt_space asks for 4 times. The peak is the
+# larger of fetch's and install's: each was sampled each second (du -skx of the work dir, plus the pkg for install)
+# on 2026-11-29, fetch on OS X 10.9.5 and on Ubuntu 24.04 and install --pkg-only on OS X 10.9.5, and the largest was
+# rounded up to the next 100 MB. 10.9: fetch 1,059,659,776 bytes (Linux; the combo's Payload and its extract),
+# install 1,058,373,632, so 1.1 GB. 10.6: fetch 149,209,088 (Mac), install 138,919,936, so 200 MB.
+#
+# webkit9537-78-2, OS X 10.9: the WebKit a fully updated 10.9 has, 10.9.5's 9537.78.x, with Safari 9.1.3's Web Clip
+# and the 10.9 CLT's headers. Every file is Apple's, served by swcdn.apple.com over https with no login, and listed
+# on 2026-11-29 in Apple's own catalog,
+# https://swscan.apple.com/content/catalogs/others/index-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog
+# Each was downloaded on 2026-11-29 and checked on OS X 10.9.5: `pkgutil --check-signature` says "signed Apple
+# Software" (leaf certificate valid until 2029-04-14), and the sha1 of its xar table of contents equals the catalog's
+# Digest for it (the Digest covers the table of contents, which holds each member's own sha1). The sha256 is ours.
+# Evidence: .superpowers/evidence/period-webkit/mavericks/report.md.
+#   RecoveryHDUpdate.pkg: Mavericks Recovery HD Update, product 041-88043; Digest 42adeeb45ec84824e328605e4268d26ff80d1887.
+#     Its RecoveryHDMeta.dmg holds BaseSystem.dmg, 10.9.0 (13A603): the only complete bundles, with every symlink,
+#     resource and WebCore .lproj; its binaries are x86_64-only 10.9.0 and are never used (the recipe's no-macho).
+#   OSXUpdCombo10.9.5.pkg: OS X 10.9.5 Combo Update, product 041-84840; Digest e5b3a52cb84ee96096a9322324652ff344e337b6;
+#     its Payload's sha1 f5b2319481439df665379ec3656278735b9f31c3 is the same Payload as support.apple.com's
+#     OSXUpdCombo10.9.5.dmg (DL1760) carries. 10.9.5's fat x86_64+i386 9537.78.x binaries and updated resources.
+#   Safari9.1.3Mavericks.pkg: Safari 9.1.3 for Mavericks, product 041-88558; Digest 1ff1fba712ae6ca5e9a8d0e33a8adc2bb2c833fd.
+#     Only its Web Clip widget is taken: its frameworks go to /System/Library/StagedFrameworks/Safari, not /System.
+#   DevSDK_OSX109.pkg: Command Line Tools (OS X 10.9) 6.2, product 041-84772, the same file as clt/pins.tsv's;
+#     Digest a5effed36415ee4890dcfdf0b62c5966ff38d560. The WebKit and JavaScriptCore headers a real 10.9 gets from it.
+9537.78.2	webkit9537-78-2	RecoveryHDUpdate.pkg	https://swcdn.apple.com/content/downloads/22/61/041-88043-A_U3JKFUBJRQ/sqlvr00cby13hmiju9ni8xsb1pyjr0hbfv/RecoveryHDUpdate.pkg	fcf9fa52e2b58d69c5a447ec2e17c049fd6233c933db9b66e9641f853c467ecf	479428472	663723083	10.9
+9537.78.2	webkit9537-78-2	OSXUpdCombo10.9.5.pkg	https://swcdn.apple.com/content/downloads/41/12/041-84840-A_9NPY3QLRS5/ra9ws3o97ddxpk5terpvq4j7994ex3582a/OSXUpdCombo10.9.5.pkg	4c098738e57bab188aeedf8c7a6498a2c8ef004ff061e752decfe6c806d75452	982118816	663723083	10.9
+9537.78.2	webkit9537-78-2	Safari9.1.3Mavericks.pkg	https://swcdn.apple.com/content/downloads/60/32/041-88558/p8401wt6oaqmy9ttqo915h9gxwqfbrggz0/Safari9.1.3Mavericks.pkg	b27f27fea062f6445ea3daaff224d04a3266b9227181584becbdb1e3ffe2ffb5	63197064	663723083	10.9
+9537.78.2	webkit9537-78-2	DevSDK_OSX109.pkg	https://swcdn.apple.com/content/downloads/52/38/041-84772-A_3Q6IYQ9NMX/qoztgaj2s53szwqkvg68ntwpa675qaef2q/DevSDK_OSX109.pkg	798543c74952b7b09165d28611782eb2270f5e8c34456d0f39da28026f6aed35	30147980	663723083	10.9
+#
+# webkit6534-59-10, Mac OS X 10.6: the WebKit a fully updated 10.6.8 has, Safari 5.1.10's 6534.59.x over what the
+# 10.6.8 Combo Update v1.1 left at the same paths, with the 10.6 SDK's headers. Downloaded on 2026-11-29 and checked
+# on OS X 10.9.5. Evidence: .superpowers/evidence/period-webkit/snow-leopard/report.md.
+#   MacOSXUpdCombo10.6.8.Part10.pkg, MacOSXUpdCombo10.6.8.Part5.pkg: two parts of the Mac OS X 10.6.8 Combo Update
+#     v1.1, product zzz041-98179, as listed in Apple's own catalog,
+#     https://swscan.apple.com/content/catalogs/others/index-leopard-snowleopard.merged-1.sucatalog
+#     served by swcdn.apple.com over https with no login; the catalog gives the parts no Digest. Both pass
+#     `pkgutil --check-signature` as "signed Apple Software". Part10's Payload (sha256
+#     db9095abb8cfb3ddd1c80002f7623a3498889f51aa0cf0b4f9d290a0f35da2f4) is byte for byte the one in support.apple.com's
+#     MacOSXUpdCombo10.6.8.dmg (106449). Part10 holds WebKit's and WebCore's resources, Part5 JavaScriptCore's; Safari
+#     5.1.10 writes over them but lacks some (WebKit's and JavaScriptCore's BridgeSupport, WebKit's Localizable.strings,
+#     10.6.8's Web Inspector files). Safari 5.1.10's bundles are complete by their own code seals, so these parts are
+#     not here to fill gaps: they are here by the spec's rule for every set, the files a fully updated system has at
+#     those paths (spec "What 'period' means"), and an updated 10.6.8 has them, since Safari 5.1.10's installer leaves
+#     them in place: its PackageInfo has no upgrade-bundle and its preinstall scripts remove no file.
+#     Not pinned: Part4 and Part11 and SUBaseSystemCombo10.6.8.pkg, which hold the Web Clip, JavaScriptGlue and the
+#     binaries; Safari 5.1.10 holds every path they do at these places, so nothing of theirs would stay.
+#   Safari5.1.10SnowLeopard.pkg: Safari 5.1.10 for Snow Leopard, product 041-92704, from the same catalog;
+#     Digest 3d3e7a451d3fcfe313c25dae115e515d37d0a280, the sha1 of its xar table of contents; "signed Apple Software".
+#     Its WebKit, WebCore, JavaScriptCore, WebKit2, JavaScriptGlue and WebClip.plugin each match their own code seal.
+#   MacOSX10.6.tar.bz2: the 10.6 SDK, the URL and sha256 of shipyard v1.0.986's sdk10-6 pin (sdk-pins.sh), which
+#     names its source: alexey-lysiuk/macos-sdk, every file Apple's Xcode 4.3 (10.6.8 10K549). Fetched as a pin of
+#     this set, so a later re-pin of sdk10-6 cannot change it. Only its WebKit and JavaScriptCore headers are taken;
+#     they are 10.6's 533.x, older than Safari 5.1.10's 534.x binaries, since Apple never published 5.1's for 10.6.
+6534.59.10	webkit6534-59-10	MacOSXUpdCombo10.6.8.Part10.pkg	https://swcdn.apple.com/content/downloads/49/43/041-98179-A_LECWR24EMQ/2dml09vesnhzp7lgix8nrewu5moiymbfw8/MacOSXUpdCombo10.6.8.Part10.pkg	1026b294dd425a5373f17f43981a9169df362d2216af4c87baa19fe97a955adc	58699896	111553089	10.6
+6534.59.10	webkit6534-59-10	MacOSXUpdCombo10.6.8.Part5.pkg	https://swcdn.apple.com/content/downloads/49/43/041-98179-A_LECWR24EMQ/2dml09vesnhzp7lgix8nrewu5moiymbfw8/MacOSXUpdCombo10.6.8.Part5.pkg	2252604469a87306b10254de6b3ff077e66d43241e0a96d8ca646b68bdca1532	85204709	111553089	10.6
+6534.59.10	webkit6534-59-10	Safari5.1.10SnowLeopard.pkg	https://swcdn.apple.com/content/downloads/51/12/041-92704-A_RWSKU2GQP1/trpie0tx0ehtp9sqkai8qus5pr8gg3fofj/Safari5.1.10SnowLeopard.pkg	9f4bbb99392644c6d8fed57d580e1c03b62dac6a90e0846a9f5dbf421b3912db	50376463	111553089	10.6
+6534.59.10	webkit6534-59-10	MacOSX10.6.tar.bz2	https://github.com/alexey-lysiuk/macos-sdk/releases/download/10.6/MacOSX10.6.tar.bz2	d21434680b451b86aaaa9c1e56a0ce5f6da30256d3b872574dfe9055e9634a5c	51931287	111553089	10.6

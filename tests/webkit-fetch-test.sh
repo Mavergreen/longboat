@@ -42,6 +42,17 @@ test_fetch_assembles_into_dir() {
   no_work_dir
 }
 
+# spec: src/webkit.sh _lb_wk_write_manifest -- MANIFEST names the OS as Apple did: Mac OS X through 10.7, OS X after
+test_manifest_names_the_os_as_apple_did() {
+  mkdir -p "$T/mf/tree"
+  printf 'note\tx\n' > "$T/mf/recipe"
+  for _o in "10.6:Mac OS X 10.6" "10.7:Mac OS X 10.7" "10.9:OS X 10.9"; do
+    ( LIBEXEC="$root/src"; . "$root/src/devtools.sh"; . "$root/src/webkit.sh"
+      _lb_wk_write_manifest 9537.78.2 "$SHORT" "${_o%%:*}" "$T/mf/tree" "$T/mf/recipe" ) || return 1
+    head -n 1 "$T/mf/tree/MANIFEST" | grep -q "for ${_o#*:}, " || { echo "MANIFEST: $(head -n 1 "$T/mf/tree/MANIFEST")" >&2; return 1; }
+  done
+}
+
 test_fetch_by_os() {
   wf "" fetch 10.9 --into "$T/d2"
   [ "$rc" -eq 0 ] && [ "$(cat "$T/out")" = "$T/d2/$SHORT" ] || { said; return 1; }
@@ -182,7 +193,7 @@ test_uninstall_resolves_the_os() {
   [ "$rc" -eq 2 ] && grep -q "offered: 9537.78.2 (10.9)" "$T/err" || { said; return 1; }
 }
 
-for t in test_fetch_assembles_into_dir test_fetch_by_os test_fetch_bad_sha_refuses test_fetch_manifest_mismatch_cleans_up \
+for t in test_fetch_assembles_into_dir test_manifest_names_the_os_as_apple_did test_fetch_by_os test_fetch_bad_sha_refuses test_fetch_manifest_mismatch_cleans_up \
   test_signature_before_expiry test_signature_after_expiry test_space_checked_before_download test_cached_files_are_reused \
   test_fetch_defaults_to_the_current_dir test_fetch_refuses_an_existing_set test_fetch_usage test_linux_without_bsdtar_refuses_before_download \
   test_interrupt_cleans_up test_uninstall_resolves_the_os; do

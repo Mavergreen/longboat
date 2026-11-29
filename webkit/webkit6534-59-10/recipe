@@ -1,0 +1,20 @@
+# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "webkit6534-59-10 (Mac OS X 10.6)" -- Safari 5.1.10's
+# bundles, over the 10.6.8 combo's resources it leaves in place, then the 10.6 SDK's headers. The combo's binaries are
+# dropped, and every one must come from Safari 5.1.10 or be dropped below with its reason.
+layer MacOSXUpdCombo10.6.8.Part10.pkg Payload no-macho
+take System/Library/Frameworks/WebKit.framework
+layer MacOSXUpdCombo10.6.8.Part5.pkg Payload no-macho
+take System/Library/Frameworks/JavaScriptCore.framework
+layer Safari5.1.10SnowLeopard.pkg Payload
+take System/Library/Frameworks/JavaScriptCore.framework
+take System/Library/Frameworks/WebKit.framework
+take System/Library/PrivateFrameworks/JavaScriptGlue.framework
+take System/Library/PrivateFrameworks/WebKit2.framework
+take	Library/Widgets/Web Clip.wdgt
+layer MacOSX10.6.tar.bz2
+root MacOSX10.6.sdk
+take System/Library/Frameworks/JavaScriptCore.framework/Headers
+take System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Headers
+take System/Library/Frameworks/WebKit.framework/Headers
+take System/Library/Frameworks/WebKit.framework/Versions/A/Headers
+note The headers are the 10.6 SDK's, WebKit 533.21.1 and JavaScriptCore 533.20.20, older than these 6534.59 binaries: Apple never published Safari 5.1's headers for 10.6.
