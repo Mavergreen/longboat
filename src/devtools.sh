@@ -335,20 +335,61 @@ lb_dt_unlink() {
     for f; do cp -p "$f" "$f.longboat-unlink" && mv -f "$f.longboat-unlink" "$f" || exit 1; done' sh {} +
 }
 
-# spec: tests/xcode-install-test.sh test_stale_work_dirs_are_swept -- lb_dt_workdir <kind>: a fresh work dir,
+# spec: tests/xcode-install-test.sh test_pkg_only_builds_xcode_pkg, tests/webkit-layer-test.sh test_dmg_in_pkg --
+#       lb_dt_attach <image> <mountpoint>: the one way Longboat attaches an image: read-only, unverified (its sha256
+#       pin already vouched for it), never shown in the Finder, at <mountpoint>, made if need be
+lb_dt_attach() {
+  mkdir -p "$2" || return 1
+  # platform: guarded macOS-only call -- every caller runs lb_macos_only or checks uname -s is Darwin first
+  hdiutil attach -quiet -readonly -nobrowse -noverify -noautoopen -mountpoint "$2" "$1" || {
+    echo "longboat: cannot attach $1" >&2
+    return 1
+  }
+}
+
+# spec: tests/devtools-test.sh test_stale_work_dir_with_nested_images_is_swept -- lb_dt_attached <dir>: the mount
+#       points of the images attached under <dir>, deepest first, and at one depth the highest-numbered first: an
+#       image opened from inside another's volume is attached after it, at the next number (src/webkit.sh mounts
+#       at mnt/<layer>/<n>), so it goes first, whatever order hdiutil info lists them in. hdiutil reports the
+#       physical path (/private/var/folders/...), so <dir> is resolved first. Prints nothing off a Mac.
+lb_dt_attached() {
+  [ "$(uname -s)" = Darwin ] && [ -d "$1" ] || return 0
+  _lb_dp="$(cd "$1" && pwd -P)/" || return 0
+  # platform: guarded macOS-only call -- uname -s is Darwin
+  hdiutil info 2>/dev/null | awk -F '\t' -v p="$_lb_dp" '
+    /^\/dev\// && index($NF, p) == 1 {
+      m = $NF; n = split(m, c, "/"); k = (c[n] ~ /^[0-9]+$/) ? c[n] : -1
+      printf "%d\t%d\t%s\n", n, k, m
+    }' | sort -t "$(printf '\t')" -k1,1nr -k2,2nr | cut -f3-
+}
+
+# spec: tests/devtools-test.sh test_stale_work_dir_with_nested_images_is_swept, tests/webkit-layer-test.sh
+#       test_interrupt_detaches_and_cleans -- lb_dt_detach_under <dir>: detaches every image attached under <dir>
+#       in lb_dt_attached's order, then once more, forcing any that would not go; 0 when none is left
+lb_dt_detach_under() {
+  for _lb_pass in 1 2; do
+    lb_dt_attached "$1" | while IFS= read -r _lb_dm; do
+      # platform: guarded macOS-only call -- lb_dt_attached lists nothing unless uname -s is Darwin
+      hdiutil detach -quiet "$_lb_dm" 2>/dev/null && continue
+      # platform: guarded macOS-only call -- lb_dt_attached lists nothing unless uname -s is Darwin
+      [ "$_lb_pass" -eq 1 ] || hdiutil detach -quiet -force "$_lb_dm" 2>/dev/null || :
+    done
+  done
+  [ -z "$(lb_dt_attached "$1")" ]
+}
+
+# spec: tests/xcode-install-test.sh test_stale_work_dirs_are_swept, tests/devtools-test.sh
+#       test_stale_work_dir_with_nested_images_is_swept -- lb_dt_workdir <kind>: a fresh work dir,
 #       ${TMPDIR}/longboat-<kind>.<pid>.XXXXXX. Before making it, any such dir whose run is gone (killed, so its
-#       trap never ran) is detached, if an image is still mounted in it, and removed.
+#       trap never ran) has every image still attached in it detached, and is removed; one an image will not
+#       leave is kept rather than emptied through the mount.
 lb_dt_workdir() {
   for _lb_old in "${TMPDIR:-/tmp}"/longboat-"$1".*.*; do
     [ -d "$_lb_old" ] || continue
     _lb_pid="${_lb_old##*/longboat-$1.}"; _lb_pid="${_lb_pid%%.*}"
     case "$_lb_pid" in ''|*[!0-9]*) continue ;; esac
     ! kill -0 "$_lb_pid" 2>/dev/null || continue
-    # platform: guarded macOS-only call -- every caller runs lb_macos_only first
-    if [ -d "$_lb_old/mnt" ] && hdiutil info 2>/dev/null | grep -qF "$_lb_old/mnt"; then
-      # platform: guarded macOS-only call -- every caller runs lb_macos_only first
-      hdiutil detach -quiet -force "$_lb_old/mnt" 2>/dev/null || continue
-    fi
+    lb_dt_detach_under "$_lb_old" || continue
     rm -rf "$_lb_old"
   done
   mktemp -d "${TMPDIR:-/tmp}/longboat-$1.$$.XXXXXX"

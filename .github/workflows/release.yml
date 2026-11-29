@@ -148,11 +148,13 @@ jobs:
         with: { go-version-file: installmedia/go.mod, cache-dependency-path: installmedia/go.mod }
       # platform: Ubuntu's 7zip package is 7-Zip itself (23.01 on 24.04); p7zip-full is now only a
       #           transitional name for it, so ask for the real one
+      # spec: tests/webkit-layer-test.sh -- webkit fetch opens Apple's pkgs with bsdtar on Linux, and the test
+      #       builds its xar fixtures with it; bzip2 compresses the combo-shaped Payload fixture
       - name: Install the HFS+ and disc image tools
         run: |
           set -eu
           sudo apt-get update
-          sudo apt-get install -y hfsprogs 7zip dmg2img
+          sudo apt-get install -y hfsprogs 7zip dmg2img libarchive-tools bzip2
       - name: Tests
         env:
           LONGBOAT_GO_RACE: "1"

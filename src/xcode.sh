@@ -19,8 +19,8 @@ lb_xcode_signature() {
 # spec: lb_xcode_copy <dmg> <work> <dest>: mount <dmg> read-only at <work>/mnt, copy its Xcode.app to <dest>,
 #       and detach; the caller's trap detaches it if this is interrupted
 lb_xcode_copy() {
-  mkdir -p "$2/mnt" "$(dirname "$3")" || return 1
-  hdiutil attach -quiet -readonly -nobrowse -noverify -noautoopen -mountpoint "$2/mnt" "$1" || return 1
+  mkdir -p "$(dirname "$3")" || return 1
+  lb_dt_attach "$1" "$2/mnt" || return 1
   _lb_xrc=0
   if [ -d "$2/mnt/Xcode.app" ]; then
     ditto --norsrc --noextattr --noacl "$2/mnt/Xcode.app" "$3" && lb_dt_unlink "$3" || _lb_xrc=1
@@ -28,16 +28,17 @@ lb_xcode_copy() {
     echo "longboat: $1 holds no Xcode.app" >&2
     _lb_xrc=1
   fi
-  hdiutil detach -quiet "$2/mnt" || hdiutil detach -quiet -force "$2/mnt" || _lb_xrc=1
+  lb_dt_detach_under "$2" || _lb_xrc=1
   return "$_lb_xrc"
 }
 
 lb_xcode_cleanup() {
   [ -n "${_lb_xw:-}" ] || return 0
-  if [ -d "$_lb_xw/mnt" ] && hdiutil info | grep -qF "$_lb_xw/mnt"; then
-    hdiutil detach -quiet -force "$_lb_xw/mnt" 2>/dev/null || true
+  if lb_dt_detach_under "$_lb_xw"; then
+    rm -rf "$_lb_xw"
+  else
+    echo "longboat: left $_lb_xw, since an image in it would not detach" >&2
   fi
-  rm -rf "$_lb_xw"
 }
 
 lb_xcode_install() {

@@ -213,12 +213,51 @@ test_help_names_the_nouns() {
     && sh "$LB" --help xcode | grep -q 'usage: longboat xcode list'
 }
 
+# spec: src/devtools.sh lb_dt_detach_under -- a run killed outright (no trap) leaves a Recovery-shaped pair attached,
+#       the inner image on the outer's volume; the next run's sweep detaches the inner first, then the outer, and
+#       removes the dir. hdiutil lists the outer first, so the order is the helper's, not the listing's.
+test_stale_work_dir_with_nested_images_is_swept() {
+  [ "$(uname -s)" = Darwin ] || { echo "skip: test_stale_work_dir_with_nested_images_is_swept needs hdiutil" >&2; return 0; }
+  _s="$T/sweep"
+  mkdir -p "$_s/tmp" "$_s/base/x" "$_s/meta" "$_s/bin"
+  echo x > "$_s/base/x/f"
+  # platform: guarded macOS-only call -- uname -s is Darwin
+  hdiutil create -quiet -srcfolder "$_s/base" -volname 'Sweep Base' -format UDZO "$_s/meta/Base.dmg" || return 1
+  # platform: guarded macOS-only call -- uname -s is Darwin
+  hdiutil create -quiet -srcfolder "$_s/meta" -volname 'Sweep Meta' -format UDZO "$_s/Meta.dmg" || return 1
+  _dead=99999; while kill -0 "$_dead" 2>/dev/null; do _dead=$((_dead - 1)); done
+  _w="$_s/tmp/longboat-webkit.$_dead.ABCDEF"
+  mkdir -p "$_w/mnt/layer.A/1" "$_w/mnt/layer.A/2"
+  # platform: guarded macOS-only call -- uname -s is Darwin
+  hdiutil attach -quiet -readonly -nobrowse -noverify -noautoopen -mountpoint "$_w/mnt/layer.A/1" "$_s/Meta.dmg" || return 1
+  # platform: guarded macOS-only call -- uname -s is Darwin
+  hdiutil attach -quiet -readonly -nobrowse -noverify -noautoopen -mountpoint "$_w/mnt/layer.A/2" \
+    "$_w/mnt/layer.A/1/Base.dmg" || return 1
+  cat > "$_s/bin/hdiutil" <<EOS
+#!/bin/sh
+[ "\$1" != detach ] || printf '%s\n' "\$*" >> "$_s/detaches"
+exec /usr/bin/hdiutil "\$@"
+EOS
+  chmod 755 "$_s/bin/hdiutil"
+  rc=0
+  ( PATH="$_s/bin:$PATH"; TMPDIR="$_s/tmp"; LIBEXEC="$root/src"; . "$root/src/devtools.sh"
+    lb_dt_workdir webkit >/dev/null ) >"$T/out" 2>"$T/err" || rc=$?
+  _p="$(cd "$_s" && pwd -P)"
+  _left="$(/usr/bin/hdiutil info | grep -F "$_p/" | grep '^/dev/' || true)"
+  printf '%s\n' "$_left" | awk -F '\t' 'NF > 2 { print $NF }' | sort -r | while IFS= read -r _m; do
+    /usr/bin/hdiutil detach -quiet -force "$_m" 2>/dev/null || true
+  done
+  [ "$rc" -eq 0 ] && [ -z "$_left" ] && [ ! -d "$_w" ] \
+    || { echo "exit $rc, left attached '$_left', dir there: $([ -d "$_w" ] && echo yes)" >&2; return 1; }
+  head -n 1 "$_s/detaches" | grep -q 'layer\.A/2$' || { echo "detached in this order: $(cat "$_s/detaches")" >&2; return 1; }
+}
+
 for t in test_xcode_list_offers_registered_only test_list_says_installed test_list_fails_when_the_registry_cannot_answer \
   test_clt_list_one_line_per_version test_fetch_prints_the_verified_path test_clt_fetch_gets_both_pkgs \
   test_fetch_replaces_a_bad_cached_file test_fetch_refuses_a_bad_download test_fetch_sweeps_stale_partial_downloads test_fetch_unknown_version test_fetch_usage test_fetch_works_off_macos \
   test_space_refuses_with_the_number test_space_passes_with_room test_min_os_refuses test_min_os_passes \
   test_uninstall_runs_the_helper test_uninstall_not_installed test_uninstall_needs_root test_uninstall_is_macos_only \
-  test_help_names_the_nouns; do
+  test_help_names_the_nouns test_stale_work_dir_with_nested_images_is_swept; do
   check "$t"
 done
 exit "$fail"
