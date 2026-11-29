@@ -75,9 +75,9 @@ test_pkg_only_builds_conformant_pkg() {
   built || return 1
   [ -f "$T/dist/sdk10-9-20261012.1.pkg" ] || return 1
   mkdir -p "$T/repo"
-  # spec: INGREDIENTS.md "## Conformance deviations" -- the SDK pkg is held to the deviations Longboat declares
-  #       (scheme, no-standalone:sdk[0-9]*), not to a copy of some of them
-  sed -n '/^## Conformance deviations/,$p' "$root/INGREDIENTS.md" > "$T/repo/INGREDIENTS.md"
+  # spec: INGREDIENTS.md -- the SDK pkg is held to what Longboat declares (the self-upstream-date scheme, the
+  #       no-standalone:sdk[0-9]* deviation), not to a copy of some of it
+  cp "$root/INGREDIENTS.md" "$T/repo/INGREDIENTS.md"
   facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" "$T/dist" 20261012.1 "$T/repo")" || return 1
   printf '%s\n' "$facts" | sh "$SHIPYARD_SCRIPTS/check-artifact-conformance.sh"
 }

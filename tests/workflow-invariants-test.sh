@@ -51,13 +51,23 @@ ver_step_asks_release_needed_on_push_too() {
 }
 
 # spec: shipyard SKILL.md "Versioning" -- a self-upstream repo's date is the day its own code last changed,
-#       derived by self-upstream-version.sh, never read from a hand-set UPSTREAM_VERSION
+#       derived by release-version.sh from the declared scheme and held to check-release-version.sh, never read
+#       from a hand-set UPSTREAM_VERSION
 ver_step_derives_the_version() {
   job "$1" ver > "$T/verd"
-  grep -qF 'ver="$(sh "$SHIPYARD_SCRIPTS/self-upstream-version.sh")"' "$T/verd" \
-    || { echo "the ver job must take its version from shipyard's self-upstream-version.sh" >&2; return 1; }
+  grep -qF 'ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"' "$T/verd" \
+    || { echo "the ver job must take its version from shipyard's release-version.sh" >&2; return 1; }
+  grep -qF '"$SHIPYARD_SCRIPTS/check-release-version.sh" --product longboat --version "$ver"' "$T/verd" \
+    || { echo "the ver job must hold its version to check-release-version.sh" >&2; return 1; }
   ! grep -q 'UPSTREAM_VERSION' "$T/verd" \
     || { echo "the ver job must not read UPSTREAM_VERSION for the date: it is derived from our own code" >&2; return 1; }
+}
+
+# spec: shipyard's publish-release.yml@v1 -- product is required, and release-mode is the mode ver derived under
+publish_names_product_and_mode() {
+  job "$1" publish > "$T/pub"
+  grep -qx '      product: longboat' "$T/pub" && grep -qF 'release-mode: "${{ needs.ver.outputs.mode }}"' "$T/pub" \
+    || { echo "the publish job must pass product: longboat and ver's release-mode" >&2; return 1; }
 }
 
 no_tags_trigger() {
@@ -342,6 +352,7 @@ expect publish_needs_vm_test "$REL"
 expect every_checkout_drops_credentials "$REL"
 expect ver_step_asks_release_needed_on_push_too "$REL"
 expect ver_step_derives_the_version "$REL"
+expect publish_names_product_and_mode "$REL"
 expect no_tags_trigger "$WF"/*.yml
 expect build_checks_the_digest "$REL"
 expect required_check_fails_when_ver_fails "$REL"
@@ -361,8 +372,12 @@ mutant no-release-needed "$REL" sed 's/release-needed\.sh/release-unneeded.sh/'
 refuses "a ver step without release-needed.sh" ver_step_asks_release_needed_on_push_too "$m"
 mutant dispatch-only "$REL" sed 's/ || \[ "\$GITHUB_EVENT_NAME" = push \]//'
 refuses "a ver step that asks only on dispatch" ver_step_asks_release_needed_on_push_too "$m"
-mutant hand-date "$REL" sed 's|ver="$(sh "$SHIPYARD_SCRIPTS/self-upstream-version.sh")"|ver="$(tr -d "[:space:]" < UPSTREAM_VERSION).1"|'
+mutant hand-date "$REL" sed 's|ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"|ver="$(tr -d "[:space:]" < UPSTREAM_VERSION).1"|'
 refuses "a ver step that reads the date from UPSTREAM_VERSION" ver_step_derives_the_version "$m"
+mutant no-version-check "$REL" sed '/check-release-version\.sh/d'
+refuses "a ver step without check-release-version.sh" ver_step_derives_the_version "$m"
+mutant publish-no-product "$REL" sed '/^      product: longboat$/d'
+refuses "a publish job without its product" publish_names_product_and_mode "$m"
 mutant tags "$REL" awk '{ print } /^  push:$/ { print "    tags: [\"*\"]" }'
 refuses "a tags: trigger" no_tags_trigger "$m"
 mutant no-digest-check "$REL" sed '/shipyard-scripts\.sh check/d'

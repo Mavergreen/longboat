@@ -31,6 +31,7 @@ jobs:
     outputs:
       version: ${{ steps.ver.outputs.ver }}
       publish: ${{ steps.ver.outputs.publish }}
+      mode: ${{ steps.ver.outputs.mode }}
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
@@ -38,15 +39,19 @@ jobs:
       # spec: INGREDIENTS.md "Declared state" -- the shipyard scripts digest is declared state, so a push
       #       to main publishes exactly when release-needed.sh finds no release carrying it; shipyard SKILL.md
       #       "Versioning" -- the date is the day our own code last changed, derived, so whatever cuts the next
-      #       release names it right
+      #       release names it right; INGREDIENTS.md "## Versioning" declares self-upstream-date, so
+      #       release-version.sh derives it and check-release-version.sh refuses a mismatch, or a publishing
+      #       run without its notes, before anything builds
       - name: Version (YYYYMMDD.N) + publish decision
         id: ver
         env:
           REPACKAGE: ${{ inputs.repackage }}
+          LOCAL_RELEASE: ${{ inputs.repackage }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          ver="$(sh "$SHIPYARD_SCRIPTS/self-upstream-version.sh")"
+          mode="$(sh "$SHIPYARD_SCRIPTS/release-mode.sh")"
+          ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"
           pub=no
           if [ "$GITHUB_REF" = refs/heads/main ]; then
             if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = push ]; then
@@ -60,9 +65,11 @@ jobs:
               fi
             fi
           fi
+          sh "$SHIPYARD_SCRIPTS/check-release-version.sh" --product longboat --version "$ver" --sha "$GITHUB_SHA" \
+            --mode "$mode" --publishing "$pub"
           printf '%s\n' "$ver" > VERSION
-          { echo "ver=$ver"; echo "publish=$pub"; } >> "$GITHUB_OUTPUT"
-          echo "version=$ver publish=$pub"
+          { echo "ver=$ver"; echo "publish=$pub"; echo "mode=$mode"; } >> "$GITHUB_OUTPUT"
+          echo "version=$ver publish=$pub mode=$mode"
 
   # platform: build is the PR's required check, and GitHub counts a SKIPPED required check as passing
   #           (swift's PR 9 merged that way), so build runs even when ver fails, and then fails first
@@ -318,4 +325,8 @@ jobs:
     if: needs.ver.outputs.publish == 'yes'
     permissions: { contents: write }
     uses: Mavergreen/shipyard/.github/workflows/publish-release.yml@v1
-    with: { version: "${{ needs.ver.outputs.version }}", artifact: mavergreen-longboat }
+    with:
+      version: "${{ needs.ver.outputs.version }}"
+      product: longboat
+      release-mode: "${{ needs.ver.outputs.mode }}"
+      artifact: mavergreen-longboat
