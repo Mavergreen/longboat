@@ -10,7 +10,8 @@
 #          lb_dt_lookup <kind> <ver>    the one matching line; return 1 when none matches, 3 when lb_dt_offered fails
 #          lb_dt_files <kind> <ver>     every pin row of <ver>, in file order, as <url> <sha256>
 #          lb_dt_list <kind>            <version> <short> installed|available, one per offered version
-#          lb_dt_fetch <kind> <ver> <dir>  fetch and verify every file of <ver> into <dir>, printing each path
+#          lb_dt_fetch <kind> <ver> <dir> [first]  fetch and verify every file of <ver> (or only its first)
+#                                       into <dir>, printing each path
 #          lb_dt_space <expanded_bytes> <dir>...  0 when every <dir> has 3 times <expanded_bytes> free
 #          lb_dt_min_os <what> <min_os> 0 when this Mac's OS X is <min_os> or later
 #          lb_dt_uninstall <kind> <ver> runs the installed mavergreen helper's uninstall for <ver>'s product
@@ -100,7 +101,7 @@ lb_dt_fetch() {
   lb_dt_need "$1" "$2" >/dev/null || return
   (
     . "$LONGBOAT_SHIPYARD_DIR/mavericks_fetch.sh"
-    lb_dt_files "$1" "$2" | while read -r _lb_url _lb_sha; do
+    lb_dt_files "$1" "$2" | if [ "${4:-}" = first ]; then head -n 1; else cat; fi | while read -r _lb_url _lb_sha; do
       _lb_name="${_lb_url##*/}"
       shipyard_fetch_verified "$_lb_url" "$_lb_sha" "$3" "$_lb_name" >&2 || exit 1
       printf '%s/%s\n' "$3" "$_lb_name"

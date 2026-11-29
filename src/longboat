@@ -33,6 +33,7 @@ LB_INSTALL_SH="$LIBEXEC/install.sh"
 . "$LIBEXEC/uninstall.sh"
 . "$LIBEXEC/devtools.sh"
 . "$LIBEXEC/xcode.sh"
+. "$LIBEXEC/clt.sh"
 
 usage() {
   echo "usage: longboat list"

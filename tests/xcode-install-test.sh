@@ -13,8 +13,9 @@ LB="$root/src/longboat"
 T=$(mktemp -d "${TMPDIR:-/tmp}/longboat-xcode.XXXXXX")
 trap 'hdiutil info | awk -v t="$T" "index(\$0, t) == 1 { print \$1 }" | while read -r d; do hdiutil detach -force "$d" >/dev/null 2>&1; done; rm -rf "$T"' EXIT
 fail=0
-mkdir -p "$T/tmp"
-TMPDIR="$T/tmp"
+# spec: the cache, work and output paths may hold spaces; pin URLs may not (tests/devtools-pins-test.sh)
+mkdir -p "$T/tmp space"
+TMPDIR="$T/tmp space"
 export TMPDIR
 
 if [ -z "${LONGBOAT_SHIPYARD_DIR:-}" ]; then
@@ -51,7 +52,7 @@ chmod 755 "$T"/bin/*/*
 LONGBOAT_PINS_DIR="$T/pins"
 MAVERGREEN_PRODUCT_NAMES="$T/registry"
 LONGBOAT_VERSION=20261129.1
-LONGBOAT_ROOT="$T/root"
+LONGBOAT_ROOT="$T/root space"
 STEVEDORE_CACHE="$T/stevedore"
 export LONGBOAT_PINS_DIR MAVERGREEN_PRODUCT_NAMES LONGBOAT_VERSION LONGBOAT_ROOT STEVEDORE_CACHE
 
@@ -71,10 +72,10 @@ payload() {
 }
 
 test_pkg_only_builds_xcode_pkg() {
-  xi "$T/bin/codesign-ok" 6.2 --pkg-only "$T/dist"
-  [ "$rc" -eq 0 ] && [ "$(tail -n 1 "$T/out")" = "$T/dist/xcode6-2-20261129.1.pkg" ] \
+  xi "$T/bin/codesign-ok" 6.2 --pkg-only "$T/dist space"
+  [ "$rc" -eq 0 ] && [ "$(tail -n 1 "$T/out")" = "$T/dist space/xcode6-2-20261129.1.pkg" ] \
     || { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 20 "$T/err")'" >&2; return 1; }
-  files="$(payload "$T/dist/xcode6-2-20261129.1.pkg")" || return 1
+  files="$(payload "$T/dist space/xcode6-2-20261129.1.pkg")" || return 1
   printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/xcode6-2/Xcode.app/Contents/Info.plist' \
     && printf '%s\n' "$files" | grep -qx './usr/local/mavergreen/xcode6-2/mavergreen.plist' \
     || { echo "payload: $files" >&2; return 1; }
@@ -85,9 +86,9 @@ test_pkg_only_builds_xcode_pkg() {
 
 # spec: INGREDIENTS.md -- the Xcode pkg is held to what Longboat declares, as the SDK pkg is
 test_pkg_only_is_conformant() {
-  [ -f "$T/dist/xcode6-2-20261129.1.pkg" ] || return 1
+  [ -f "$T/dist space/xcode6-2-20261129.1.pkg" ] || return 1
   mkdir -p "$T/repo" && cp "$root/INGREDIENTS.md" "$T/repo/INGREDIENTS.md"
-  facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" "$T/dist" 20261129.1 "$T/repo")" || return 1
+  facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" "$T/dist space" 20261129.1 "$T/repo")" || return 1
   printf '%s\n' "$facts" | sh "$SHIPYARD_SCRIPTS/check-artifact-conformance.sh"
 }
 
@@ -104,7 +105,7 @@ test_signature_failure_leaves_nothing() {
   [ "$rc" -eq 1 ] && grep -q "Apple's signature" "$T/err" || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
   [ -z "$(ls "$T/dist2"/*.pkg 2>/dev/null)" ] || { echo "a pkg was left" >&2; return 1; }
   ! hdiutil info | grep -q "$T" || { echo "an image is still mounted" >&2; return 1; }
-  [ -z "$(ls "$T/tmp" 2>/dev/null)" ] || { echo "left in TMPDIR: $(ls "$T/tmp")" >&2; return 1; }
+  [ -z "$(ls "$T/tmp space" 2>/dev/null)" ] || { echo "left in TMPDIR: $(ls "$T/tmp space")" >&2; return 1; }
 }
 
 test_install_needs_root() {
