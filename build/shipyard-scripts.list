@@ -9,6 +9,7 @@ product-name.sh
 product-names
 render-manifest.sh
 set_install_floor.sh
+pkg_read.sh
 build-base-component.sh
 build_component_pkg.sh
 mavergreen.sh
