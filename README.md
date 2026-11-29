@@ -24,13 +24,15 @@ Build against it:
 clang -isysroot /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk -mmacosx-version-min=10.9 hello.c
 ```
 
-`longboat sdk list` shows the SDKs on offer, 10.9, 11.3 and 26.1 today, and which are installed. 11.3's lands at
+`longboat sdk list` shows the SDKs on offer and which are installed: every one from 10.1.5 to 26.1 that can be
+checked, the ones up to 10.8 each matched file for file against the SDK in Apple's own Xcode. 11.3's lands at
 `/usr/local/mavergreen/sdk11-3/SDKs/MacOSX11.3.sdk`. 26.1 is not a Mavergreen build target, but some projects
-that run on 10.9 build against it, such as Aqua WebKit. To remove one, run `sudo longboat sdk uninstall 10.9`.
+that run on 10.9 build against it. To remove one, run `sudo longboat sdk uninstall 10.9`.
 
 `longboat sdk fetch 10.9 --into DIR` puts the SDK in a directory of your own instead, without root and
 without installing anything. Use the path it prints: for 10.9 that's
-`DIR/with-sdk-settings-json/MacOSX10.9.sdk`, which adds the `SDKSettings.json` swiftc needs.
+`DIR/with-sdk-settings-json/MacOSX10.9.sdk`, which adds the `SDKSettings.json` swiftc needs. A build that patches
+the SDK, as Aqua WebKit's bootstrap does to 26.1, needs a fetched one: an installed SDK belongs to root.
 
 ## Getting install media
 
