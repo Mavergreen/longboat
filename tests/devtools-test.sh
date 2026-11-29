@@ -95,7 +95,7 @@ test_clt_fetch_gets_both_pkgs() {
 $T/d2/DevSDK_OSX109.pkg" ] || { echo "exit $rc, out '$(cat "$T/out")', err '$(cat "$T/err")'" >&2; return 1; }
 }
 
-# spec: plan Review Focus 1 -- a bad cached file is never trusted: it is deleted and downloaded afresh, in the same run
+# spec: 2026-11-29-longboat-xcode-design plan Review Focus 1 -- a bad cached file is never trusted: it is deleted and downloaded afresh, in the same run
 test_fetch_replaces_a_bad_cached_file() {
   mkdir -p "$T/d3" && echo tampered > "$T/d3/Xcode_6.2.dmg"
   lb xcode fetch 6.2 --into "$T/d3"

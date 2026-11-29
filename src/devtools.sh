@@ -155,6 +155,7 @@ lb_dt_space() {
 }
 
 lb_dt_min_os() {
+  # platform: guarded macOS-only call -- every caller runs lb_macos_only first
   _lb_os="$(sw_vers -productVersion)" || return 1
   [ "$(. "$LONGBOAT_SHIPYARD_DIR/lib/vercmp.sh"; ver_cmp "$_lb_os" "$2")" -ge 0 ] && return 0
   echo "longboat: $1 needs OS X $2 or later; this Mac has $_lb_os" >&2
@@ -227,7 +228,8 @@ lb_dt_prepare() {
   export STEVEDORE_CACHE
 }
 
-# lb_dt_bytes <path>: its size on disk in bytes, which is never less than what a BOM counts for it
+# platform: lb_dt_bytes <path> is its size on disk in bytes; ditto --norsrc expands HFS+ compression, so this
+#       is never less than what a BOM counts for it
 lb_dt_bytes() { du -sk "$1" | awk '{ printf "%.0f\n", $1 * 1024 }'; }
 
 # spec: tests/xcode-install-test.sh test_large_xcode_splits_into_parts, test_a_subtree_over_the_limit_refuses --
@@ -284,7 +286,7 @@ lb_dt_pkg() {
   done
 }
 
-# spec: lb_dt_floor <work> <short> <title> <id> <lbver> <base> -- the product archive
+# spec: src/devtools.sh lb_dt_floor <work> <short> <title> <id> <lbver> <base> -- the product archive
 #       <work>/<short>-<lbver>.pkg with the family's 10.9.5 floor, from <work>/component.pkg and then each
 #       <work>/part-<N>.pkg in order, then removes them
 lb_dt_floor() {
@@ -299,7 +301,7 @@ lb_dt_floor() {
   rm -f "$_lb_fw/component.pkg" "$_lb_fw"/part-*.pkg
 }
 
-# spec: lb_dt_deliver <n> <work> <short> <lbver> <pkgonly>: with --pkg-only, move the pkg there and print its
+# spec: src/devtools.sh lb_dt_deliver <n> <work> <short> <lbver> <pkgonly>: with --pkg-only, move the pkg there and print its
 #       path; else install it as step <n>, as src/install.sh does for an SDK
 lb_dt_deliver() {
   _lb_pkg="$2/$3-$4.pkg"
@@ -309,6 +311,7 @@ lb_dt_deliver() {
     return 0
   fi
   lb_step_start "$1" installing
+  # platform: guarded macOS-only call -- every caller runs lb_macos_only first
   { installer -verboseR -pkg "$_lb_pkg" -target /; echo $? > "$2/installer.rc"; } 2>&1 | lb_installer_bar "$1" installing
   read -r _lb_irc 2>/dev/null < "$2/installer.rc" || _lb_irc=1
   case "$_lb_irc" in 0) ;; *) _lb_irc=1 ;; esac
@@ -335,7 +338,9 @@ lb_dt_workdir() {
     _lb_pid="${_lb_old##*/longboat-$1.}"; _lb_pid="${_lb_pid%%.*}"
     case "$_lb_pid" in ''|*[!0-9]*) continue ;; esac
     ! kill -0 "$_lb_pid" 2>/dev/null || continue
+    # platform: guarded macOS-only call -- every caller runs lb_macos_only first
     if [ -d "$_lb_old/mnt" ] && hdiutil info 2>/dev/null | grep -qF "$_lb_old/mnt"; then
+      # platform: guarded macOS-only call -- every caller runs lb_macos_only first
       hdiutil detach -quiet -force "$_lb_old/mnt" 2>/dev/null || continue
     fi
     rm -rf "$_lb_old"

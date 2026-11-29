@@ -341,8 +341,8 @@ test_pkg_only_builds_26_1_as_shipped() {
 }
 
 # spec: src/install.sh lb_install --as -- install-products provisions today's clang22 its sdk109 with
-#       `longboat sdk install 10.9 --as sdk109` until every released toolchain requires the new name (shipyard
-#       QUEUE #174 step 5): the pkg is that registered earlier name's product, at its own tree
+#       `longboat sdk install 10.9 --as sdk109` until every released toolchain requires the new name: the
+#       pkg is that registered earlier name's product, at its own tree
 test_pkg_only_as_an_earlier_name() {
   { cat "$T/with-sdk10-9"; echo "sdk109 dev.mavergreen.longboat.sdk109 longboat"; } > "$T/with-old"
   rm -rf "$T/distas" "$T/as-x"

@@ -43,9 +43,9 @@ every_checkout_drops_credentials() {
 }
 
 ver_step_asks_release_needed_on_push_too() {
-  job "$1" ver > "$T/ver"
+  job "$1" version-check > "$T/ver"
   grep -q '"$SHIPYARD_SCRIPTS/release-needed.sh"' "$T/ver" \
-    || { echo "the ver job must decide by release-needed.sh: the digest is the declared state" >&2; return 1; }
+    || { echo "the version-check job must decide by release-needed.sh: the digest is the declared state" >&2; return 1; }
   grep -q '"$GITHUB_EVENT_NAME" = push' "$T/ver" \
     || { echo "a push to main must reach release-needed.sh too, so a digest change releases on merge" >&2; return 1; }
 }
@@ -54,20 +54,20 @@ ver_step_asks_release_needed_on_push_too() {
 #       derived by release-version.sh from the declared scheme and held to check-release-version.sh, never read
 #       from a hand-set UPSTREAM_VERSION
 ver_step_derives_the_version() {
-  job "$1" ver > "$T/verd"
+  job "$1" version-check > "$T/verd"
   grep -qF 'ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"' "$T/verd" \
-    || { echo "the ver job must take its version from shipyard's release-version.sh" >&2; return 1; }
+    || { echo "the version-check job must take its version from shipyard's release-version.sh" >&2; return 1; }
   grep -qF '"$SHIPYARD_SCRIPTS/check-release-version.sh" --product longboat --version "$ver"' "$T/verd" \
-    || { echo "the ver job must hold its version to check-release-version.sh" >&2; return 1; }
+    || { echo "the version-check job must hold its version to check-release-version.sh" >&2; return 1; }
   ! grep -q 'UPSTREAM_VERSION' "$T/verd" \
-    || { echo "the ver job must not read UPSTREAM_VERSION for the date: it is derived from our own code" >&2; return 1; }
+    || { echo "the version-check job must not read UPSTREAM_VERSION for the date: it is derived from our own code" >&2; return 1; }
 }
 
-# spec: shipyard's publish-release.yml@v1 -- product is required, and release-mode is the mode ver derived under
+# spec: shipyard's publish-release.yml@v1 -- product is required, and release-mode is the mode version-check derived under
 publish_names_product_and_mode() {
   job "$1" publish > "$T/pub"
-  grep -qx '      product: longboat' "$T/pub" && grep -qF 'release-mode: "${{ needs.ver.outputs.mode }}"' "$T/pub" \
-    || { echo "the publish job must pass product: longboat and ver's release-mode" >&2; return 1; }
+  grep -qx '      product: longboat' "$T/pub" && grep -qF 'release-mode: "${{ needs.version-check.outputs.mode }}"' "$T/pub" \
+    || { echo "the publish job must pass product: longboat and version-check's release-mode" >&2; return 1; }
 }
 
 no_tags_trigger() {
@@ -86,13 +86,13 @@ tests_step_can_extract_the_pin() {
     || { echo "the Tests step needs GH_TOKEN, so install-test can extract the pinned shipyard and test install against the scripts Longboat ships" >&2; return 1; }
 }
 
-required_check_fails_when_ver_fails() {
+required_check_fails_when_version_check_fails() {
   job "$1" build > "$T/build"
   grep -qx '    if: ${{ !cancelled() }}' "$T/build" \
-    || { echo "build is the required check, and GitHub counts a skipped required check as passing: it must run even when ver fails" >&2; return 1; }
+    || { echo "build is the required check, and GitHub counts a skipped required check as passing: it must run even when version-check fails" >&2; return 1; }
   awk '/^      - / { n++ } n == 1' "$T/build" > "$T/first-step"
-  grep -qx '          VER: ${{ needs.ver.result }}' "$T/first-step" && grep -q '\[ "\$VER" = success \]' "$T/first-step" \
-    || { echo "build's first step must fail unless ver succeeded, so a failed ver fails the required check" >&2; return 1; }
+  grep -qx '          VER: ${{ needs.version-check.result }}' "$T/first-step" && grep -q '\[ "\$VER" = success \]' "$T/first-step" \
+    || { echo "build's first step must fail unless version-check succeeded, so a failed version-check fails the required check" >&2; return 1; }
 }
 
 build_checks_the_digest() {
@@ -285,8 +285,8 @@ vm_test_installs_the_runs_pkg_on_10_9() {
   [ -s "$T/vm" ] || { echo "release.yml has no vm-test job" >&2; return 1; }
   grep -qx '    runs-on: ubuntu-latest' "$T/vm" \
     || { echo "the vm-test job must run on ubuntu-latest: mavericks-vm boots its guest under KVM there" >&2; return 1; }
-  grep -Eqx '    needs: \[.*build.*\]' "$T/vm" && grep -Eqx '    needs: \[.*ver.*\]' "$T/vm" \
-    || { echo "the vm-test job must need build (its pkg) and ver (its version)" >&2; return 1; }
+  grep -Eqx '    needs: \[.*build.*\]' "$T/vm" && grep -Eqx '    needs: \[.*version-check.*\]' "$T/vm" \
+    || { echo "the vm-test job must need build (its pkg) and version-check (its version)" >&2; return 1; }
   grep -q 'name: dist-longboat' "$T/vm" \
     || { echo "the vm-test job must download the build's dist-longboat artifact, this run's own pkg" >&2; return 1; }
   grep -q 'uses: Mavergreen/mavericks-vm@v1' "$T/vm" \
@@ -355,7 +355,7 @@ expect ver_step_derives_the_version "$REL"
 expect publish_names_product_and_mode "$REL"
 expect no_tags_trigger "$WF"/*.yml
 expect build_checks_the_digest "$REL"
-expect required_check_fails_when_ver_fails "$REL"
+expect required_check_fails_when_version_check_fails "$REL"
 expect tests_step_can_extract_the_pin "$REL"
 expect linux_job_runs_repo_tests "$REL"
 expect build_makes_installmedia_before_package "$REL"
@@ -408,7 +408,7 @@ mutant digest-on-macos "$BOT" awk '!d && $0 == "    runs-on: ubuntu-latest" { pr
 refuses "a digest job on a macOS runner" bot_digest_job_runs_on_linux "$m"
 mutant digest-no-bsdtar "$BOT" sed '/libarchive-tools/d'
 refuses "a digest job that unpacks the pkg without installing bsdtar" bot_digest_job_runs_on_linux "$m"
-mutant publish-no-vm "$REL" sed 's/^    needs: \[ver, collect, scan, vm-test\]$/    needs: [ver, collect, scan]/'
+mutant publish-no-vm "$REL" sed 's/^    needs: \[version-check, collect, scan, vm-test\]$/    needs: [version-check, collect, scan]/'
 refuses "a publish that does not wait for vm-test" publish_needs_vm_test "$m"
 mutant vm-on-macos "$REL" awk '/^  vm-test:$/ { v = 1 } v && $0 == "    runs-on: ubuntu-latest" { print "    runs-on: macos-26"; v = 0; next } { print }'
 refuses "a vm-test job on a macOS runner" vm_test_installs_the_runs_pkg_on_10_9 "$m"
@@ -417,20 +417,20 @@ refuses "a guest that never runs the acceptance script" vm_test_installs_the_run
 mutant vm-no-pkg "$REL" sed '/^  vm-test:$/,/^  [a-z]/ s/name: dist-longboat/name: some-other-artifact/'
 refuses "a vm-test job that tests some other artifact" vm_test_installs_the_runs_pkg_on_10_9 "$m"
 mutant build-skips "$REL" sed '/^    if: \${{ !cancelled() }}$/d'
-refuses "a required build that is skipped when ver fails" required_check_fails_when_ver_fails "$m"
-mutant build-no-guard "$REL" sed 's/needs\.ver\.result/needs.ver.outputs.version/'
-refuses "a required build that runs on whatever ver left" required_check_fails_when_ver_fails "$m"
+refuses "a required build that is skipped when version-check fails" required_check_fails_when_version_check_fails "$m"
+mutant build-no-guard "$REL" sed 's/needs\.version-check\.result/needs.version-check.outputs.version/'
+refuses "a required build that runs on whatever version-check left" required_check_fails_when_version_check_fails "$m"
 mutant run-expr "$BOT" sed 's|refs/heads/\$BRANCH|refs/heads/${{ github.ref_name }}|'
 refuses "a run: block that interpolates \${{ }}" no_expressions_in_run_blocks "$m"
 mutant linux-no-tests "$REL" awk '/^  [^ ]/ { j = $0 } !(j == "  linux:" && /run-repo-tests\.sh/) { print }'
 refuses "a linux job that does not run the repo's tests" linux_job_runs_repo_tests "$m"
-mutant collect-skips-linux "$REL" sed 's/^    needs: \[ver, build, linux, linux-tarball\]$/    needs: [ver, build, linux-tarball]/'
+mutant collect-skips-linux "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [version-check, build, linux-tarball]/'
 refuses "a collect that does not wait for the linux job" linux_job_runs_repo_tests "$m"
-mutant collect-linux-first "$REL" sed 's/^    needs: \[ver, build, linux, linux-tarball\]$/    needs: [linux, ver, build, linux-tarball]/'
+mutant collect-linux-first "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [linux, version-check, build, linux-tarball]/'
 expect_on_mutant "collect needing linux first" linux_job_runs_repo_tests "$m"
-mutant collect-linux-only "$REL" sed 's/^    needs: \[ver, build, linux, linux-tarball\]$/    needs: [linux, linux-tarball]/'
+mutant collect-linux-only "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [linux, linux-tarball]/'
 expect_on_mutant "collect needing only linux" linux_job_runs_repo_tests "$m"
-mutant collect-linuxish "$REL" sed 's/^    needs: \[ver, build, linux, linux-tarball\]$/    needs: [ver, build, linux-arm, linux-tarball]/'
+mutant collect-linuxish "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [version-check, build, linux-arm, linux-tarball]/'
 refuses "a collect that needs only a job named like linux" linux_job_runs_repo_tests "$m"
 mutant linux-macos "$REL" awk '/^  [^ ]/ { j = $0 } { if (j == "  linux:") sub(/ubuntu-latest/, "macos-26"); print }'
 refuses "a linux job that runs on macOS" linux_job_runs_repo_tests "$m"
@@ -460,11 +460,11 @@ mutant build-artifact-no-tarball "$REL" awk '/^  [^ ]/ { j = $0 } !(j == "  buil
 refuses "a build artifact without the tarball" build_packs_the_linux_tarball "$m"
 mutant collect-artifact-no-tarball "$REL" awk '/^  [^ ]/ { j = $0 } !(j == "  collect:" && /dist\/\*\.tar\.gz/) { print }'
 refuses "a release artifact without the tarball" build_packs_the_linux_tarball "$m"
-mutant tarball-before-build "$REL" sed 's/^    needs: \[ver, build\]$/    needs: ver/'
+mutant tarball-before-build "$REL" sed 's/^    needs: \[version-check, build\]$/    needs: version-check/'
 refuses "a linux-tarball job that does not wait for the build's tarball" linux_job_smokes_the_tarball "$m"
-mutant linux-needs-build "$REL" awk '/^  [^ ]/ { j = $0 } { if (j == "  linux:") sub(/^    needs: ver$/, "    needs: [ver, build]"); print }'
+mutant linux-needs-build "$REL" awk '/^  [^ ]/ { j = $0 } { if (j == "  linux:") sub(/^    needs: version-check$/, "    needs: [version-check, build]"); print }'
 refuses "a linux job that waits for the macOS build" linux_job_runs_repo_tests "$m"
-mutant collect-skips-tarball "$REL" sed 's/^    needs: \[ver, build, linux, linux-tarball\]$/    needs: [ver, build, linux]/'
+mutant collect-skips-tarball "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [version-check, build, linux]/'
 refuses "a collect that does not wait for the linux-tarball job" linux_job_smokes_the_tarball "$m"
 mutant tarball-no-download "$REL" awk '/^  [^ ]/ { j = $0 } !(j == "  linux-tarball:" && /download-artifact/) { print }'
 refuses "a linux-tarball job that downloads no artifact" linux_job_smokes_the_tarball "$m"

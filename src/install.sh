@@ -121,8 +121,8 @@ lb_install() {
 # spec: tests/install-test.sh test_pkg_only_as_an_earlier_name, test_as_refuses_other_names -- --as names a
 #       registered product of that version: its own short name, or the name it had before shipyard's
 #       shipyard_sdk_short (sdk and the version without dots, so sdk109), which install-products still
-#       provisions for today's clang22; the earlier form goes when shipyard drops sdk109 and sdk113 (its
-#       QUEUE #174 step 5). Return 1 when <name> is not one, 2 when the registry cannot answer.
+#       provisions for today's clang22; the earlier form goes when shipyard drops sdk109 and sdk113.
+#       Return 1 when <name> is not one, 2 when the registry cannot answer.
 lb_as_ok() {
   _lb_old="sdk$(printf '%s' "$1" | tr -d .)"
   [ "$3" = "$2" ] || [ "$3" = "$_lb_old" ] || return 1

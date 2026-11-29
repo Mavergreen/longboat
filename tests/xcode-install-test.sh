@@ -25,7 +25,7 @@ if [ -z "${LONGBOAT_SHIPYARD_DIR:-}" ]; then
 fi
 export LONGBOAT_SHIPYARD_DIR
 
-# The fixture: a .dmg holding a tiny Xcode.app, pinned by its real sha256
+# spec: 2026-11-29-longboat-xcode-design -- the fixture: a .dmg holding a tiny Xcode.app, pinned by its real sha256
 mkdir -p "$T/dmgsrc/Xcode.app/Contents/MacOS" "$T/served" "$T/pins" "$T/bin/codesign-ok" "$T/bin/codesign-bad" \
   "$T/bin/user" "$T/bin/root" "$T/bin/lowdisk" "$T/bin/installer-ok"
 printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>CFBundleIdentifier</key><string>com.apple.dt.Xcode</string></dict></plist>\n' \
@@ -46,7 +46,7 @@ printf '6.2\txcode6-2\tfile://%s\t%s\t%s\t%s\t10.9.4\n' "$T/served/Xcode_6.2.dmg
   "$(wc -c < "$T/served/Xcode_6.2.dmg" | tr -d ' ')" 100000 > "$T/pins/xcode.tsv"
 echo "xcode6-2 dev.mavergreen.longboat.xcode6-2 longboat" > "$T/registry"
 
-# Stubs: codesign logs its argv one per line and exits 0 or 1
+# spec: 2026-11-29-longboat-xcode-design -- stubs: codesign logs its argv one per line and exits 0 or 1
 for v in ok bad; do
   rc=0; [ "$v" = ok ] || rc=1
   printf '#!/bin/sh\nfor a in "$@"; do printf "%%s\\n" "$a"; done > "%s/codesign.argv"\nexit %s\n' "$T" "$rc" > "$T/bin/codesign-$v/codesign"
@@ -68,7 +68,7 @@ check() {
   if "$@"; then echo "ok: $1"; else echo "FAIL: $1" >&2; fail=1; fi
 }
 
-# xi <PATH prefix> <args...>: longboat xcode install, its exit status in $rc
+# spec: 2026-11-29-longboat-xcode-design -- xi <PATH prefix> <args...>: longboat xcode install, its exit status in $rc
 xi() { _p="$1"; shift; rc=0; PATH="$_p:$PATH" sh "$LB" xcode install "$@" >"$T/out" 2>"$T/err" || rc=$?; }
 
 payload() {
@@ -137,14 +137,14 @@ test_space_checked_before_download() {
     || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
 }
 
-# components <pkg>: each component's identifier, in the archive's Distribution order, one per line
+# spec: 2026-11-29-longboat-xcode-design -- components <pkg>: each component's identifier, in the archive's Distribution order, one per line
 components() {
   rm -rf "$T/expanded"
   pkgutil --expand "$1" "$T/expanded" || return 1
   sed -n 's/.*<pkg-ref id="\([^"]*\)".*/\1/p' "$T/expanded/Distribution" | awk '!seen[$0]++'
 }
 
-# comp_files <identifier>: that component's payload, from the last expanded archive
+# spec: 2026-11-29-longboat-xcode-design -- comp_files <identifier>: that component's payload, from the last expanded archive
 comp_files() {
   c="$(grep -l "identifier=\"$1\"" "$T"/expanded/*.pkg/PackageInfo | head -1)"
   [ -n "$c" ] || return 1
@@ -156,7 +156,7 @@ comp_files() {
 #       disjoint payloads whose union is the whole tree; the first component keeps the product's identity
 test_large_xcode_splits_into_parts() {
   rc=0
-  # spec: under root's umask 077 the parts' directories still install world-readable, as the main component's do
+  # spec: 2026-11-29-longboat-xcode-design final review Minor 1 -- under root's umask 077 the parts' directories still install world-readable, as the main component's do
   (umask 077; PATH="$T/bin/codesign-ok:$PATH" LONGBOAT_PART_BYTES=50000 sh "$LB" xcode install 6.2 --pkg-only "$T/dist split") \
     >"$T/out" 2>"$T/err" || rc=$?
   [ "$rc" -eq 0 ] || { echo "exit $rc, err '$(tail -n 20 "$T/err")'" >&2; return 1; }

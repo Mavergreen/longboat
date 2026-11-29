@@ -27,7 +27,7 @@ if [ -z "${LONGBOAT_SHIPYARD_DIR:-}" ]; then
 fi
 export LONGBOAT_SHIPYARD_DIR
 
-# The fixtures: Apple's two pkgs' shapes, pinned by their real sha256
+# spec: 2026-11-29-longboat-xcode-design -- the fixtures: Apple's two pkgs' shapes, pinned by their real sha256
 mkdir -p "$T/exe/Library/Developer/CommandLineTools/usr/bin" "$T/dev/usr/include" "$T/served" "$T/pins" "$T/bin/stubs" "$T/bin/user" "$T/bin/v1015"
 printf '#!/bin/sh\necho clang\n' > "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang"
 chmod 755 "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang"
@@ -42,8 +42,8 @@ row() { printf '6.2\tclt6-2\t%s\tfile://%s\t%s\t%s\t100000\t10.9\n' "$1" "$T/ser
 { row CLTools_Executables_OSX109; row DevSDK_OSX109; } > "$T/pins/clt.tsv"
 echo "clt6-2 dev.mavergreen.longboat.clt6-2 longboat" > "$T/registry"
 
-# Stubs. pkgutil: --check-signature says "signed Apple Software" unless the pkg's basename is in $T/sigfail;
-# --pkg-info com.apple.pkg.CLTools_Executables answers from $T/existing-clt when it exists; the rest is the real one.
+# spec: 2026-11-29-longboat-xcode-design -- stubs. pkgutil: --check-signature says "signed Apple Software" unless the pkg's basename is in $T/sigfail;
+#       --pkg-info com.apple.pkg.CLTools_Executables answers from $T/existing-clt when it exists; the rest is the real one.
 cat > "$T/bin/stubs/pkgutil" <<EOS
 #!/bin/sh
 case "\$1" in
@@ -76,7 +76,7 @@ check() {
   if "$@"; then echo "ok: $1"; else echo "FAIL: $1" >&2; fail=1; fi
 }
 
-# ci <PATH prefix> <args...>: longboat clt install with the stubs after the prefix, its exit status in $rc
+# spec: 2026-11-29-longboat-xcode-design -- ci <PATH prefix> <args...>: longboat clt install with the stubs after the prefix, its exit status in $rc
 ci() { _p="$1"; shift; rc=0; rm -f "$T/installer.log"; : > "$T/installer.log"
   PATH="$_p:$T/bin/stubs:$PATH" sh "$LB" clt install "$@" >"$T/out" 2>"$T/err" || rc=$?; }
 fresh() { rm -f "$T/sigfail" "$T/existing-clt"; }
@@ -172,7 +172,7 @@ test_reinstall_without_system_is_usage() {
   [ "$rc" -eq 2 ] && grep -q 'usage: longboat clt' "$T/err" || { echo "exit $rc, err '$(cat "$T/err")'" >&2; return 1; }
 }
 
-# spec: review Important 1 -- a relative --pkg-only DIR works, as an absolute one does
+# spec: 2026-11-29-longboat-xcode-design final review Important 1 -- a relative --pkg-only DIR works, as an absolute one does
 test_pkg_only_takes_a_relative_dir() {
   fresh
   rc=0; : > "$T/installer.log"
@@ -181,7 +181,7 @@ test_pkg_only_takes_a_relative_dir() {
     || { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 5 "$T/err")'" >&2; return 1; }
 }
 
-# spec: review Minor 5 -- when Apple's installer fails partway, say which pkgs did install and how to finish
+# spec: 2026-11-29-longboat-xcode-design final review Minor 5 -- when Apple's installer fails partway, say which pkgs did install and how to finish
 test_system_reports_a_partial_install() {
   fresh
   mkdir -p "$T/bin/halfinstaller"
@@ -192,7 +192,7 @@ test_system_reports_a_partial_install() {
     || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
 }
 
-# spec: review Minor 8 -- --system needs room for every pkg it fetches, not only the first
+# spec: 2026-11-29-longboat-xcode-design final review Minor 8 -- --system needs room for every pkg it fetches, not only the first
 test_system_space_counts_every_pkg() {
   fresh
   mkdir -p "$T/bin/tightdisk"

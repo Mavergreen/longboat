@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ver:
+  version-check:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.ver }}
@@ -72,24 +72,24 @@ jobs:
           echo "version=$ver publish=$pub mode=$mode"
 
   # platform: build is the PR's required check, and GitHub counts a SKIPPED required check as passing
-  #           (swift's PR 9 merged that way), so build runs even when ver fails, and then fails first
+  #           (swift's PR 9 merged that way), so build runs even when version-check fails, and then fails first
   build:
-    needs: ver
+    needs: version-check
     if: ${{ !cancelled() }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
-      - name: The ver job succeeded
+      - name: The version-check job succeeded
         env:
-          VER: ${{ needs.ver.result }}
-        run: '[ "$VER" = success ] || { echo "::error::ver ended $VER, so this build has no version to build"; exit 1; }'
+          VER: ${{ needs.version-check.result }}
+        run: '[ "$VER" = success ] || { echo "::error::version-check ended $VER, so this build has no version to build"; exit 1; }'
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: Mavergreen/shipyard/.github/actions/install@v1
       - name: Build out of tree
         run: echo "MAVERICKS_BUILD_ROOT=$RUNNER_TEMP/mm-build" >> "$GITHUB_ENV"
-      - name: Pin the version the ver job resolved
-        run: printf '%s\n' "${{ needs.ver.outputs.version }}" > VERSION
+      - name: Pin the version the version-check job resolved
+        run: printf '%s\n' "${{ needs.version-check.outputs.version }}" > VERSION
       - name: Record the pre-build tree
         run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh" --record
       - name: The committed shipyard scripts digest is the pinned shipyard's
@@ -137,7 +137,7 @@ jobs:
         run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh"
 
   linux:
-    needs: ver
+    needs: version-check
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -181,7 +181,7 @@ jobs:
   # platform: its own job, not the linux job's steps, so a macOS build failure skips only this smoke test
   #           and never the linux job's tests, which need no build
   linux-tarball:
-    needs: [ver, build]
+    needs: [version-check, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -194,7 +194,7 @@ jobs:
       #       media list and longboat list, the table of both
       - name: The Linux tarball runs here
         env:
-          VER: ${{ needs.ver.outputs.version }}
+          VER: ${{ needs.version-check.outputs.version }}
         run: |
           set -eu
           x="$RUNNER_TEMP/tarball"
@@ -233,7 +233,7 @@ jobs:
   # platform: mavericks-vm boots its 10.9 guest under KVM on a Linux runner, so this job spends no macOS
   #           runner; packages: write is the guest image's, which mavericks-vm pulls from GHCR
   vm-test:
-    needs: [ver, build]
+    needs: [version-check, build]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -247,14 +247,14 @@ jobs:
       - name: Install this run's pkg on Mac OS X 10.9 and install the 10.9 SDK with it
         uses: Mavergreen/mavericks-vm@v1
         env:
-          LONGBOAT_VERSION_UNDER_TEST: ${{ needs.ver.outputs.version }}
+          LONGBOAT_VERSION_UNDER_TEST: ${{ needs.version-check.outputs.version }}
         with:
           image-key: ${{ secrets.MAVERICKS_VM_KEY }}
           envs: LONGBOAT_VERSION_UNDER_TEST
           run: sh build/vm-acceptance.sh "dist/longboat-$LONGBOAT_VERSION_UNDER_TEST.pkg" "$LONGBOAT_VERSION_UNDER_TEST"
 
   collect:
-    needs: [ver, build, linux, linux-tarball]
+    needs: [version-check, build, linux, linux-tarball]
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
@@ -267,7 +267,7 @@ jobs:
       - name: Release notes
         run: |
           set -eu
-          V="${{ needs.ver.outputs.version }}"
+          V="${{ needs.version-check.outputs.version }}"
           sh "$SHIPYARD_SCRIPTS/release-notes.sh" --tag "$V" --version "$V" \
             --product Longboat --min-os 10.9.5 --out dist/RELEASE_NOTES.md
       - name: Record the declared state in the notes
@@ -276,32 +276,32 @@ jobs:
           digest="$(sh "$SHIPYARD_SCRIPTS/release-state.sh")"
           sh "$SHIPYARD_SCRIPTS/release-state-record.sh" --notes-file dist/RELEASE_NOTES.md --digest "$digest"
       - name: Sign the pkg and write its feed
-        if: needs.ver.outputs.publish == 'yes'
+        if: needs.version-check.outputs.publish == 'yes'
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           printenv SPARKLE_PRIVATE_KEY | grep -q . || { echo "::error::SPARKLE_PRIVATE_KEY is not visible to this repo"; exit 1; }
-          V="${{ needs.ver.outputs.version }}"
+          V="${{ needs.version-check.outputs.version }}"
           base="https://github.com/${GITHUB_REPOSITORY}/releases/download/$V"
           sh "$SHIPYARD_SCRIPTS/sign_and_appcast.sh" --product longboat --feed-dir dist \
             --channel-title "Longboat for Mavericks" --version "$V" --pkg-url "$base/longboat-$V.pkg" \
             --notes-file dist/RELEASE_NOTES.md --pkg "dist/longboat-$V.pkg" --min-os 10.9.5
       - name: Unsigned stand-in feeds (never published)
-        if: needs.ver.outputs.publish != 'yes'
-        run: sh "$SHIPYARD_SCRIPTS/stand-in-feeds.sh" dist "${{ needs.ver.outputs.version }}"
+        if: needs.version-check.outputs.publish != 'yes'
+        run: sh "$SHIPYARD_SCRIPTS/stand-in-feeds.sh" dist "${{ needs.version-check.outputs.version }}"
       - name: Artifact conformance
         run: |
           set -eu
-          facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" dist "${{ needs.ver.outputs.version }}")"
+          facts="$(sh "$SHIPYARD_SCRIPTS/artifact-facts.sh" dist "${{ needs.version-check.outputs.version }}")"
           printf '%s\n' "$facts" | sh "$SHIPYARD_SCRIPTS/check-artifact-conformance.sh"
       - name: The feed is an upgrade on its line
-        if: needs.ver.outputs.publish == 'yes'
+        if: needs.version-check.outputs.publish == 'yes'
         run: |
           set -eu
           sh "$SHIPYARD_SCRIPTS/assert_appcast_upgradeable.sh" --appcast dist/longboat.xml \
-            --version "${{ needs.ver.outputs.version }}" --tag-glob '[0-9]*.[0-9]*'
+            --version "${{ needs.version-check.outputs.version }}" --tag-glob '[0-9]*.[0-9]*'
       - uses: actions/upload-artifact@v7
         with:
           name: mavergreen-longboat
@@ -313,20 +313,20 @@ jobs:
             dist/*.xml
 
   scan:
-    needs: [ver, collect]
-    if: always() && needs.ver.outputs.publish == 'yes'
+    needs: [version-check, collect]
+    if: always() && needs.version-check.outputs.publish == 'yes'
     permissions: { actions: read, contents: read }
     uses: Mavergreen/shipyard/.github/workflows/scan-for-key.yml@v1
     with: { artifact: mavergreen-longboat }
     secrets: { SPARKLE_PRIVATE_KEY: "${{ secrets.SPARKLE_PRIVATE_KEY }}" }
 
   publish:
-    needs: [ver, collect, scan, vm-test]
-    if: needs.ver.outputs.publish == 'yes'
+    needs: [version-check, collect, scan, vm-test]
+    if: needs.version-check.outputs.publish == 'yes'
     permissions: { contents: write }
     uses: Mavergreen/shipyard/.github/workflows/publish-release.yml@v1
     with:
-      version: "${{ needs.ver.outputs.version }}"
+      version: "${{ needs.version-check.outputs.version }}"
       product: longboat
-      release-mode: "${{ needs.ver.outputs.mode }}"
+      release-mode: "${{ needs.version-check.outputs.mode }}"
       artifact: mavergreen-longboat

@@ -71,7 +71,7 @@ lb_xcode_install() {
   [ -z "$_lb_pkgonly" ] || return 0
   printf '/usr/local/mavergreen/%s/Xcode.app\n' "$_lb_short"
   printf 'use it with: DEVELOPER_DIR=/usr/local/mavergreen/%s/Xcode.app/Contents/Developer\n' "$_lb_short"
-  # spec: review Important 2 -- sudo drops DEVELOPER_DIR, so the hint names this Xcode's own xcodebuild
+  # spec: 2026-11-29-longboat-xcode-design final review Important 2 -- sudo drops DEVELOPER_DIR, so the hint names this Xcode's own xcodebuild
   printf 'its first use may ask you to run: sudo /usr/local/mavergreen/%s/Xcode.app/Contents/Developer/usr/bin/xcodebuild -license\n' "$_lb_short"
 }
 
