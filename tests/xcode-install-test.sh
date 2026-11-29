@@ -32,6 +32,8 @@ printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict><key>
   > "$T/dmgsrc/Xcode.app/Contents/Info.plist"
 printf '#!/bin/sh\necho Xcode\n' > "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
 chmod 755 "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode"
+# spec: src/devtools.sh lb_dt_unlink -- Apple's Xcode holds hard links, which the family's pkg builder refuses
+ln "$T/dmgsrc/Xcode.app/Contents/MacOS/Xcode" "$T/dmgsrc/Xcode.app/Contents/MacOS/xcode-link"
 hdiutil create -quiet -srcfolder "$T/dmgsrc" -volname Xcode -format UDZO -ov "$T/served/Xcode_6.2.dmg"
 SHA=$(shasum -a 256 < "$T/served/Xcode_6.2.dmg" | cut -c1-64)
 printf '6.2\txcode6-2\tfile://%s\t%s\t%s\t%s\t10.9.4\n' "$T/served/Xcode_6.2.dmg" "$SHA" \

@@ -245,3 +245,13 @@ lb_dt_deliver() {
   lb_step_end "$1" installing "$_lb_irc"
   [ "$_lb_irc" -eq 0 ]
 }
+
+# spec: tests/xcode-install-test.sh, tests/clt-install-test.sh -- lb_dt_unlink <dir>: every hard-linked file
+#       under <dir> becomes a file of its own, same bytes and mode, since the family's pkg builder (stevedore)
+#       refuses hard links and Apple's Xcode and CLTools payloads hold them. xcode install runs it before
+#       checking Apple's code signature, so that check covers the tree it packages; a CLT pkg's signature is
+#       checked before it is unpacked.
+lb_dt_unlink() {
+  find "$1" -type f -links +1 -exec sh -c '
+    for f; do cp -p "$f" "$f.longboat-unlink" && mv -f "$f.longboat-unlink" "$f" || exit 1; done' sh {} +
+}

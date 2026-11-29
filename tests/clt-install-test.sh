@@ -31,6 +31,9 @@ export LONGBOAT_SHIPYARD_DIR
 mkdir -p "$T/exe/Library/Developer/CommandLineTools/usr/bin" "$T/dev/usr/include" "$T/served" "$T/pins" "$T/bin/stubs" "$T/bin/user" "$T/bin/v1015"
 printf '#!/bin/sh\necho clang\n' > "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang"
 chmod 755 "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang"
+# spec: src/devtools.sh lb_dt_unlink -- Apple's CLTools payload holds hard links (flex++.1 and flex.1), which the
+#       family's pkg builder refuses
+ln "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang" "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang++"
 echo "int printf(const char *, ...);" > "$T/dev/usr/include/stdio.h"
 pkgbuild --quiet --root "$T/exe" --identifier com.apple.pkg.CLTools_Executables --version 6.2 --install-location / "$T/served/CLTools_Executables_OSX109.pkg"
 pkgbuild --quiet --root "$T/dev" --identifier com.apple.pkg.DevSDK_OSX109 --version 6.2 --install-location / "$T/served/DevSDK_OSX109.pkg"

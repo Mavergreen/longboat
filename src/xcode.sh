@@ -23,7 +23,7 @@ lb_xcode_copy() {
   hdiutil attach -quiet -readonly -nobrowse -noverify -noautoopen -mountpoint "$2/mnt" "$1" || return 1
   _lb_xrc=0
   if [ -d "$2/mnt/Xcode.app" ]; then
-    ditto --norsrc --noextattr --noacl "$2/mnt/Xcode.app" "$3" || _lb_xrc=1
+    ditto --norsrc --noextattr --noacl "$2/mnt/Xcode.app" "$3" && lb_dt_unlink "$3" || _lb_xrc=1
   else
     echo "longboat: $1 holds no Xcode.app" >&2
     _lb_xrc=1

@@ -34,7 +34,7 @@ lb_clt_unpack() {
     echo "longboat: $1 holds no Library/Developer/CommandLineTools" >&2
     return 1
   }
-  mv "$2/payload/Library/Developer/CommandLineTools" "$3" && rm -rf "$2/payload"
+  mv "$2/payload/Library/Developer/CommandLineTools" "$3" && rm -rf "$2/payload" && lb_dt_unlink "$3"
 }
 
 lb_clt_cleanup() { [ -z "${_lb_cw:-}" ] || rm -rf "$_lb_cw"; }
