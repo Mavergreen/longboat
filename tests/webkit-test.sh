@@ -94,7 +94,7 @@ test_help_names_webkit() {
   sh "$LB" --help > "$T/out"
   grep -q '^  webkit ' "$T/out" \
     && sh "$LB" webkit --help | grep -q 'usage: longboat webkit list' \
-    && sh "$LB" --help webkit | grep -q 'longboat webkit fetch <os-or-version> --into DIR'
+    && sh "$LB" --help webkit | grep -qF 'longboat webkit fetch <os-or-version> [--into DIR]'
 }
 
 for t in test_list_shows_sets_with_their_os test_list_says_installed test_os_resolves_to_its_set \

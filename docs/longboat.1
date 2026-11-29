@@ -74,7 +74,7 @@
 .Nm longboat
 .Cm webkit fetch
 .Ar os\-or\-version
-.Fl \-into Ar DIR
+.Op Fl \-into Ar DIR
 .Sh DESCRIPTION
 .Nm
 does two jobs, each for a particular OS X version such as 10.6, 10.9 or 11.3:
@@ -293,10 +293,26 @@ is the WebKit version with each dot a hyphen: 10.9's is
 Needs macOS and root.
 .It Nm Cm webkit uninstall Ar os\-or\-version
 Remove the installed WebKit product, as root.
-.It Nm Cm webkit fetch Ar os\-or\-version Fl \-into Ar DIR
-Put the set's packages in
-.Ar DIR ,
-checked against their SHA-256, without root, and print their paths.
+.It Nm Cm webkit fetch Ar os\-or\-version Op Fl \-into Ar DIR
+Assemble the set from Apple's own packages, each checked against its SHA-256 and, on a Mac until
+Apple's signing certificate expires on 2029-04-14, against Apple's signature; check it file for
+file against its manifest; and put it in
+.Ar DIR Ns Pa /webkit Ns Ar v ,
+with a
+.Pa MANIFEST
+naming each component's version and each source package's SHA-256.
+Print its path.
+Without root, also on Linux, where it needs
+.Cm bsdtar ,
+and 7-Zip for a set whose packages hold a disk image.
+.Ar DIR
+is the current directory unless
+.Fl \-into
+names one, and the downloads are cached in
+.Ar DIR Ns Pa /cache .
+It refuses when
+.Ar DIR Ns Pa /webkit Ns Ar v
+already exists.
 .It Nm Cm media list
 One line per version whose install media
 .Nm

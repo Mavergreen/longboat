@@ -204,7 +204,7 @@ webkit_usage() {
   echo "usage: longboat webkit list"
   echo "       longboat webkit install <os-or-version> [--pkg-only DIR]"
   echo "       longboat webkit uninstall <os-or-version>"
-  echo "       longboat webkit fetch <os-or-version> --into DIR"
+  echo "       longboat webkit fetch <os-or-version> [--into DIR]"
 }
 
 webkit_help() {
@@ -216,8 +216,10 @@ webkit_help() {
              build it into a pkg and install it, as root; with --pkg-only DIR, build the pkg into
              DIR instead
   uninstall  remove <os-or-version>'s installed WebKit, as root
-  fetch      put <os-or-version>'s packages in DIR, checked against their pins, without root; also
-             on Linux
+  fetch      assemble <os-or-version>'s WebKit from Apple's own packages, check it file for file,
+             and put it in DIR/<short> with a MANIFEST, then print where it is; without root, also
+             on Linux. DIR is the current directory unless --into names one; downloads are
+             cached in DIR/cache
 
 <os-or-version> is the OS X (10.9) or the WebKit's own version (9537.78.2); they name the same set.
 An installed WebKit is at /usr/local/mavergreen/webkit<v>/, where <v> is the version with each dot
@@ -225,10 +227,24 @@ a hyphen (10.9's is webkit9537-78-2). See man longboat.
 EOF
 }
 
-# spec: tests/devtools-test.sh -- lb_devtool <kind> <verb> ...: xcode, clt and webkit share every verb but install
+# spec: tests/devtools-test.sh -- lb_devtool <kind> <verb> ...: xcode, clt and webkit share every verb but install;
+#       webkit's fetch is its own, and every webkit verb names a set by OS or version (lb_wk_resolve)
 lb_devtool() {
   _lb_kind="$1"
   shift
+  case "$_lb_kind:${1:-}" in
+    webkit:fetch)
+      shift
+      lb_webkit_fetch "$@"
+      return ;;
+    webkit:uninstall)
+      lb_macos_only uninstall webkit
+      shift
+      [ $# -eq 1 ] && [ -n "$1" ] || { webkit_usage >&2; exit 2; }
+      _lb_wv="$(lb_wk_resolve "$1")" || exit
+      lb_dt_uninstall webkit "$_lb_wv"
+      return ;;
+  esac
   case "${1:-}" in
     list)
       [ $# -eq 1 ] || { "${_lb_kind}_usage" >&2; exit 2; }

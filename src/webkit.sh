@@ -28,6 +28,18 @@
 #                                         recipe (a file of lb_wk_recipe's output) has no drop line for
 #          lb_wk_manifest <tree>          prints <tree>'s manifest
 #          lb_wk_check <tree> <manifest>  exit 1 naming the first ten differing lines (- expected, + found)
+#          lb_wk_signatures <step> <ver> <cache>
+#                                         progress step <step>: Apple's signature on each of <ver>'s pinned files in
+#                                         <cache> that is a pkg, on a Mac, before the certificate's expiry; else a
+#                                         one-line note that it was skipped
+#          lb_wk_assemble <ver> <cache> <work>
+#                                         progress steps 4 (once per layer) and 5: leaves <work>/tree, made afresh,
+#                                         assembled from <ver>'s fetched files in <cache> by its recipe and checked
+#                                         against its manifest. <work> is the work dir _lb_ww, made by the caller
+#                                         with lb_dt_workdir webkit, trapping lb_wk_cleanup
+#          lb_webkit_fetch <os-or-version> [--into DIR]
+#                                         assembles the set into DIR/<short> (DIR defaults to the current dir, its
+#                                         downloads cached in DIR/cache) with a MANIFEST, and prints DIR/<short>
 # spec: tests/webkit-test.sh -- WebKit is the third devtools kind: a period WebKit set, assembled from Apple's own
 #       packages, offered by Longboat's own pins (webkit/pins.tsv) when the copied registry has its short name,
 #       and named by its OS (10.9) or its version (9537.78.2) alike.
@@ -664,4 +676,210 @@ lb_wk_check() {
   fi
   rm -rf "$_lb_cd"
   return "$_lb_crc"
+}
+
+# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Assembly steps" 3 -- 2029-04-14, the expiry of the
+#       leaf certificate that signs Apple's 2019 Software Update pkgs: before it, pkgutil must say "signed Apple Software"; on and after
+#       it, the check is skipped with a note and the sha256 pins alone decide
+_lb_wk_expiry=2029-04-14
+
+# spec: tests/webkit-fetch-test.sh test_signature_before_expiry -- each pinned file that is a pkg, by its magic
+_lb_wk_signed() {
+  lb_dt_files webkit "$1" | while read -r _lb_su _lb_ss; do
+    _lb_sf="$2/${_lb_su##*/}"
+    [ "$(_lb_wk_kind "$_lb_sf")" = xar ] || continue
+    # platform: guarded macOS-only call -- lb_wk_signatures runs this only when uname -s is Darwin
+    pkgutil --check-signature "$_lb_sf" 2>/dev/null | grep -q 'Status: signed Apple Software' || {
+      echo "longboat: $_lb_sf does not carry Apple's signature (pkgutil --check-signature)" >&2
+      exit 1
+    }
+  done
+}
+
+# spec: tests/webkit-fetch-test.sh test_signature_before_expiry, test_signature_after_expiry -- today, from date, in
+#       UTC, against the expiry; off a Mac there is no pkgutil, so the pins decide there too
+lb_wk_signatures() {
+  _lb_sl="checking Apple's signatures"
+  _lb_today="$(date -u +%Y-%m-%d)" || return 1
+  case "$_lb_today" in
+    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+    *) echo "longboat: date gave '$_lb_today' for today, not YYYY-MM-DD" >&2; return 1 ;;
+  esac
+  if [ "$(echo "$_lb_today" | tr -d -)" -ge "$(echo "$_lb_wk_expiry" | tr -d -)" ]; then
+    lb_step_note "$1" "$_lb_sl" "skipped, since Apple's signing certificate expired on $_lb_wk_expiry; the sha256 pins decide"
+  elif [ "$(uname -s)" != Darwin ]; then
+    lb_step_note "$1" "$_lb_sl" "skipped, since only a Mac's pkgutil checks them; the sha256 pins decide"
+  else
+    lb_step_run "$1" "$_lb_sl" _lb_wk_signed "$2" "$3"
+  fi
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_split <recipe-file> <dir>: each layer K of
+#       the normalized recipe as <dir>/K.layer (its file, member chain, no-macho flag and root, a line each) and
+#       <dir>/K.takes (a take a line); prints the number of layers. A layer with two roots or no take is refused.
+_lb_wk_split() {
+  mkdir -p "$2" || return 1
+  awk -F '\t' -v d="$2" '
+    function flush() {
+      if (!k) return
+      if (!nt) { printf "longboat: the recipe'"'"'s layer %d (%s) takes nothing\n", k, f | "cat 1>&2"; err = 1; exit 1 }
+      printf "%s\n%s\n%s\n%s\n", f, c, m, r > (d "/" k ".layer"); close(d "/" k ".layer"); close(d "/" k ".takes")
+    }
+    $1 == "layer" { flush(); k++; f = $2; c = $3; m = $4; r = ""; nt = 0 }
+    $1 == "root" {
+      if (r != "") { printf "longboat: the recipe'"'"'s layer %d (%s) has two roots\n", k, f | "cat 1>&2"; err = 1; exit 1 }
+      r = $2
+    }
+    $1 == "take" { print $2 > (d "/" k ".takes"); nt++ }
+    END { if (err) exit 1; flush(); if (err) exit 1; print k + 0 }' "$1"
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_cached <ver> <cache> <file>: the cached
+#       path of the pinned <file> a recipe layer names, which lb_dt_fetch saved under its URL's last part
+_lb_wk_cached() {
+  _lb_cu="$(awk -F '\t' -v v="$1" -v f="$3" '!/^#/ && $1 == v && $3 == f { print $4; exit }' "$(lb_dt_pins webkit)")"
+  [ -n "$_lb_cu" ] || { echo "longboat: the recipe names $3, which $1's pins do not" >&2; return 1; }
+  printf '%s/%s\n' "$2" "${_lb_cu##*/}"
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_one <work> <k> <file>: layer <k> into a new
+#       dir of its own, overlaid on <work>/tree, then removed, so at most one layer's extract is on disk at once
+_lb_wk_one() {
+  { IFS= read -r _lb_1f; IFS= read -r _lb_1c; IFS= read -r _lb_1m; IFS= read -r _lb_1r; } < "$1/layers/$2.layer" || return 1
+  set -- "$1" "$2" "$3"
+  while IFS= read -r _lb_1t; do set -- "$@" "$_lb_1t"; done < "$1/layers/$2.takes"
+  _lb_1w="$1" _lb_1k="$2" _lb_1x="$3"
+  shift 3
+  _lb_1o="$_lb_1w/layer-$_lb_1k"
+  rm -rf "$_lb_1o"
+  if [ "$_lb_1m" = no-macho ]; then _lb_1n=1; else _lb_1n=0; fi
+  lb_wk_layer "$_lb_1x" "$_lb_1c" "$_lb_1r" "$_lb_1o" "$@" || return 1
+  lb_wk_overlay "$_lb_1w/tree" "$_lb_1o" "$_lb_1n" || return 1
+  rm -rf "$_lb_1o"
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_manifest_mismatch_cleans_up -- every Mach-O a no-macho layer dropped is
+#       supplied or excused, and the tree is the manifest's, entry for entry
+_lb_wk_verify() {
+  lb_wk_unsupplied "$1" "$2" && lb_wk_check "$1" "$3"
+}
+
+# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Assembly steps" 4-6 -- open and overlay each layer in
+#       turn, then check. The tree, and so the list of dropped binaries beside it, which lb_wk_overlay only appends
+#       to, start afresh each run.
+lb_wk_assemble() {
+  [ $# -eq 3 ] && [ -d "${3:-}" ] || { echo "usage: lb_wk_assemble <ver> <cache> <work>" >&2; return 2; }
+  _lb_aline="$(lb_dt_need webkit "$1")" || return
+  _lb_ashort="$(echo "$_lb_aline" | awk '{ print $2 }')"
+  _lb_amf="$(lb_wk_dir "$_lb_ashort")/manifest"
+  [ -f "$_lb_amf" ] || { echo "longboat: no manifest at $_lb_amf" >&2; return 1; }
+  lb_wk_recipe "$_lb_ashort" > "$3/recipe" || return 1
+  rm -rf "$3/tree" "$3/tree.dropped" "$3/layers" "$3"/layer-* || return 1
+  mkdir "$3/tree" || return 1
+  _lb_an="$(_lb_wk_split "$3/recipe" "$3/layers")" || return 1
+  [ "$_lb_an" -gt 0 ] || { echo "longboat: the recipe for $_lb_ashort has no layer" >&2; return 1; }
+  _lb_ak=1
+  while [ "$_lb_ak" -le "$_lb_an" ]; do
+    { IFS= read -r _lb_af; } < "$3/layers/$_lb_ak.layer" || return 1
+    _lb_ax="$(_lb_wk_cached "$1" "$2" "$_lb_af")" || return 1
+    lb_step_run 4 "unpacking layer $_lb_ak of $_lb_an" _lb_wk_one "$3" "$_lb_ak" "$_lb_ax" || return 1
+    _lb_ak=$((_lb_ak + 1))
+  done
+  lb_step_run 5 "checking every file against the manifest" _lb_wk_verify "$3/tree" "$3/recipe" "$_lb_amf"
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_bundle_version <bundle>: its Info.plist's
+#       CFBundleVersion, the plist found where a framework (through its Resources link), a widget or an app keeps
+#       it; - when it has none in XML
+_lb_wk_bundle_version() {
+  for _lb_bp in "$1/Resources/Info.plist" "$1/Versions/Current/Resources/Info.plist" "$1/Info.plist" "$1/Contents/Info.plist"; do
+    [ -f "$_lb_bp" ] || continue
+    awk '
+      /<key>CFBundleVersion<\/key>/ { want = 1; sub(/.*<key>CFBundleVersion<\/key>/, "") }
+      want && /<string>/ { sub(/.*<string>/, ""); sub(/<\/string>.*/, ""); print; found = 1; exit }
+      END { exit !found }' "$_lb_bp" && return 0
+  done
+  echo -
+}
+
+# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Layout" -- _lb_wk_write_manifest <ver> <short> <os>
+#       <tree> <recipe-file> writes <tree>/MANIFEST: a line naming the set, then tab-separated lines: each component
+#       (framework or widget) with its CFBundleVersion, each source file with its pinned sha256, and the recipe's notes
+_lb_wk_write_manifest() {
+  _lb_wv="$1" _lb_ws="$2" _lb_wo="$3" _lb_wt="$4"
+  {
+    echo "WebKit $_lb_wv ($_lb_ws) for OS X $_lb_wo, assembled by Longboat from Apple's own packages and checked file for file"
+    (cd "$_lb_wt" && find . -type d \( -name '*.framework' -o -name '*.wdgt' \)) | sed 's|^\./||' | LC_ALL=C sort \
+      | while IFS= read -r _lb_wb; do
+        printf 'component\t%s\t%s\n' "$_lb_wb" "$(_lb_wk_bundle_version "$_lb_wt/$_lb_wb")"
+      done
+    awk -F '\t' -v v="$_lb_wv" '!/^#/ && $1 == v { print "source\t" $3 "\t" $5 }' "$(lb_dt_pins webkit)"
+    awk -F '\t' '$1 == "note" { print "note\t" $2 }' "$5"
+  } > "$_lb_wt/MANIFEST"
+}
+
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_handover <work> <dest> <part> <ver> <short>
+#       <os>: MANIFEST into the checked <work>/tree, then the tree to <dest> by way of <part> beside it, so an
+#       interrupted move across volumes never leaves a half set at <dest>
+_lb_wk_handover() {
+  _lb_wk_write_manifest "$4" "$5" "$6" "$1/tree" "$1/recipe" || return 1
+  mv "$1/tree" "$3" || return 1
+  [ ! -e "$2" ] && [ ! -h "$2" ] || { echo "longboat: $2 appeared while the set was assembled; remove it and try again" >&2; return 1; }
+  mv "$3" "$2"
+}
+
+_lb_wk_fetch_cleanup() {
+  [ -z "${_lb_wk_part:-}" ] || rm -rf "$_lb_wk_part"
+  _lb_wk_part=""
+  lb_wk_cleanup
+}
+
+# spec: tests/webkit-fetch-test.sh -- longboat webkit fetch: no root, no install; everything is checked (space before
+#       any download, the pins, Apple's signatures, the manifest) before DIR/<short> exists, and a DIR/<short>
+#       already there is never touched
+lb_webkit_fetch() {
+  _lb_arg="" _lb_into="" _lb_hasinto=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --into) [ $# -ge 2 ] && [ -n "$2" ] || { webkit_usage >&2; return 2; }
+        _lb_into="$2" _lb_hasinto=1; shift 2 ;;
+      -*) webkit_usage >&2; return 2 ;;
+      *) [ -z "$_lb_arg" ] && [ -n "$1" ] || { webkit_usage >&2; return 2; }
+        _lb_arg="$1"; shift ;;
+    esac
+  done
+  [ -n "$_lb_arg" ] || { webkit_usage >&2; return 2; }
+  _lb_ver="$(lb_wk_resolve "$_lb_arg")" || return
+  _lb_line="$(lb_dt_need webkit "$_lb_ver")" || return
+  set -- $_lb_line
+  _lb_short="$2" _lb_exp="$6" _lb_wkos="$7"
+  # spec: tests/webkit-fetch-test.sh test_linux_without_bsdtar_refuses_before_download -- before a gigabyte comes down
+  if [ "$(uname -s)" != Darwin ] && ! command -v bsdtar >/dev/null 2>&1; then
+    echo "longboat: opening Apple's packages here needs bsdtar (libarchive); install it and try again" >&2
+    return 1
+  fi
+  [ -n "$_lb_hasinto" ] || _lb_into=.
+  mkdir -p "$_lb_into" && _lb_into="$(cd "$_lb_into" && pwd)" || return 1
+  if [ -e "$_lb_into/$_lb_short" ] || [ -h "$_lb_into/$_lb_short" ]; then
+    echo "longboat: $_lb_into/$_lb_short already exists; remove it to fetch $(lb_dt_what webkit "$_lb_ver") again" >&2
+    return 1
+  fi
+  _lb_cache="$_lb_into/cache"
+  _lb_nf="$(lb_dt_files webkit "$_lb_ver" | wc -l | tr -d ' ')"
+  lb_progress_init 6
+  lb_step_run 1 "checking free space" lb_dt_space "$_lb_exp" "$_lb_cache" "${TMPDIR:-/tmp}" || return 1
+  lb_step_show 2 "fetching $_lb_nf files" lb_dt_fetch webkit "$_lb_ver" "$_lb_cache" >/dev/null || return 1
+  lb_wk_signatures 3 "$_lb_ver" "$_lb_cache" || return 1
+  _lb_wk_part="$_lb_into/.$_lb_short.longboat.$$"
+  _lb_ww="$(lb_dt_workdir webkit)" || return 1
+  trap '_lb_wk_fetch_cleanup' EXIT
+  trap 'exit 1' HUP INT TERM
+  _lb_rc=0
+  lb_wk_assemble "$_lb_ver" "$_lb_cache" "$_lb_ww" || _lb_rc=$?
+  [ "$_lb_rc" -ne 0 ] || lb_step_run 6 "writing MANIFEST" _lb_wk_handover "$_lb_ww" "$_lb_into/$_lb_short" "$_lb_wk_part" \
+    "$_lb_ver" "$_lb_short" "$_lb_wkos" || _lb_rc=$?
+  _lb_wk_fetch_cleanup
+  trap - EXIT HUP INT TERM
+  [ "$_lb_rc" -eq 0 ] || return "$_lb_rc"
+  printf '%s/%s\n' "$_lb_into" "$_lb_short"
 }
