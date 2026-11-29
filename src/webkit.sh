@@ -17,6 +17,17 @@
 #                                         webkit, trapping lb_wk_cleanup, before the first layer
 #          lb_wk_cleanup                  detaches every image attached under the work dir and removes it; safe to
 #                                         call again, and from a trap
+#          lb_wk_overlay <tree> <layerdir> <no-macho:0|1>
+#                                         merges one layer dir into <tree> as Apple's Installer writes, moving its
+#                                         entries (the layer dir is left to be removed); with 1, deletes its Mach-O
+#                                         files first and appends their paths to <tree>.dropped; exit 1, before writing,
+#                                         refusing a layer symlink that leads out of <tree> (and, after merging, one
+#                                         the merge turned outward), or a path that would go through one
+#          lb_wk_unsupplied <tree> <recipe-file>
+#                                         exit 1 naming each <tree>.dropped path the final tree lacks and the
+#                                         recipe (a file of lb_wk_recipe's output) has no drop line for
+#          lb_wk_manifest <tree>          prints <tree>'s manifest
+#          lb_wk_check <tree> <manifest>  exit 1 naming the first ten differing lines (- expected, + found)
 # spec: tests/webkit-test.sh -- WebKit is the third devtools kind: a period WebKit set, assembled from Apple's own
 #       packages, offered by Longboat's own pins (webkit/pins.tsv) when the copied registry has its short name,
 #       and named by its OS (10.9) or its version (9537.78.2) alike.
@@ -357,4 +368,300 @@ lb_wk_layer() {
   [ "$_lb_lrc" -ne 0 ] || _lb_wk_take "$_lb_cur" "$@" || _lb_lrc=1
   if lb_dt_detach_under "$_lb_lm"; then rm -rf "$_lb_lm" "$_lb_ls"; rmdir "$_lb_ww/mnt" 2>/dev/null || :; fi
   return "$_lb_lrc"
+}
+
+# spec: tests/webkit-overlay-test.sh test_overlay_refuses_an_escaping_symlink -- _lb_wk_inside <tree> <path>: sets
+#       _lb_rv to <path>, a dir relative to <tree>, with every symlink on it followed, one component at a time, so
+#       that each step it takes stays inside <tree>: a symlink to an absolute path, or one whose .. climbs past the
+#       tree's root, is refused, never followed, as is a chain of more than 40. Exit 1 refuses, naming the path; 2,
+#       silently, when a step is missing or is not a dir. With a third argument, lex, a missing step is taken as a
+#       dir to be made, followed by name alone until a .. climbs back out of it, so a .. after it still counts; that
+#       is how a symlink's target is checked, dangling or not.
+_lb_wk_inside() {
+  _lb_rv="" _lb_ih=0 _lb_it="$2" _lb_ilx="" _lb_iwhy=escape
+  while [ -n "$_lb_it" ]; do
+    case "$_lb_it" in
+      */*) _lb_ic="${_lb_it%%/*}" _lb_it="${_lb_it#*/}" ;;
+      *) _lb_ic="$_lb_it" _lb_it="" ;;
+    esac
+    case "$_lb_ic" in
+      ''|.) continue ;;
+      ..)
+        if [ -z "$_lb_rv" ]; then
+          echo "longboat: $2 runs through a symlink that leads outside $1; refusing to write through it" >&2
+          return 1
+        fi
+        case "$_lb_rv" in */*) _lb_rv="${_lb_rv%/*}" ;; *) _lb_rv="" ;; esac
+        if [ -n "$_lb_ilx" ] && [ "${#_lb_rv}" -le "${#_lb_ireal}" ]; then _lb_ilx=""; fi
+        continue ;;
+    esac
+    _lb_iq="${_lb_rv:+$_lb_rv/}$_lb_ic"
+    if [ -n "$_lb_ilx" ]; then
+      _lb_rv="$_lb_iq"
+    elif [ -h "$1/$_lb_iq" ]; then
+      _lb_ih=$((_lb_ih + 1))
+      [ "$_lb_ih" -le 40 ] || {
+        _lb_iwhy=loop
+        echo "longboat: refusing $2, which runs through a loop of symlinks in $1" >&2
+        return 1
+      }
+      _lb_il="$(readlink "$1/$_lb_iq")" || {
+        _lb_iwhy=unreadable
+        echo "longboat: refusing $2, since the symlink $_lb_iq in $1 cannot be read" >&2
+        return 1
+      }
+      case "$_lb_il" in
+        /*|'')
+          echo "longboat: $2 runs through $_lb_iq, a symlink to '$_lb_il', outside $1; refusing to write through it" >&2
+          return 1 ;;
+      esac
+      _lb_it="$_lb_il${_lb_it:+/$_lb_it}"
+    elif [ -d "$1/$_lb_iq" ]; then
+      _lb_rv="$_lb_iq"
+    elif [ "${3:-}" = lex ]; then
+      _lb_ilx=1 _lb_ireal="$_lb_rv" _lb_rv="$_lb_iq"
+    else
+      return 2
+    fi
+  done
+}
+
+# spec: tests/webkit-overlay-test.sh test_overlay_refuses_an_escaping_symlink,
+#       test_overlay_refuses_a_link_a_later_layer_turns_outward -- _lb_wk_links <base> <where>: each symlink under
+#       <base> must resolve inside it, from its own dir, following the links on the way; one to an absolute path or
+#       whose .. climbs past <base> is refused, naming it, as is one in a loop of symlinks or one that cannot be read,
+#       each named for its own cause. A link to nothing inside <base> is let be.
+_lb_wk_links() {
+  (cd "$1" && find . -type l) > "$_lb_ol" || return 1
+  while IFS= read -r _lb_le; do
+    _lb_le="${_lb_le#./}"
+    _lb_lt="$(readlink "$1/$_lb_le")" || {
+      echo "longboat: refusing $_lb_le in $2, a symlink whose target cannot be read" >&2
+      return 1
+    }
+    case "$_lb_le" in */*) _lb_lp="${_lb_le%/*}/" ;; *) _lb_lp="" ;; esac
+    _lb_iwhy=escape
+    case "$_lb_lt" in
+      /*|'') ;;
+      *) _lb_irc=0
+         _lb_wk_inside "$1" "$_lb_lp$_lb_lt" lex 2>/dev/null || _lb_irc=$?
+         [ "$_lb_irc" -ne 0 ] || continue ;;
+    esac
+    case "$_lb_iwhy" in
+      loop) _lb_lw="it runs through a loop of symlinks" ;;
+      unreadable) _lb_lw="a symlink it runs through cannot be read" ;;
+      *) _lb_lw="it leads outside the tree" ;;
+    esac
+    echo "longboat: refusing $_lb_le, a symlink to '$_lb_lt' in $2, since $_lb_lw" >&2
+    return 1
+  done < "$_lb_ol"
+}
+
+# spec: tests/webkit-overlay-test.sh test_no_macho_drops_binaries_keeps_resources -- the first four bytes of a thin
+#       Mach-O, either byte order, 32 or 64 bits, or of a fat one
+_lb_wk_macho() {
+  _lb_mb="$(od -An -tx1 -N4 "$1")" || {
+    echo "longboat: cannot read $1 to tell whether it is a Mach-O" >&2
+    return 2
+  }
+  set -- $_lb_mb
+  case "${1:-}${2:-}${3:-}${4:-}" in
+    feedface|cefaedfe|feedfacf|cffaedfe|cafebabe) return 0 ;;
+  esac
+  return 1
+}
+
+# spec: tests/webkit-overlay-test.sh test_no_macho_drops_binaries_keeps_resources,
+#       test_no_macho_drop_removes_the_earlier_binary -- a no-macho layer's Mach-O files are deleted from the layer
+#       dir and listed in <tree>.dropped; an earlier layer's file at the same path goes too, so a binary is never
+#       kept from a layer the recipe did not mean to supply it
+_lb_wk_drop() {
+  (cd "$2" && find . -type f) > "$_lb_ol" || return 1
+  while IFS= read -r _lb_oe; do
+    _lb_oe="${_lb_oe#./}"
+    _lb_irc=0
+    _lb_wk_macho "$2/$_lb_oe" || _lb_irc=$?
+    case "$_lb_irc" in 0) ;; 1) continue ;; *) return 1 ;; esac
+    rm -f "$2/$_lb_oe" || return 1
+    printf '%s\n' "$_lb_oe" >> "$1.dropped" || return 1
+    case "$_lb_oe" in */*) _lb_op="${_lb_oe%/*}" ;; *) _lb_op="" ;; esac
+    _lb_irc=0
+    _lb_wk_inside "$1" "$_lb_op" || _lb_irc=$?
+    case "$_lb_irc" in
+      0) _lb_od="$1/${_lb_rv:+$_lb_rv/}${_lb_oe##*/}"
+         if [ -h "$_lb_od" ] || [ -f "$_lb_od" ]; then rm -f "$_lb_od" || return 1; fi ;;
+      1) return 1 ;;
+    esac
+  done < "$_lb_ol"
+}
+
+# spec: tests/webkit-overlay-test.sh test_later_file_replaces_earlier, test_write_through_directory_symlink -- each
+#       entry of the layer dir, parents first, to the place its parent resolves to inside the tree: a dir the tree
+#       lacks moves whole; one the tree has (or has a symlink to, which stays) is merged into; a file or symlink
+#       replaces the tree's file or symlink. A dir and a file or symlink never replace each other.
+_lb_wk_merge() {
+  (cd "$2" && find . ! -name .) > "$_lb_ol" || return 1
+  _lb_om=""
+  while IFS= read -r _lb_oe; do
+    _lb_oe="${_lb_oe#./}"
+    if [ -n "$_lb_om" ]; then
+      case "$_lb_oe" in "$_lb_om"/*) continue ;; esac
+    fi
+    case "$_lb_oe" in */*) _lb_op="${_lb_oe%/*}" ;; *) _lb_op="" ;; esac
+    _lb_irc=0
+    _lb_wk_inside "$1" "$_lb_op" || _lb_irc=$?
+    case "$_lb_irc" in
+      0) ;;
+      1) echo "longboat: refusing $_lb_oe, from $2" >&2; return 1 ;;
+      *) echo "longboat: $_lb_oe, from $2, has no dir to go into in $1" >&2; return 1 ;;
+    esac
+    _lb_os="$2/$_lb_oe" _lb_od="$1/${_lb_rv:+$_lb_rv/}${_lb_oe##*/}"
+    if [ -h "$_lb_os" ] || [ -f "$_lb_os" ]; then
+      if [ -d "$_lb_od" ] && [ ! -h "$_lb_od" ]; then
+        echo "longboat: $_lb_oe, from $2, would replace a dir in $1" >&2
+        return 1
+      fi
+      if [ -h "$_lb_od" ] || [ -e "$_lb_od" ]; then rm -f "$_lb_od" || return 1; fi
+      mv "$_lb_os" "$_lb_od" || return 1
+    elif [ -d "$_lb_os" ]; then
+      if [ -h "$_lb_od" ]; then
+        _lb_irc=0
+        _lb_wk_inside "$1" "$_lb_oe" || _lb_irc=$?
+        case "$_lb_irc" in
+          0) ;;
+          1) echo "longboat: refusing $_lb_oe, from $2" >&2; return 1 ;;
+          *) echo "longboat: $_lb_oe, from $2, is a dir, and $1 has a symlink there to no dir" >&2; return 1 ;;
+        esac
+      elif [ -d "$_lb_od" ]; then
+        :
+      elif [ -e "$_lb_od" ]; then
+        echo "longboat: $_lb_oe, from $2, is a dir, and would replace a file in $1" >&2
+        return 1
+      else
+        mv "$_lb_os" "$_lb_od" || return 1
+        _lb_om="$_lb_oe"
+      fi
+    else
+      echo "longboat: $_lb_oe, from $2, is neither a file, a dir nor a symlink" >&2
+      return 1
+    fi
+  done < "$_lb_ol"
+}
+
+# spec: tests/webkit-overlay-test.sh -- Apple's Installer writes a later layer over an earlier one: a later file
+#       replaces an earlier one, and a path through an earlier layer's directory symlink is written through it, the
+#       symlink kept. A step out of the tree is refused before anything is written there. The layer dir's entries
+#       move into the tree, so it is left to be removed.
+lb_wk_overlay() {
+  [ $# -eq 3 ] && [ -d "${2:-}" ] && { [ "$3" = 0 ] || [ "$3" = 1 ]; } || {
+    echo "usage: lb_wk_overlay <tree> <layerdir> <no-macho:0|1>" >&2
+    return 2
+  }
+  _lb_otree="${1%/}"
+  _lb_ol="$(mktemp "${TMPDIR:-/tmp}/longboat-overlay.XXXXXX")" || return 1
+  _lb_orc=0
+  _lb_wk_links "$2" "$2" || _lb_orc=1
+  [ "$_lb_orc" -ne 0 ] || mkdir -p "$_lb_otree" || _lb_orc=1
+  if [ "$_lb_orc" -eq 0 ] && [ "$3" = 1 ]; then _lb_wk_drop "$_lb_otree" "$2" || _lb_orc=1; fi
+  [ "$_lb_orc" -ne 0 ] || _lb_wk_merge "$_lb_otree" "$2" || _lb_orc=1
+  [ "$_lb_orc" -ne 0 ] || _lb_wk_links "$_lb_otree" "$_lb_otree, once $2 is overlaid," || _lb_orc=1
+  rm -f "$_lb_ol"
+  return "$_lb_orc"
+}
+
+# spec: tests/webkit-overlay-test.sh test_unsupplied_binary_fails_unless_dropped -- a Mach-O a no-macho layer dropped
+#       must come from a later layer or be excused by the recipe's drop line for that very path; never silently
+#       left out. <recipe> is a file holding lb_wk_recipe's output.
+lb_wk_unsupplied() {
+  [ $# -eq 2 ] && [ -f "$2" ] || { echo "usage: lb_wk_unsupplied <tree> <recipe-file>" >&2; return 2; }
+  _lb_utree="${1%/}"
+  [ -f "$_lb_utree.dropped" ] || return 0
+  _lb_urc=0
+  while IFS= read -r _lb_ue; do
+    awk -F '\t' -v p="$_lb_ue" '$1 == "drop" && $2 == p { f = 1 } END { exit !f }' "$2" && continue
+    case "$_lb_ue" in */*) _lb_up="${_lb_ue%/*}" ;; *) _lb_up="" ;; esac
+    if _lb_wk_inside "$_lb_utree" "$_lb_up" 2>/dev/null; then
+      _lb_ud="$_lb_utree/${_lb_rv:+$_lb_rv/}${_lb_ue##*/}"
+      if [ -h "$_lb_ud" ] || [ -e "$_lb_ud" ]; then continue; fi
+    fi
+    echo "longboat: no layer supplies $_lb_ue, a binary a no-macho layer dropped, and the recipe has no drop for it" >&2
+    _lb_urc=1
+  done < "$_lb_utree.dropped"
+  return "$_lb_urc"
+}
+
+# spec: tests/webkit-overlay-test.sh test_manifest_round_trips_a_path_with_spaces -- one line per entry of the tree,
+#       tab-separated, the path last: d <path>; f <x or -> <sha256> <path>, x for any execute bit; l <target>
+#       <path>. Sorted by path, LC_ALL=C, as tests/webkit-pins-test.sh checks a committed one. A path holding a tab,
+#       a newline or a backslash (which the hash tools escape), or an entry of another type, is refused.
+#       Hashed as shipyard's verified fetch does: shasum -a 256, else coreutils' sha256sum.
+lb_wk_manifest() {
+  [ $# -eq 1 ] && [ -d "${1:-}" ] || { echo "usage: lb_wk_manifest <tree>" >&2; return 2; }
+  if command -v shasum >/dev/null 2>&1; then _lb_mh="shasum -a 256"
+  elif command -v sha256sum >/dev/null 2>&1; then _lb_mh=sha256sum
+  else echo "longboat: no SHA-256 tool (shasum or sha256sum) to make the manifest with" >&2; return 1
+  fi
+  _lb_md="$(mktemp -d "${TMPDIR:-/tmp}/longboat-manifest.XXXXXX")" || return 1
+  _lb_mrc=0
+  (
+    cd "$1" || exit 1
+    _lb_nl='
+'
+    _lb_tb="$(printf '\t')"
+    _lb_odd="$(find . \( -name "*$_lb_nl*" -o -name "*$_lb_tb*" -o -name '*\\*' \) -print)"
+    [ -z "$_lb_odd" ] || { echo "longboat: $1 holds a path with a tab, newline or backslash: $_lb_odd" >&2; exit 1; }
+    _lb_odd="$(find . ! -type d ! -type f ! -type l -print)"
+    [ -z "$_lb_odd" ] || { echo "longboat: $1 holds an entry that is no file, dir or symlink: $_lb_odd" >&2; exit 1; }
+    find . -type d ! -name . | awk '{ sub(/^\.\//, ""); print "d\t" $0 }' > "$_lb_md/d" || exit 1
+    _lb_mx='( -perm -100 -o -perm -010 -o -perm -001 )'
+    find . -type f $_lb_mx -exec $_lb_mh {} + > "$_lb_md/x" || exit 1
+    find . -type f ! $_lb_mx -exec $_lb_mh {} + > "$_lb_md/n" || exit 1
+    awk -v t=x '{ p = substr($0, 67); sub(/^\.\//, "", p); print "f\t" t "\t" substr($0, 1, 64) "\t" p }' \
+      "$_lb_md/x" > "$_lb_md/f" || exit 1
+    awk -v t=- '{ p = substr($0, 67); sub(/^\.\//, "", p); print "f\t" t "\t" substr($0, 1, 64) "\t" p }' \
+      "$_lb_md/n" >> "$_lb_md/f" || exit 1
+    find . -type l > "$_lb_md/ls" || exit 1
+    while IFS= read -r _lb_ml; do
+      _lb_mt="$(readlink "$_lb_ml")" || exit 1
+      case "$_lb_mt" in
+        *"$_lb_tb"*|*"$_lb_nl"*|'') echo "longboat: $1/$_lb_ml is a symlink to an odd target" >&2; exit 1 ;;
+      esac
+      printf 'l\t%s\t%s\n' "$_lb_mt" "${_lb_ml#./}"
+    done < "$_lb_md/ls" > "$_lb_md/l" || exit 1
+  ) || _lb_mrc=1
+  if [ "$_lb_mrc" -eq 0 ]; then
+    cat "$_lb_md/d" "$_lb_md/f" "$_lb_md/l" | awk -F '\t' '{ print $NF "\t" $0 }' \
+      | LC_ALL=C sort -t "$(printf '\t')" -k1,1 | cut -f2- > "$_lb_md/all" && cat "$_lb_md/all" || _lb_mrc=1
+  fi
+  rm -rf "$_lb_md"
+  return "$_lb_mrc"
+}
+
+# spec: tests/webkit-overlay-test.sh test_check_reports_each_kind_of_difference, test_manifest_ignores_comment_block
+#       -- the tree against a committed manifest, its # comment block aside; on a difference, exit 1 naming the first
+#       ten differing lines by path, - for what the manifest expects and + for what the tree has
+lb_wk_check() {
+  [ $# -eq 2 ] && [ -f "${2:-}" ] || { echo "usage: lb_wk_check <tree> <manifest>" >&2; return 2; }
+  _lb_cd="$(mktemp -d "${TMPDIR:-/tmp}/longboat-check.XXXXXX")" || return 1
+  _lb_crc=0
+  lb_wk_manifest "$1" > "$_lb_cd/found" || _lb_crc=1
+  if [ "$_lb_crc" -eq 0 ]; then
+    awk '!/^#/ && NF' "$2" > "$_lb_cd/expected"
+    LC_ALL=C sort "$_lb_cd/expected" > "$_lb_cd/e.sorted"
+    LC_ALL=C sort "$_lb_cd/found" > "$_lb_cd/f.sorted"
+    { LC_ALL=C comm -23 "$_lb_cd/e.sorted" "$_lb_cd/f.sorted" | awk -F '\t' '{ print $NF "\t0\t-" $0 }'
+      LC_ALL=C comm -13 "$_lb_cd/e.sorted" "$_lb_cd/f.sorted" | awk -F '\t' '{ print $NF "\t1\t+" $0 }'
+    } | LC_ALL=C sort -t "$(printf '\t')" -k1,1 -k2,2 | cut -f3- > "$_lb_cd/diff"
+    if [ -s "$_lb_cd/diff" ]; then
+      _lb_cn="$(wc -l < "$_lb_cd/diff" | tr -d ' ')"
+      {
+        echo "longboat: $1 does not match $2 ($_lb_cn differing lines; - expected, + found):"
+        head -n 10 "$_lb_cd/diff"
+        [ "$_lb_cn" -le 10 ] || echo "longboat: and $((_lb_cn - 10)) more"
+      } >&2
+      _lb_crc=1
+    fi
+  fi
+  rm -rf "$_lb_cd"
+  return "$_lb_crc"
 }
