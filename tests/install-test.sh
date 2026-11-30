@@ -215,6 +215,16 @@ test_home_untouched() {
   [ -z "$(ls -A "$T/home")" ]
 }
 
+# spec: src/install.sh lb_own_epoch -- a checkout owned by another user (root's sudo in someone's checkout, or a
+#       shared mount) still gives its commit time, whatever HOME's git config says; git's
+#       GIT_TEST_ASSUME_DIFFERENT_OWNER makes the ownership look foreign without root
+test_epoch_from_a_checkout_another_user_owns() {
+  mkdir -p "$T/home3"
+  rm -rf "$T/dist3"
+  HOME="$T/home3" GIT_TEST_ASSUME_DIFFERENT_OWNER=1 env -u SOURCE_DATE_EPOCH \
+    sh "$LB" sdk install 10.9 --pkg-only "$T/dist3" >/dev/null 2>"$T/err3" || { cat "$T/err3" >&2; return 1; }
+}
+
 test_install_failure_leaves_nothing() {
   mkdir -p "$T/fdist"
   echo old > "$T/fdist/sdk10-9-old.pkg"
@@ -389,7 +399,7 @@ test_old_install_form_keeps_stdout() {
 for t in test_shipyard_copy_holds_what_it_calls test_install_needs_root test_pkg_only_builds_conformant_pkg test_pkg_payload test_pkg_carries_sdk_settings_json_from_a_pristine_sdk \
     test_pkg_only_shows_four_steps test_failing_step_shows_its_output \
     test_installer_failure_fails_install test_installer_success_prints_installed_path \
-    test_home_untouched test_install_failure_leaves_nothing test_root_install_failure_leaves_installed_sdk test_missing_version_exits_2 test_pkg_stamps_longboats_time_not_the_cwds \
+    test_home_untouched test_epoch_from_a_checkout_another_user_owns test_install_failure_leaves_nothing test_root_install_failure_leaves_installed_sdk test_missing_version_exits_2 test_pkg_stamps_longboats_time_not_the_cwds \
     test_sdk_name test_pkg_title_10_9 test_pkg_only_builds_11_3 test_pkg_only_builds_26_1_as_shipped test_pkg_only_as_an_earlier_name test_as_refuses_other_names test_old_install_form_keeps_stdout; do
   check "$t"
 done

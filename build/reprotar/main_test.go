@@ -336,7 +336,12 @@ func TestRefusesSymlinksAndLongNames(t *testing.T) {
 	t.Run("a name that is not ASCII", func(t *testing.T) {
 		root := t.TempDir()
 		file(t, root, "café")
-		refused(t, root, "café", "USTAR")
+		// platform: HFS+ (OS X 10.9) stores a name decomposed (NFD), so the refusal names "café" as the disk gives it back
+		entries, err := os.ReadDir(root)
+		if err != nil || len(entries) != 1 {
+			t.Fatalf("reading back %s: %v, %d entries", root, err, len(entries))
+		}
+		refused(t, root, entries[0].Name(), "USTAR")
 	})
 
 	t.Run("a named pipe", func(t *testing.T) {

@@ -23,12 +23,14 @@ lb_own_version() {
 # spec: tests/install-test.sh test_pkg_stamps_longboats_time_not_the_cwds -- the time sdk install stamps the
 #       pkg with: the SOURCE_DATE_EPOCH file package.sh writes beside install.sh, else the commit time of the
 #       checkout install.sh is in; never the repo at the current directory
+# spec: tests/install-test.sh test_epoch_from_a_checkout_another_user_owns -- git refuses a repo another user owns
+#       unless config marks it safe; only reading HEAD's time, so this one command marks it safe itself
 lb_own_epoch() {
   _lb_d="$(lb_selfdir)"
   if [ -f "$_lb_d/SOURCE_DATE_EPOCH" ]; then
     _lb_e="$(sed -n '1p' "$_lb_d/SOURCE_DATE_EPOCH" | tr -d ' \t')"
   else
-    _lb_e="$(cd "$_lb_d" && git log -1 --format=%ct 2>/dev/null)" || _lb_e=""
+    _lb_e="$(cd "$_lb_d" && git -c safe.directory='*' log -1 --format=%ct 2>/dev/null)" || _lb_e=""
   fi
   case "$_lb_e" in ''|*[!0-9]*) return 1 ;; esac
   printf '%s\n' "$_lb_e"
