@@ -187,6 +187,68 @@ test_interrupt_cleans_up() {
   no_work_dir
 }
 
+# spec: src/webkit.sh lb_wk_overlay, lb_wk_manifest, lb_wk_check -- an interrupt in step 4 (the overlay's find) or in
+#       step 5 (the check's manifest, whose find -perm blocks) leaves none of their scratch in $TMPDIR: it is made in the work dir,
+#       which the trap removes
+test_interrupt_leaves_no_scratch() {
+  mkdir -p "$T/bin/blockfind"
+  cat > "$T/bin/blockfind/find" <<EOS
+#!/bin/sh
+case "\$*" in
+  *"\$BLOCK_ON"*) echo \$\$ > "$T/blocked2"; exec sleep 60 ;;
+esac
+exec /usr/bin/find "\$@"
+EOS
+  chmod 755 "$T/bin/blockfind/find"
+  wf "" fetch 10.9 --into "$T/d14"
+  [ "$rc" -eq 0 ] || { said; return 1; }
+  for _on in '! -name .' '-perm'; do
+    rm -rf "$T/d14/$SHORT" "$T/blocked2"
+    BLOCK_ON="$_on" PATH="$T/bin/blockfind:$T/bin/stubs:$PATH" sh "$LB" webkit fetch 10.9 --into "$T/d14" >"$T/out" 2>"$T/err" &
+    _pid=$!
+    _n=0
+    while [ ! -s "$T/blocked2" ] && [ "$_n" -lt 300 ]; do sleep 0.1 2>/dev/null || sleep 1; _n=$((_n + 1)); done
+    [ -s "$T/blocked2" ] || { kill "$_pid" 2>/dev/null; echo "never reached find $_on: $(cat "$T/err")" >&2; return 1; }
+    kill -s TERM "$_pid"
+    wait "$_pid" || :
+    [ -z "$(ls -A "$TMPDIR" | grep '^longboat-' || true)" ] || { echo "after an interrupt at find $_on, left in TMPDIR: $(ls -A "$TMPDIR")" >&2; return 1; }
+  done
+}
+
+# spec: src/webkit.sh lb_webkit_fetch -- on Linux a recipe with a layer that opens a member of a member (10.9's
+#       RecoveryHDMeta.dmg>BaseSystem.dmg, the only disk image) needs 7z or 7zz, which is checked before a download;
+#       10.6's recipe has no such layer and needs neither
+test_linux_without_7z_refuses_before_download() {
+  linuxbin "$T/no7z"
+  ln -s "$(command -v bsdtar)" "$T/no7z/bsdtar"
+  mkdir -p "$T/wk7z/$SHORT"
+  sed 's#^layer Base.pkg Payload no-macho#layer Base.pkg Meta.dmg>Base.dmg no-macho#' "$T/wk/$SHORT/recipe" > "$T/wk7z/$SHORT/recipe"
+  grep -q 'Meta.dmg>Base.dmg' "$T/wk7z/$SHORT/recipe" || { echo "the recipe has no chain" >&2; return 1; }
+  rc=0
+  LONGBOAT_WEBKIT_DIR="$T/wk7z" PATH="$T/no7z" /bin/sh "$LB" webkit fetch 10.9 --into "$T/d15" >"$T/out" 2>"$T/err" || rc=$?
+  [ "$rc" -eq 1 ] && grep -q '7z or 7zz' "$T/err" && [ -z "$(ls -A "$T/d15/cache" 2>/dev/null)" ] || { said; return 1; }
+  ( LIBEXEC="$root/src"; LONGBOAT_WEBKIT_DIR="$root/webkit"; . "$root/src/devtools.sh"; . "$root/src/webkit.sh"
+    _lb_wk_needs_7z webkit9537-78-2 && ! _lb_wk_needs_7z webkit6534-59-10 ) || { echo "the real recipes: 10.9 should need 7z, 10.6 not" >&2; return 1; }
+}
+
+# spec: src/webkit.sh _lb_wk_needs_7z -- decided by name before the download: a layer needs 7-Zip off a Mac when its
+#       pinned file or any member of its chain ends in .dmg, whatever the case; a chain with no .dmg does not
+test_needs_7z_is_decided_by_dmg_names() {
+  mkdir -p "$T/wkn"
+  _n=0
+  for _c in "yes:layer X.pkg Meta.dmg Payload" "yes:layer X.dmg" "yes:layer X.pkg Outer.pkg>Inner.DMG" \
+    "no:layer X.pkg Outer.pkg>Inner.pkg" "no:layer X.pkg Payload" "no:layer X.pkg Dist.pkg>Inner.pkg>Payload"; do
+    _n=$((_n + 1)); _want="${_c%%:*}"; _line="${_c#*:}"
+    case "$_line" in "layer X.pkg Meta.dmg Payload") _line="layer X.pkg Meta.dmg" ;; esac
+    mkdir -p "$T/wkn/s$_n"
+    printf '%s\n' "$_line" > "$T/wkn/s$_n/recipe"
+    _got=no
+    ( LIBEXEC="$root/src"; LONGBOAT_WEBKIT_DIR="$T/wkn"; . "$root/src/devtools.sh"; . "$root/src/webkit.sh"
+      _lb_wk_needs_7z "s$_n" ) && _got=yes
+    [ "$_got" = "$_want" ] || { echo "'$_line': want $_want, got $_got" >&2; return 1; }
+  done
+}
+
 test_uninstall_resolves_the_os() {
   wf "$T/bin/darwin:$T/bin/user" uninstall 10.9
   [ "$rc" -eq 2 ] && grep -q 'removing WebKit 9537.78.2 needs root: sudo longboat webkit uninstall 10.9' "$T/err" || { said; return 1; }
@@ -199,7 +261,7 @@ test_uninstall_resolves_the_os() {
 for t in test_fetch_assembles_into_dir test_manifest_names_the_os_as_apple_did test_fetch_by_os test_fetch_bad_sha_refuses test_fetch_manifest_mismatch_cleans_up \
   test_signature_before_expiry test_signature_after_expiry test_space_checked_before_download test_cached_files_are_reused \
   test_fetch_defaults_to_the_current_dir test_fetch_refuses_an_existing_set test_fetch_usage test_linux_without_bsdtar_refuses_before_download \
-  test_interrupt_cleans_up test_uninstall_resolves_the_os; do
+  test_interrupt_cleans_up test_interrupt_leaves_no_scratch test_linux_without_7z_refuses_before_download test_needs_7z_is_decided_by_dmg_names test_uninstall_resolves_the_os; do
   check "$t"
 done
 exit "$fail"

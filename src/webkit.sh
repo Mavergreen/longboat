@@ -585,7 +585,7 @@ lb_wk_overlay() {
     return 2
   }
   _lb_otree="${1%/}"
-  _lb_ol="$(mktemp "${TMPDIR:-/tmp}/longboat-overlay.XXXXXX")" || return 1
+  _lb_ol="$(mktemp "${_lb_ww:-${TMPDIR:-/tmp}}/longboat-overlay.XXXXXX")" || return 1
   _lb_orc=0
   _lb_wk_links "$2" "$2" || _lb_orc=1
   [ "$_lb_orc" -ne 0 ] || mkdir -p "$_lb_otree" || _lb_orc=1
@@ -630,7 +630,7 @@ lb_wk_manifest() {
   elif command -v sha256sum >/dev/null 2>&1; then _lb_mh=sha256sum
   else echo "longboat: no SHA-256 tool (shasum or sha256sum) to make the manifest with" >&2; return 1
   fi
-  _lb_md="$(mktemp -d "${TMPDIR:-/tmp}/longboat-manifest.XXXXXX")" || return 1
+  _lb_md="$(mktemp -d "${_lb_ww:-${TMPDIR:-/tmp}}/longboat-manifest.XXXXXX")" || return 1
   _lb_mrc=0
   (
     cd "$1" || exit 1
@@ -691,7 +691,7 @@ lb_wk_manifest() {
 #       ten differing lines by path, - for what the manifest expects and + for what the tree has
 lb_wk_check() {
   [ $# -eq 2 ] && [ -f "${2:-}" ] || { echo "usage: lb_wk_check <tree> <manifest>" >&2; return 2; }
-  _lb_cd="$(mktemp -d "${TMPDIR:-/tmp}/longboat-check.XXXXXX")" || return 1
+  _lb_cd="$(mktemp -d "${_lb_ww:-${TMPDIR:-/tmp}}/longboat-check.XXXXXX")" || return 1
   _lb_crc=0
   lb_wk_manifest "$1" > "$_lb_cd/found" || _lb_crc=1
   if [ "$_lb_crc" -eq 0 ]; then
@@ -903,6 +903,20 @@ _lb_wk_acquire() {
   lb_wk_signatures 3 "$1" "$3"
 }
 
+# spec: tests/webkit-fetch-test.sh test_needs_7z_is_decided_by_dmg_names, test_linux_without_7z_refuses_before_download
+#       -- whether the set's recipe has a layer whose pinned file, or any >-separated member of its chain, has a name
+#       ending in .dmg (any case). Off a Mac such a layer needs 7-Zip. This is a guess from names, made so a missing
+#       tool is reported before a download; lb_wk_layer's magic-byte check (_lb_wk_kind) stays the authority once
+#       the files are here, and decides what each container really is.
+_lb_wk_needs_7z() {
+  lb_wk_recipe "$1" | awk -F '\t' '
+    $1 == "layer" {
+      n = split($2 ">" $3, p, ">")
+      for (i = 1; i <= n; i++) if (tolower(p[i]) ~ /\.dmg$/) f = 1
+    }
+    END { exit !f }'
+}
+
 # spec: tests/webkit-fetch-test.sh -- longboat webkit fetch: no root, no install; everything is checked (space before
 #       any download, the pins, Apple's signatures, the manifest) before DIR/<short> exists, and a DIR/<short>
 #       already there is never touched
@@ -925,6 +939,12 @@ lb_webkit_fetch() {
   # spec: tests/webkit-fetch-test.sh test_linux_without_bsdtar_refuses_before_download -- before a gigabyte comes down
   if [ "$(uname -s)" != Darwin ] && ! command -v bsdtar >/dev/null 2>&1; then
     echo "longboat: opening Apple's packages here needs bsdtar (libarchive); install it and try again" >&2
+    return 1
+  fi
+  # spec: tests/webkit-fetch-test.sh test_linux_without_7z_refuses_before_download -- before a gigabyte comes down
+  if [ "$(uname -s)" != Darwin ] && _lb_wk_needs_7z "$_lb_short" && ! command -v 7zz >/dev/null 2>&1 \
+    && ! command -v 7z >/dev/null 2>&1; then
+    echo "longboat: opening Apple's disk images here needs 7z or 7zz (7-Zip); install it and try again" >&2
     return 1
   fi
   [ -n "$_lb_hasinto" ] || _lb_into=.
