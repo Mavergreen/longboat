@@ -9,7 +9,8 @@
 #       /Library/Developer/CommandLineTools and /usr/include with Apple's receipts. That is not a Mavergreen
 #       product, and Longboat never changes or removes it afterwards.
 
-# spec: tests/clt-install-test.sh test_unsigned_pkg_refused -- pkgutil must say "signed Apple Software"
+# spec: tests/clt-install-test.sh test_unsigned_pkg_refused -- pkgutil must say "signed Apple Software", until the
+#       certificate's expiry (src/devtools.sh lb_dt_signatures)
 lb_clt_signature() {
   for _lb_p in "$@"; do
     pkgutil --check-signature "$_lb_p" 2>/dev/null | grep -q 'Status: signed Apple Software' || {
@@ -70,7 +71,7 @@ lb_clt_install() {
   if [ -n "$_lb_pkgonly" ]; then lb_progress_init 6; else lb_progress_init 7; fi
   lb_step_run 1 "checking free space" lb_dt_space "$_lb_exp" "$_lb_cache" "${TMPDIR:-/tmp}" || return 1
   _lb_pkg="$(lb_step_show 2 "fetching the Command Line Tools $_lb_ver" lb_dt_fetch clt "$_lb_ver" "$_lb_cache" first)" || return 1
-  lb_step_run 3 "checking Apple's signature" lb_clt_signature "$_lb_pkg" || return 1
+  lb_dt_signatures 3 "checking Apple's signature" lb_clt_signature "$_lb_pkg" || return 1
   _lb_cw="$(lb_dt_workdir clt)" || return 1
   trap 'lb_clt_cleanup' EXIT
   trap 'exit 1' HUP INT TERM
@@ -126,13 +127,17 @@ lb_clt_system() {
 '
   set -- $_lb_pkgs
   IFS="$_lb_oifs"
-  lb_step_run 3 "checking Apple's signatures" lb_clt_signature "$@" || return 1
+  lb_dt_signatures 3 "checking Apple's signatures" lb_clt_signature "$@" || return 1
+  # spec: tests/clt-install-test.sh test_system_signature_after_expiry -- once the certificate has expired, Apple's
+  #       installer takes the pkgs, already checked against their pins, only with -allowUntrusted
+  _lb_trust=""
+  if lb_dt_expired; then _lb_trust=-allowUntrusted; fi
   _lb_i=3 _lb_done=""
   for _lb_p in "$@"; do
     _lb_i=$((_lb_i + 1))
     lb_step_start "$_lb_i" "installing ${_lb_p##*/}"
     _lb_irc=0
-    installer -pkg "$_lb_p" -target / >&2 || _lb_irc=1
+    installer $_lb_trust -pkg "$_lb_p" -target / >&2 || _lb_irc=1
     lb_step_end "$_lb_i" "installing ${_lb_p##*/}" "$_lb_irc"
     # spec: tests/clt-install-test.sh test_system_reports_a_partial_install
     if [ "$_lb_irc" -ne 0 ]; then

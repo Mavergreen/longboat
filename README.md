@@ -91,7 +91,8 @@ sudo longboat clt install 6.2 --system
 ```
 
 That is not a Longboat package, and removing it is Apple's way. It stops if a Command Line Tools is already
-installed, unless you add `--reinstall`.
+installed, unless you add `--reinstall`. Either way, Apple's signatures on the packages are checked until they expire on
+2029-04-14; after that the pins alone decide.
 
 `longboat xcode list` and `longboat clt list` show what's on offer; `uninstall` removes a package; `fetch
 6.2 --into DIR` downloads and checks without installing, on Linux too.

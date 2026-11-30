@@ -717,17 +717,12 @@ lb_wk_check() {
   return "$_lb_crc"
 }
 
-# spec: tests/webkit-fetch-test.sh test_signature_before_expiry, test_signature_after_expiry -- 2029-04-14, the expiry of the
-#       leaf certificate that signs Apple's 2019 Software Update pkgs: before it, pkgutil must say "signed Apple Software"; on and after
-#       it, the check is skipped with a note and the sha256 pins alone decide
-_lb_wk_expiry=2029-04-14
-
 # spec: tests/webkit-fetch-test.sh test_signature_before_expiry -- each pinned file that is a pkg, by its magic
 _lb_wk_signed() {
   lb_dt_files webkit "$1" | while read -r _lb_su _lb_ss; do
     _lb_sf="$2/${_lb_su##*/}"
     [ "$(_lb_wk_kind "$_lb_sf")" = xar ] || continue
-    # platform: guarded macOS-only call -- lb_wk_signatures runs this only when uname -s is Darwin
+    # platform: guarded macOS-only call -- lb_dt_signatures runs this only when uname -s is Darwin
     pkgutil --check-signature "$_lb_sf" 2>/dev/null | grep -q 'Status: signed Apple Software' || {
       echo "longboat: $_lb_sf does not carry Apple's signature (pkgutil --check-signature)" >&2
       exit 1
@@ -735,23 +730,8 @@ _lb_wk_signed() {
   done
 }
 
-# spec: tests/webkit-fetch-test.sh test_signature_before_expiry, test_signature_after_expiry -- today, from date, in
-#       UTC, against the expiry; off a Mac there is no pkgutil, so the pins decide there too
-lb_wk_signatures() {
-  _lb_sl="checking Apple's signatures"
-  _lb_today="$(date -u +%Y-%m-%d)" || return 1
-  case "$_lb_today" in
-    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
-    *) echo "longboat: date gave '$_lb_today' for today, not YYYY-MM-DD" >&2; return 1 ;;
-  esac
-  if [ "$(echo "$_lb_today" | tr -d -)" -ge "$(echo "$_lb_wk_expiry" | tr -d -)" ]; then
-    lb_step_note "$1" "$_lb_sl" "skipped, since Apple's signing certificate expired on $_lb_wk_expiry; the sha256 pins decide"
-  elif [ "$(uname -s)" != Darwin ]; then
-    lb_step_note "$1" "$_lb_sl" "skipped, since only a Mac's pkgutil checks them; the sha256 pins decide"
-  else
-    lb_step_run "$1" "$_lb_sl" _lb_wk_signed "$2" "$3"
-  fi
-}
+# spec: src/devtools.sh lb_dt_signatures -- Apple's signature on each pinned pkg, until the certificate's expiry
+lb_wk_signatures() { lb_dt_signatures "$1" "checking Apple's signatures" _lb_wk_signed "$2" "$3"; }
 
 # spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- _lb_wk_split <recipe-file> <dir>: each layer K of
 #       the normalized recipe as <dir>/K.layer (its file, member chain, no-macho flag and root, a line each) and

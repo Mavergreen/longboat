@@ -28,7 +28,8 @@ fi
 export LONGBOAT_SHIPYARD_DIR
 
 # spec: 2026-11-29-longboat-xcode-design -- the fixtures: Apple's two pkgs' shapes, pinned by their real sha256
-mkdir -p "$T/exe/Library/Developer/CommandLineTools/usr/bin" "$T/dev/usr/include" "$T/served" "$T/pins" "$T/bin/stubs" "$T/bin/user" "$T/bin/v1015"
+mkdir -p "$T/exe/Library/Developer/CommandLineTools/usr/bin" "$T/dev/usr/include" "$T/served" "$T/pins" "$T/bin/stubs" "$T/bin/user" "$T/bin/v1015" \
+  "$T/bin/before" "$T/bin/after"
 printf '#!/bin/sh\necho clang\n' > "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang"
 chmod 755 "$T/exe/Library/Developer/CommandLineTools/usr/bin/clang"
 # spec: src/devtools.sh lb_dt_unlink -- Apple's CLTools payload holds hard links (flex++.1 and flex.1), which the
@@ -42,12 +43,13 @@ row() { printf '6.2\tclt6-2\t%s\tfile://%s\t%s\t%s\t100000\t10.9\n' "$1" "$T/ser
 { row CLTools_Executables_OSX109; row DevSDK_OSX109; } > "$T/pins/clt.tsv"
 echo "clt6-2 dev.mavergreen.longboat.clt6-2 longboat" > "$T/registry"
 
-# spec: 2026-11-29-longboat-xcode-design -- stubs. pkgutil: --check-signature says "signed Apple Software" unless the pkg's basename is in $T/sigfail;
-#       --pkg-info com.apple.pkg.CLTools_Executables answers from $T/existing-clt when it exists; the rest is the real one.
+# spec: 2026-11-29-longboat-xcode-design -- stubs. pkgutil: --check-signature, logged to $T/sig.log, says "signed Apple Software"
+#       unless the pkg's basename is in $T/sigfail; --pkg-info com.apple.pkg.CLTools_Executables answers from $T/existing-clt when it exists; the rest is the real one.
 cat > "$T/bin/stubs/pkgutil" <<EOS
 #!/bin/sh
 case "\$1" in
   --check-signature)
+    printf '%s\n' "\$2" >> "$T/sig.log"
     if grep -qxF "\$(basename "\$2")" "$T/sigfail" 2>/dev/null; then
       printf 'Package "%s":\n   Status: no signature\n' "\$(basename "\$2")"; exit 1
     fi
@@ -63,6 +65,11 @@ printf '#!/bin/sh\necho 0\n' > "$T/bin/stubs/id"
 printf '#!/bin/sh\necho 10.9.5\n' > "$T/bin/stubs/sw_vers"
 printf '#!/bin/sh\necho 501\n' > "$T/bin/user/id"
 printf '#!/bin/sh\necho 10.15.7\n' > "$T/bin/v1015/sw_vers"
+# spec: src/devtools.sh lb_dt_signatures -- date says today, +%Y-%m-%d, is 2028-01-01 (bin/before) or 2029-04-14 (bin/after)
+real_date="$(command -v date)"
+for d in before:2028-01-01 after:2029-04-14; do
+  printf '#!/bin/sh\ncase "$*" in *+%%Y-%%m-%%d*) echo %s ;; *) exec "%s" "$@" ;; esac\n' "${d#*:}" "$real_date" > "$T/bin/${d%%:*}/date"
+done
 chmod 755 "$T"/bin/*/*
 
 LONGBOAT_PINS_DIR="$T/pins"
@@ -79,7 +86,14 @@ check() {
 # spec: 2026-11-29-longboat-xcode-design -- ci <PATH prefix> <args...>: longboat clt install with the stubs after the prefix, its exit status in $rc
 ci() { _p="$1"; shift; rc=0; rm -f "$T/installer.log"; : > "$T/installer.log"
   PATH="$_p:$T/bin/stubs:$PATH" sh "$LB" clt install "$@" >"$T/out" 2>"$T/err" || rc=$?; }
-fresh() { rm -f "$T/sigfail" "$T/existing-clt"; }
+fresh() { rm -f "$T/sigfail" "$T/existing-clt" "$T/sig.log"; }
+said() { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 10 "$T/err")'" >&2; }
+# one_expiry_note: the run noted, once, that the signature check was skipped for the 2029-04-14 expiry, and never asked pkgutil
+one_expiry_note() {
+  [ "$(grep -c 'skipped' "$T/err")" -eq 1 ] && grep 'skipped' "$T/err" | grep -q '2029-04-14' \
+    || { echo "want one note naming the expiry: $(cat "$T/err")" >&2; return 1; }
+  [ ! -s "$T/sig.log" ] || { echo "pkgutil was asked after the expiry: $(cat "$T/sig.log")" >&2; return 1; }
+}
 
 test_pkg_only_builds_clt_pkg() {
   fresh
@@ -108,7 +122,7 @@ test_pkg_only_is_conformant() {
 test_unsigned_pkg_refused() {
   fresh; echo CLTools_Executables_OSX109.pkg > "$T/sigfail"
   rm -rf "$T/dist2"
-  ci "$T/bin/user" 6.2 --pkg-only "$T/dist2"
+  ci "$T/bin/user:$T/bin/before" 6.2 --pkg-only "$T/dist2"
   [ "$rc" -eq 1 ] && grep -q "Apple's signature" "$T/err" && [ -z "$(ls "$T/dist2"/*.pkg 2>/dev/null)" ] \
     || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
 }
@@ -124,17 +138,18 @@ headers: pass -isysroot /usr/local/mavergreen/sdk10-9/SDKs/MacOSX10.9.sdk, or us
 
 test_system_installs_both_in_order() {
   fresh
-  ci "" 6.2 --system
+  ci "$T/bin/before" 6.2 --system
   [ "$rc" -eq 0 ] || { echo "exit $rc, err '$(tail -n 10 "$T/err")'" >&2; return 1; }
   [ "$(sed 's| -target /$||; s|.*/||' "$T/installer.log")" = "CLTools_Executables_OSX109.pkg
 DevSDK_OSX109.pkg" ] || { echo "installer log: $(cat "$T/installer.log")" >&2; return 1; }
   grep -q -- '-target /$' "$T/installer.log" \
     && grep -q "not a Mavergreen product" "$T/out" || { echo "out '$(cat "$T/out")'" >&2; return 1; }
+  ! grep -q -- '-allowUntrusted' "$T/installer.log" || { echo "trusted an expired certificate early: $(cat "$T/installer.log")" >&2; return 1; }
 }
 
 test_system_installs_nothing_when_devsdk_fails() {
   fresh; echo DevSDK_OSX109.pkg > "$T/sigfail"
-  ci "" 6.2 --system
+  ci "$T/bin/before" 6.2 --system
   [ "$rc" -eq 1 ] && [ ! -s "$T/installer.log" ] && grep -q "DevSDK_OSX109.pkg" "$T/err" \
     || { echo "exit $rc, log '$(cat "$T/installer.log")', err '$(tail -n 5 "$T/err")'" >&2; return 1; }
 }
@@ -203,6 +218,25 @@ test_system_space_counts_every_pkg() {
     || { echo "exit $rc, err '$(tail -n 5 "$T/err")'" >&2; return 1; }
 }
 
+# spec: src/devtools.sh lb_dt_signatures -- on and after 2029-04-14, when the certificate that signs Apple's CLT pkgs
+#       expires, the signature check is skipped with a note and the sha256 pins alone decide
+test_signature_after_expiry() {
+  fresh; echo CLTools_Executables_OSX109.pkg > "$T/sigfail"
+  rm -rf "$T/dist4"
+  ci "$T/bin/user:$T/bin/after" 6.2 --pkg-only "$T/dist4"
+  [ "$rc" -eq 0 ] && [ -f "$T/dist4/clt6-2-20261129.1.pkg" ] || { said; return 1; }
+  one_expiry_note
+}
+
+test_system_signature_after_expiry() {
+  fresh; echo DevSDK_OSX109.pkg > "$T/sigfail"
+  ci "$T/bin/after" 6.2 --system
+  [ "$rc" -eq 0 ] && [ "$(wc -l < "$T/installer.log" | tr -d ' ')" -eq 2 ] || { said; return 1; }
+  # spec: man installer -- Apple's installer refuses a pkg whose certificate has expired unless -allowUntrusted
+  [ "$(grep -c -- '^-allowUntrusted -pkg ' "$T/installer.log")" -eq 2 ] || { echo "installer: $(cat "$T/installer.log")" >&2; return 1; }
+  one_expiry_note
+}
+
 test_system_needs_root() {
   fresh
   ci "$T/bin/user" 6.2 --system
@@ -214,7 +248,7 @@ for t in test_pkg_only_builds_clt_pkg test_pkg_only_is_conformant test_unsigned_
   test_system_installs_nothing_when_devsdk_fails test_system_stops_over_an_existing_clt test_system_reinstall_proceeds \
   test_system_refuses_off_10_9 test_system_with_pkg_only_is_usage test_reinstall_without_system_is_usage \
   test_system_needs_root test_pkg_only_takes_a_relative_dir test_system_reports_a_partial_install \
-  test_system_space_counts_every_pkg; do
+  test_system_space_counts_every_pkg test_signature_after_expiry test_system_signature_after_expiry; do
   check "$t"
 done
 exit "$fail"

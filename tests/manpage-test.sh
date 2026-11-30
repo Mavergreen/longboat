@@ -50,6 +50,14 @@ test_clt_system_disclaims() {
     || { echo "the page does not disclaim clt install --system" >&2; return 1; }
 }
 
+# spec: src/devtools.sh lb_dt_signatures -- the page says clt install's signature check also stops on 2029-04-14,
+#       and that --system then hands Apple's installer -allowUntrusted
+test_clt_signature_expiry() {
+  render > "$T/page" || return 1
+  grep -q 'Command Line Tools packages expires on 2029-04-14' "$T/page" && grep -qF -- '-allowUntrusted' "$T/page" \
+    || { echo "the page does not say what happens to clt install's signature check on 2029-04-14" >&2; return 1; }
+}
+
 # spec: docs/longboat.1 -- the page says where each period WebKit set comes from, what checks it, where it
 #       installs, the verbs and flags, and that Apple's signatures stop counting on 2029-04-14
 test_documents_webkit() {
@@ -102,7 +110,7 @@ test_docs_use_the_new_forms() {
   done
 }
 
-for t in test_page_exists test_names_every_help_command test_clt_system_disclaims test_documents_webkit test_has_the_reference_sections \
+for t in test_page_exists test_names_every_help_command test_clt_system_disclaims test_clt_signature_expiry test_documents_webkit test_has_the_reference_sections \
     test_names_the_paths_and_old_forms test_lints_clean test_cross_references_exist test_docs_use_the_new_forms; do
   check "$t"
 done

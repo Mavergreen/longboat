@@ -1,6 +1,7 @@
 #!/bin/sh
 # platform: host-agnostic
-#   usage: . devtools.sh     (sourced; needs LIBEXEC and LONGBOAT_SHIPYARD_DIR; uninstall also needs uninstall.sh)
+#   usage: . devtools.sh     (sourced; needs LIBEXEC, LONGBOAT_SHIPYARD_DIR and progress.sh; uninstall also needs
+#                            uninstall.sh)
 #          <kind> is xcode, clt or webkit: Apple's Xcode, or Apple's Command Line Tools, that run on Mavericks,
 #          or a period WebKit set (src/webkit.sh)
 #          lb_dt_pins <kind>            the pin file: LONGBOAT_PINS_DIR/<kind>.tsv, else the shipped
@@ -16,6 +17,10 @@
 #                                       into <dir>, printing each path
 #          lb_dt_space <expanded_bytes> <dir>...  0 when every <dir> has 4 times <expanded_bytes> free
 #          lb_dt_min_os <what> <min_os> 0 when this Mac's OS X is <min_os> or later
+#          lb_dt_signatures <n> <label> <check> <arg>...  step <n> runs <check> <arg>... (pkgutil's signature
+#                                       check) unless Apple's certificate has expired or this is not a Mac;
+#                                       then it notes the skip, and the sha256 pins alone decide
+#          lb_dt_expired                0 once Apple's signing certificate has expired (2029-04-14, UTC)
 #          lb_dt_uninstall <kind> <ver> [<as typed>] runs the installed mavergreen helper's uninstall for <ver>'s product;
 #                                       its root hint names the set as typed
 # spec: tests/devtools-test.sh -- Longboat owns these pins, as it owns installmedia's, since no family build
@@ -396,4 +401,38 @@ lb_dt_workdir() {
     rm -rf "$_lb_old"
   done
   mktemp -d "${TMPDIR:-/tmp}/longboat-$1.$$.XXXXXX"
+}
+
+# spec: tests/webkit-fetch-test.sh test_signature_before_expiry, test_signature_after_expiry, tests/clt-install-test.sh
+#       test_signature_after_expiry, test_system_signature_after_expiry -- 2029-04-14, the expiry of the "Software
+#       Update" leaf certificate (SHA1 75:86:00:B2...) that signs both Apple's 2019 Software Update pkgs of the WebKit
+#       sets and the Command Line Tools 6.2 pkgs: before it, pkgutil must say "signed Apple Software"; on and after
+#       it, the check is skipped with a note. Today comes from date, in UTC; off a Mac there is no pkgutil, so the
+#       pins decide there too.
+_lb_dt_expiry=2029-04-14
+
+# spec: lb_dt_expired: 0 on and after the expiry, 1 before it, 2 when date gives no YYYY-MM-DD
+lb_dt_expired() {
+  _lb_today="$(date -u +%Y-%m-%d)" || return 2
+  case "$_lb_today" in
+    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+    *) echo "longboat: date gave '$_lb_today' for today, not YYYY-MM-DD" >&2; return 2 ;;
+  esac
+  [ "$(echo "$_lb_today" | tr -d -)" -ge "$(echo "$_lb_dt_expiry" | tr -d -)" ]
+}
+
+lb_dt_signatures() {
+  _lb_gn="$1" _lb_gl="$2"
+  shift 2
+  _lb_grc=0
+  lb_dt_expired || _lb_grc=$?
+  if [ "$_lb_grc" -eq 0 ]; then
+    lb_step_note "$_lb_gn" "$_lb_gl" "skipped, since Apple's signing certificate expired on $_lb_dt_expiry; the sha256 pins decide"
+  elif [ "$_lb_grc" -ne 1 ]; then
+    return 1
+  elif [ "$(uname -s)" != Darwin ]; then
+    lb_step_note "$_lb_gn" "$_lb_gl" "skipped, since only a Mac's pkgutil checks them; the sha256 pins decide"
+  else
+    lb_step_run "$_lb_gn" "$_lb_gl" "$@"
+  fi
 }

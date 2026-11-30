@@ -1,0 +1,1 @@
+`longboat clt install` keeps working after Apple's signing certificate expires on 2029-04-14: it stops checking the expired signature and relies on the SHA-256 pins, as `webkit` already does, and `--system` then tells Apple's installer to accept the expired certificate.

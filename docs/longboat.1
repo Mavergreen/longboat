@@ -268,6 +268,15 @@ It stops, naming the version, if a Command Line Tools is already installed, unle
 .Fl \-reinstall
 is given.
 Only on OS X 10.9, and as root.
+.Pp
+Apple's certificate on the Command Line Tools packages expires on 2029-04-14.
+From then on the SHA-256 pins alone decide, and
+.Fl \-system
+hands the packages to
+.Ic installer
+with
+.Fl allowUntrusted ,
+without which it refuses a package whose certificate has expired.
 .It Nm Cm clt uninstall Ar version
 Remove the installed Command Line Tools product, as
 .Cm xcode uninstall
