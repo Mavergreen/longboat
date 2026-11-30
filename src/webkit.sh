@@ -220,7 +220,9 @@ _lb_wk_unpack() {
         return 1
       } ;;
     tar|xz)
-      tar -xpf "$_lb_us" -C "$_lb_ud" "$@" || {
+      # platform: 10.9's tar folds a ._ entry into its sibling's attributes, but a newer macOS's tar writes it out
+      #           as a file; skipping it, as bsdtar elsewhere does, makes every host's tree the same
+      tar -xpf "$_lb_us" -C "$_lb_ud" --exclude '._*' "$@" || {
         echo "longboat: cannot unpack $_lb_us, opened from $_lb_lf" >&2
         return 1
       } ;;

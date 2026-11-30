@@ -49,9 +49,10 @@ test_pkg_only_builds_webkit_pkg() {
   [ "$rc" -eq 0 ] && [ "$(tail -n 1 "$T/out")" = "$pkg" ] || { said; return 1; }
   rm -rf "$T/expanded"
   pkgutil --expand "$pkg" "$T/expanded" || return 1
-  grep -rq "dev\.mavergreen\.longboat\.$SHORT" "$T"/expanded/*.pkg/PackageInfo \
-    || { echo "no component with the identifier dev.mavergreen.longboat.$SHORT" >&2; return 1; }
-  files="$(pkgutil --payload-files "$pkg")" || return 1
+  comp="$(grep -l "dev\.mavergreen\.longboat\.$SHORT" "$T"/expanded/*.pkg/PackageInfo | head -1)"
+  [ -n "$comp" ] || { echo "no component with the identifier dev.mavergreen.longboat.$SHORT" >&2; return 1; }
+  # platform: a newer macOS's pkgutil --payload-files lists only a distribution's first component, the base
+  files="$(gzip -dc "$(dirname "$comp")/Payload" | cpio -it 2>/dev/null)" || return 1
   base="./usr/local/mavergreen/$SHORT"
   for f in "$base/$FW/Fake.framework/Versions/A/Fake" "$base/$WC/clip.js" "$base/MANIFEST" "$base/mavergreen.plist"; do
     printf '%s\n' "$files" | grep -qxF "$f" || { echo "no $f in: $files" >&2; return 1; }

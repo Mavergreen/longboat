@@ -167,8 +167,8 @@ test_tar_root() {
 }
 
 # spec: src/webkit.sh _lb_wk_unpack -- an AppleDouble ._ entry in a tarball (the 10.6 SDK's mirror has one beside every
-#       header) is its sibling's metadata, never a file of the set: a Mac's tar folds it into the sibling, and bsdtar
-#       elsewhere skips it, so both hosts make the same tree
+#       header) is its sibling's metadata, never a file of the set: every host skips it, so 10.9, a newer macOS and
+#       Linux make the same tree
 test_tarball_appledouble_is_metadata() {
   _h="$T/fx/ad/MacOSX10.6.sdk/$FW/Fake.framework/Versions/A/Headers"
   mkdir -p "$_h"
