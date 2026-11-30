@@ -17,6 +17,10 @@ check() {
 wf() { _p="$1"; shift; rc=0; rm -f "$T/pkgutil.log"
   PATH="$_p${_p:+:}$T/bin/stubs:$PATH" sh "$LB" webkit "$@" >"$T/out" 2>"$T/err" || rc=$?; }
 said() { echo "exit $rc, out '$(cat "$T/out")', err '$(cat "$T/err")'" >&2; }
+# platform: an interrupted fetch stops its step's processes before killing them; where the shell's process group
+#           is one the kernel treats as orphaned (a CI runner's), stopped members draw a SIGHUP to the whole group,
+#           this test included, so a backgrounded fetch gets a group of its own; the exec keeps $! the fetch's pid
+own_group() { exec perl -e 'setpgrp(0, 0); exec @ARGV or die "exec $ARGV[0]: $!\n"' -- "$@"; }
 no_work_dir() {
   [ -z "$(ls -A "$TMPDIR" | grep '^longboat-webkit\.' || true)" ] || { echo "a work dir is left: $(ls -A "$TMPDIR")" >&2; return 1; }
 }
@@ -168,7 +172,7 @@ test_interrupt_cleans_up() {
   wf "" fetch 10.9 --into "$T/d13"
   [ "$rc" -eq 0 ] || { said; return 1; }
   rm -rf "$T/d13/$SHORT"
-  PATH="$T/bin/block:$T/bin/stubs:$PATH" sh "$LB" webkit fetch 10.9 --into "$T/d13" >"$T/out" 2>"$T/err" &
+  own_group env PATH="$T/bin/block:$T/bin/stubs:$PATH" sh "$LB" webkit fetch 10.9 --into "$T/d13" >"$T/out" 2>"$T/err" &
   _pid=$!
   _n=0
   while [ ! -s "$T/blocked" ] && [ "$_n" -lt 300 ]; do sleep 0.1 2>/dev/null || sleep 1; _n=$((_n + 1)); done
@@ -204,7 +208,7 @@ EOS
   [ "$rc" -eq 0 ] || { said; return 1; }
   for _on in '! -name .' '-perm'; do
     rm -rf "$T/d14/$SHORT" "$T/blocked2"
-    BLOCK_ON="$_on" PATH="$T/bin/blockfind:$T/bin/stubs:$PATH" sh "$LB" webkit fetch 10.9 --into "$T/d14" >"$T/out" 2>"$T/err" &
+    own_group env BLOCK_ON="$_on" PATH="$T/bin/blockfind:$T/bin/stubs:$PATH" sh "$LB" webkit fetch 10.9 --into "$T/d14" >"$T/out" 2>"$T/err" &
     _pid=$!
     _n=0
     while [ ! -s "$T/blocked2" ] && [ "$_n" -lt 300 ]; do sleep 0.1 2>/dev/null || sleep 1; _n=$((_n + 1)); done
