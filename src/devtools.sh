@@ -411,7 +411,7 @@ lb_dt_workdir() {
 #       pins decide there too.
 _lb_dt_expiry=2029-04-14
 
-# spec: lb_dt_expired: 0 on and after the expiry, 1 before it, 2 when date gives no YYYY-MM-DD
+# spec: tests/clt-install-test.sh test_system_signature_after_expiry -- lb_dt_expired: 0 on and after the expiry, 1 before it, 2 when date gives no YYYY-MM-DD
 lb_dt_expired() {
   _lb_today="$(date -u +%Y-%m-%d)" || return 2
   case "$_lb_today" in

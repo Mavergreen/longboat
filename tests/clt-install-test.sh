@@ -88,7 +88,7 @@ ci() { _p="$1"; shift; rc=0; rm -f "$T/installer.log"; : > "$T/installer.log"
   PATH="$_p:$T/bin/stubs:$PATH" sh "$LB" clt install "$@" >"$T/out" 2>"$T/err" || rc=$?; }
 fresh() { rm -f "$T/sigfail" "$T/existing-clt" "$T/sig.log"; }
 said() { echo "exit $rc, out '$(cat "$T/out")', err '$(tail -n 10 "$T/err")'" >&2; }
-# one_expiry_note: the run noted, once, that the signature check was skipped for the 2029-04-14 expiry, and never asked pkgutil
+# spec: src/devtools.sh lb_dt_signatures -- one_expiry_note: the run noted, once, that the signature check was skipped for the 2029-04-14 expiry, and never asked pkgutil
 one_expiry_note() {
   [ "$(grep -c 'skipped' "$T/err")" -eq 1 ] && grep 'skipped' "$T/err" | grep -q '2029-04-14' \
     || { echo "want one note naming the expiry: $(cat "$T/err")" >&2; return 1; }
@@ -232,7 +232,7 @@ test_system_signature_after_expiry() {
   fresh; echo DevSDK_OSX109.pkg > "$T/sigfail"
   ci "$T/bin/after" 6.2 --system
   [ "$rc" -eq 0 ] && [ "$(wc -l < "$T/installer.log" | tr -d ' ')" -eq 2 ] || { said; return 1; }
-  # spec: man installer -- Apple's installer refuses a pkg whose certificate has expired unless -allowUntrusted
+  # platform: Apple's installer (man installer) refuses a pkg whose certificate has expired unless -allowUntrusted
   [ "$(grep -c -- '^-allowUntrusted -pkg ' "$T/installer.log")" -eq 2 ] || { echo "installer: $(cat "$T/installer.log")" >&2; return 1; }
   one_expiry_note
 }
