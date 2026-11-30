@@ -95,7 +95,8 @@ test_uninstall_refuses_while_a_product_links_in() {
   uninstall "$T/as-root" 10.9
   rm -rf "$MG/clang-22" "$MG/swift"
   [ "$rc" -eq 1 ] && [ ! -f "$T/helper.argv" ] || { echo "exit $rc, helper argv '$(cat "$T/helper.argv" 2>/dev/null)'" >&2; return 1; }
-  printf '%s\n' "longboat: the 10.9 SDK is in use: these products link into sdk10-9, so remove them first:" \
+  printf '%s\n' "longboat: checking every installed product for links into sdk10-9..." \
+    "longboat: the 10.9 SDK is in use: these products link into sdk10-9, so remove them first:" \
     "  sudo mavergreen uninstall clang-22" "  sudo mavergreen uninstall swift" | cmp - "$T/err" >&2 \
     || { cat "$T/err" >&2; return 1; }
 }
@@ -114,19 +115,66 @@ test_uninstall_ignores_other_links() {
     || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
 }
 
+# spec: src/uninstall.sh lb_sdk_dependents -- the scan's cost is walking the trees, not processes per link: Xcode
+#       alone holds tens of thousands of links, and a few processes each made uninstall take minutes. A stub
+#       readlink, dirname and pwd log each run; a product of 300 links, none into the SDK, costs a handful more
+#       than an uninstall with no other product
+test_scan_runs_no_process_per_link() {
+  installed
+  mkdir -p "$T/counted"
+  for c in readlink dirname pwd; do
+    printf '#!/bin/sh\necho %s >> "%s/calls"\nexec %s "$@"\n' "$c" "$T" "$(command -v "$c")" > "$T/counted/$c"
+    chmod 755 "$T/counted/$c"
+  done
+  : > "$T/calls"
+  uninstall "$T/counted:$T/as-root" 10.9
+  base="$(wc -l < "$T/calls")"
+  mkdir -p "$MG/big/a"
+  : > "$MG/big/mavergreen.plist"
+  i=0; while [ "$i" -lt 300 ]; do ln -s "f$i" "$MG/big/a/l$i"; i=$((i + 1)); done
+  : > "$T/calls"
+  uninstall "$T/counted:$T/as-root" 10.9
+  rm -rf "$MG/big"
+  [ "$rc" -eq 0 ] || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
+  [ "$(($(wc -l < "$T/calls") - base))" -lt 10 ] \
+    || { echo "$(($(wc -l < "$T/calls") - base)) more processes for 300 links" >&2; return 1; }
+}
+
+# spec: src/uninstall.sh lb_sdk_dependents -- a link deep in a product's tree that climbs out into the SDK holds it
+test_uninstall_refuses_a_deep_link_in() {
+  installed
+  mkdir -p "$MG/deep/a/b"
+  : > "$MG/deep/mavergreen.plist"
+  ln -s ../../../sdk10-9/SDKs "$MG/deep/a/b/SDKs"
+  uninstall "$T/as-root" 10.9
+  rm -rf "$MG/deep"
+  [ "$rc" -eq 1 ] && grep -q 'sudo mavergreen uninstall deep' "$T/err" || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
+}
+
+# spec: src/uninstall.sh lb_sdk_dependents -- a dangling link whose path names the SDK does not hold it
+test_uninstall_ignores_a_dangling_link_into_the_sdk() {
+  installed
+  product clang-22 ../sdk10-9/nothing-here
+  uninstall "$T/as-root" 10.9
+  rm -rf "$MG/clang-22"
+  [ "$rc" -eq 0 ] || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
+}
+
 test_uninstall_without_helper_says_so() {
   installed
   mv "$T/root/usr/local/bin/mavergreen" "$T/helper.away"
   uninstall "$T/as-root" 10.9
   mv "$T/helper.away" "$T/root/usr/local/bin/mavergreen"
-  [ "$rc" -eq 1 ] && [ "$(cat "$T/err")" = "longboat: no mavergreen helper at $T/root/usr/local/bin/mavergreen; reinstall Longboat's pkg, which carries it" ] \
+  [ "$rc" -eq 1 ] && [ "$(cat "$T/err")" = "longboat: checking every installed product for links into sdk10-9...
+longboat: no mavergreen helper at $T/root/usr/local/bin/mavergreen; reinstall Longboat's pkg, which carries it" ] \
     || { echo "exit $rc, stderr '$(cat "$T/err")'" >&2; return 1; }
 }
 
 for t in test_uninstall_runs_the_installed_helper test_uninstall_not_installed_exits_1 \
     test_uninstall_unknown_version_exits_2 test_uninstall_needs_root test_uninstall_off_macos_is_refused \
     test_uninstall_without_helper_says_so test_uninstall_refuses_while_a_product_links_in \
-    test_uninstall_ignores_other_links; do
+    test_uninstall_ignores_other_links test_scan_runs_no_process_per_link test_uninstall_refuses_a_deep_link_in \
+    test_uninstall_ignores_a_dangling_link_into_the_sdk; do
   check "$t"
 done
 exit "$fail"

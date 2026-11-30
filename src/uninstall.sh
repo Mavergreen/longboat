@@ -11,24 +11,48 @@
 #       manages every family product's receipts on this machine; LONGBOAT_ROOT moves it, for tests
 
 # spec: tests/sdk-uninstall-test.sh test_uninstall_refuses_while_a_product_links_in,
-#       test_uninstall_ignores_other_links -- an absolute link target is read under LONGBOAT_ROOT, as the
-#       helper's --root reads one
+#       test_uninstall_ignores_other_links, test_uninstall_refuses_a_deep_link_in,
+#       test_uninstall_ignores_a_dangling_link_into_the_sdk -- an absolute link target is read under LONGBOAT_ROOT,
+#       as the helper's --root reads one
+# spec: tests/sdk-uninstall-test.sh test_scan_runs_no_process_per_link -- one find and one awk per product: awk
+#       resolves each target by its path alone and drops those that stay inside their own product, since any link
+#       they pass through is in that product and is checked itself. Only the few that leave it are resolved on disk.
 lb_sdk_dependents() {
   _lb_mg="${LONGBOAT_ROOT:-}/usr/local/mavergreen"
   _lb_sdk="$(cd "$_lb_mg/$1" && pwd -P)" || return 1
+  echo "longboat: checking every installed product for links into $1..." >&2
+  # platform: GNU find prints a link's target with -printf; BSD find has no -printf, and BSD stat -f does it
+  _lb_gnu=""
+  if find "$_lb_mg" -maxdepth 0 -printf '' >/dev/null 2>&1; then _lb_gnu=1; fi
   for _lb_p in "$_lb_mg"/*/; do
     _lb_p="${_lb_p%/}"
     [ "${_lb_p##*/}" != "$1" ] && [ -f "$_lb_p/mavergreen.plist" ] || continue
-    find "$_lb_p" -type l 2>/dev/null | while IFS= read -r _lb_l; do
-      _lb_t="$(readlink "$_lb_l")"
-      case "$_lb_t" in
-        /*) _lb_t="${LONGBOAT_ROOT:-}$_lb_t" ;;
-        *) _lb_t="$(dirname "$_lb_l")/$_lb_t" ;;
-      esac
+    if [ -n "$_lb_gnu" ]; then
+      find "$_lb_p" -type l -printf '%p\t%l\n' 2>/dev/null
+    else
+      find "$_lb_p" -type l -exec stat -f '%N%t%Y' {} + 2>/dev/null
+    fi | awk -F '\t' -v p="$_lb_p" -v root="${LONGBOAT_ROOT:-}" '
+      function norm(x,   n, a, i, k, o, r) {
+        n = split(x, a, "/"); k = 0
+        for (i = 1; i <= n; i++) {
+          if (a[i] == "" || a[i] == ".") continue
+          if (a[i] == "..") { if (k > 0) k--; continue }
+          o[++k] = a[i]
+        }
+        r = ""; for (i = 1; i <= k; i++) r = r "/" o[i]
+        return r == "" ? "/" : r
+      }
+      {
+        t = $2
+        if (t ~ /^\//) t = root t
+        else { d = $1; sub(/\/[^\/]*$/, "", d); t = d "/" t }
+        t = norm(t)
+        if (index(t "/", norm(p) "/") != 1) print t
+      }' | while IFS= read -r _lb_t; do
       if [ -d "$_lb_t" ]; then
         _lb_r="$(cd "$_lb_t" && pwd -P)" || continue
       elif [ -e "$_lb_t" ]; then
-        _lb_r="$(cd "$(dirname "$_lb_t")" && pwd -P)/${_lb_t##*/}" || continue
+        _lb_r="$(cd "${_lb_t%/*}" && pwd -P)/${_lb_t##*/}" || continue
       else
         continue
       fi

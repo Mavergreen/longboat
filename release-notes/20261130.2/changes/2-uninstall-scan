@@ -1,0 +1,1 @@
+`longboat sdk uninstall` and the `xcode`, `clt` and `webkit` uninstalls check for products that link into what they remove in seconds instead of minutes, and say that they are checking.
