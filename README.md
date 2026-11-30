@@ -96,6 +96,21 @@ installed, unless you add `--reinstall`.
 `longboat xcode list` and `longboat clt list` show what's on offer; `uninstall` removes a package; `fetch
 6.2 --into DIR` downloads and checks without installing, on Linux too.
 
+## Getting a period WebKit
+
+```sh
+sudo longboat webkit install 10.9
+```
+
+A set is the WebKit that shipped with an OS X, with the headers to build against it, as a Mavergreen product
+of its own. There are two: `webkit9537-78-2` for 10.9 and `webkit6534-59-10` for 10.6. Longboat assembles
+the one you name on your machine from Apple's own downloads, checks each against its SHA-256 pin, checks the
+finished tree file for file against a manifest committed here, and installs it at
+`/usr/local/mavergreen/webkit9537-78-2/` (or `webkit6534-59-10`). No Apple file is ever in this repository
+or in a release. `longboat webkit list` shows what's on offer, `uninstall` removes a set, and `fetch 10.9
+--into DIR` assembles one into `DIR` without root, on Linux too. On a Mac, Apple's package signatures are
+checked as well, until they expire on 2029-04-14; after that, and off a Mac, the pins alone decide.
+
 ## What works where
 
 `longboat list` shows both jobs at once, one line per OS X version.
@@ -106,8 +121,8 @@ installed, unless you add `--reinstall`.
 | `longboat sdk list`, `sdk fetch` | yes | yes, with `curl`, `xz` and `shasum` |
 | `longboat sdk install`, `sdk uninstall` | yes, as root | not yet: it says so |
 | `longboat media list`, `media fetch`, `media verify` | yes | yes |
-| `longboat xcode` and `clt`: `list`, `fetch` | yes | yes |
-| `longboat xcode` and `clt`: `install`, `uninstall` | yes, as root | no: Apple's signature check needs macOS |
+| `longboat xcode`, `clt` and `webkit`: `list`, `fetch` | yes | yes |
+| `longboat xcode`, `clt` and `webkit`: `install`, `uninstall` | yes, as root | no: it builds a macOS package and installs it with Apple's `installer`, which only a Mac has |
 
 On a Mac, install Longboat's `.pkg` from the [latest release](https://github.com/Mavergreen/longboat/releases/latest);
 it keeps itself up to date. On Linux, unpack the same release's `longboat-<version>-linux-x86_64.tar.gz`,

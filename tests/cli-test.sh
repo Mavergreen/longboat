@@ -102,7 +102,9 @@ test_help_names_both_words() {
   lb --help
   [ "$rc" -eq 0 ] && [ ! -s "$T/err" ] || return 1
   for want in 'longboat list' 'longboat sdk install <version>' 'longboat sdk uninstall <version>' \
-      'longboat media fetch <version> --into DIR' 'longboat media verify <version> <image>' 'man longboat'; do
+      'longboat media fetch <version> --into DIR' 'longboat media verify <version> <image>' 'longboat webkit list' \
+      'longboat webkit install <os-or-version> [--pkg-only DIR]' 'longboat webkit uninstall <os-or-version>' \
+      'longboat webkit fetch <os-or-version> [--into DIR]' 'man longboat'; do
     grep -qF "$want" "$T/out" || { echo "--help does not name '$want'" >&2; return 1; }
   done
   ! grep -q 'installer' "$T/out" || { echo "--help still names an old form" >&2; return 1; }

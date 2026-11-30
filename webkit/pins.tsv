@@ -13,7 +13,7 @@
 # Each was downloaded on 2026-11-29 and checked on OS X 10.9.5: `pkgutil --check-signature` says "signed Apple
 # Software" (leaf certificate valid until 2029-04-14), and the sha1 of its xar table of contents equals the catalog's
 # Digest for it (the Digest covers the table of contents, which holds each member's own sha1). The sha256 is ours.
-# Evidence: .superpowers/evidence/period-webkit/mavericks/report.md.
+# The maintainer's notes of this check are not in the repo; what it found is stated here.
 #   RecoveryHDUpdate.pkg: Mavericks Recovery HD Update, product 041-88043; Digest 42adeeb45ec84824e328605e4268d26ff80d1887.
 #     Its RecoveryHDMeta.dmg holds BaseSystem.dmg, 10.9.0 (13A603): the only complete bundles, with every symlink,
 #     resource and WebCore .lproj; its binaries are x86_64-only 10.9.0 and are never used (the recipe's no-macho).
@@ -31,7 +31,7 @@
 #
 # webkit6534-59-10, Mac OS X 10.6: the WebKit a fully updated 10.6.8 has, Safari 5.1.10's 6534.59.x over what the
 # 10.6.8 Combo Update v1.1 left at the same paths, with the 10.6 SDK's headers. Downloaded on 2026-11-29 and checked
-# on OS X 10.9.5. Evidence: .superpowers/evidence/period-webkit/snow-leopard/report.md.
+# on OS X 10.9.5. The maintainer's notes of that check are not in the repo; what it found is stated here.
 #   MacOSXUpdCombo10.6.8.Part10.pkg, MacOSXUpdCombo10.6.8.Part5.pkg: two parts of the Mac OS X 10.6.8 Combo Update
 #     v1.1, product zzz041-98179, as listed in Apple's own catalog,
 #     https://swscan.apple.com/content/catalogs/others/index-leopard-snowleopard.merged-1.sucatalog

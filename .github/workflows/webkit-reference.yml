@@ -1,6 +1,6 @@
 name: webkit-reference
 
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "The manifest's independent check" (owner's option A)
+# spec: build/webkit-reference.sh, tests/webkit-reference-test.sh test_differences_are_named
 #       -- webkit9537-78-2's manifest is compared with a clean 10.9.5 install: CI's mavericks-vm guest. Run by hand
 #       only, or on a push to the webkit-reference branch. The guest lists, in the manifest's line format, its own
 #       entries at the set's paths, with its OS version and package receipts as # lines; only that listing leaves

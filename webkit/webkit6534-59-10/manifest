@@ -1,4 +1,4 @@
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "The manifest's independent check" -- webkit6534-59-10's
+# spec: build/webkit-reference.sh, tests/webkit-reference-test.sh test_differences_are_named -- webkit6534-59-10's
 # manifest, written by build/webkit-manifest.sh from webkit/webkit6534-59-10/recipe on 2026-11-29 (OS X 10.9.5) and
 # checked by longboat webkit fetch on this Mac and on Linux. No clean 10.6.8 image was at hand, so it has not been
 # compared with a clean install. It rests on the code seal: Safari 5.1.10's WebKit (11 files), WebCore (180),

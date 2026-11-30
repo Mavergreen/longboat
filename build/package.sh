@@ -40,10 +40,11 @@ chmod 755 "$P/bin/longboat"
 for f in src/*.sh; do
   cp "$f" "$LIBEXEC/${f#src/}"
 done
-# spec: src/devtools.sh lb_dt_pins -- Longboat's own Xcode and CLT pins
+# spec: src/devtools.sh lb_dt_pins -- Longboat's own Xcode, CLT and WebKit pins
 mkdir -p "$LIBEXEC/pins"
 cp xcode/pins.tsv "$LIBEXEC/pins/xcode.tsv"
 cp clt/pins.tsv "$LIBEXEC/pins/clt.tsv"
+sh build/stage-webkit.sh "$LIBEXEC"
 # spec: docs/longboat.1 -- the manual page goes where the mavergreen helper links share/man from
 mkdir -p "$P/share/man/man1"
 cp docs/longboat.1 "$P/share/man/man1/longboat.1"

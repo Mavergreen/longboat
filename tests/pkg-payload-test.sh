@@ -34,6 +34,16 @@ test_payload_has_cli() {
   [ "$(cat "$L/libexec/longboat/VERSION")" = "$ver" ]
 }
 
+# spec: src/webkit.sh lb_wk_dir -- the pkg ships the WebKit pins as pins/webkit.tsv, and each set's recipe and
+#       manifest under webkit/<short>/, unchanged
+test_payload_has_webkit_sets() {
+  cmp -s "$L/libexec/longboat/pins/webkit.tsv" "$root/webkit/pins.tsv" || return 1
+  for d in "$root"/webkit/*/; do
+    s=$(basename "$d")
+    cmp -s "$L/libexec/longboat/webkit/$s/recipe" "$d/recipe" && cmp -s "$L/libexec/longboat/webkit/$s/manifest" "$d/manifest" || return 1
+  done
+}
+
 # spec: src/devtools.sh lb_dt_pins -- the pkg ships Longboat's own Xcode and CLT pins, unchanged, where
 #       devtools.sh looks for them
 test_payload_has_devtools_pins() {
@@ -124,6 +134,7 @@ test_shipped_set_installs() {
 }
 
 check test_payload_has_cli
+check test_payload_has_webkit_sets
 check test_payload_has_devtools_pins
 check test_payload_has_manpage
 check test_payload_has_installmedia

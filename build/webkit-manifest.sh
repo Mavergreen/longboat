@@ -7,7 +7,7 @@
 #          that no later layer supplies and the recipe has no drop for.
 #          The shipyard scripts are the pinned ones (components/shipyard/version), unless LONGBOAT_SHIPYARD_DIR names
 #          others; a set not yet registered there is registered for this run only.
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Files in the repo" -- a set's manifest is generated
+# spec: tests/webkit-manifest-test.sh test_writes_a_first_manifest -- a set's manifest is generated
 #       once from a reviewed assembly and committed; the tooling is a maintainer script
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)

@@ -7,7 +7,7 @@
 #          compares webkit/<short>/manifest, its # comment block aside, with such a listing (a file, as list wrote it)
 #          or with the listing it makes of <root> (a dir): prints each differing line by path, - for the manifest's
 #          and + for the reference's, and exits 1 when any differs, 0 when none does
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "The manifest's independent check" -- before a set's
+# spec: tests/webkit-reference-test.sh test_differences_are_named -- before a set's
 #       manifest is committed it is compared with a clean install of its OS, and every difference is explained in
 #       the manifest's comment block; the comparison tooling is a maintainer script
 set -eu

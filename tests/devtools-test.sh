@@ -243,8 +243,10 @@ EOS
   ( PATH="$_s/bin:$PATH"; TMPDIR="$_s/tmp"; LIBEXEC="$root/src"; . "$root/src/devtools.sh"
     lb_dt_workdir webkit >/dev/null ) >"$T/out" 2>"$T/err" || rc=$?
   _p="$(cd "$_s" && pwd -P)"
+  # platform: guarded macOS-only call -- the test returns early unless uname -s is Darwin
   _left="$(/usr/bin/hdiutil info | grep -F "$_p/" | grep '^/dev/' || true)"
   printf '%s\n' "$_left" | awk -F '\t' 'NF > 2 { print $NF }' | sort -r | while IFS= read -r _m; do
+    # platform: guarded macOS-only call -- the test returns early unless uname -s is Darwin
     /usr/bin/hdiutil detach -quiet -force "$_m" 2>/dev/null || true
   done
   [ "$rc" -eq 0 ] && [ -z "$_left" ] && [ ! -d "$_w" ] \

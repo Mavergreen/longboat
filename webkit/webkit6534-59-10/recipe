@@ -1,4 +1,4 @@
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "webkit6534-59-10 (Mac OS X 10.6)" -- Safari 5.1.10's
+# spec: tests/webkit-pins-test.sh, tests/webkit-layer-test.sh test_recipe_normalizes -- webkit6534-59-10 (Mac OS X 10.6): Safari 5.1.10's
 # bundles, over the 10.6.8 combo's resources it leaves in place, then the 10.6 SDK's headers. The combo's binaries are
 # dropped, and every one must come from Safari 5.1.10 or be dropped below with its reason.
 layer MacOSXUpdCombo10.6.8.Part10.pkg Payload no-macho

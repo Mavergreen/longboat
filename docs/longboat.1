@@ -291,6 +291,35 @@ where
 is the WebKit version with each dot a hyphen: 10.9's is
 .Pa /usr/local/mavergreen/webkit9537-78-2 .
 Needs macOS and root.
+.Fl \-pkg\-only Ar DIR
+builds the package into
+.Ar DIR
+and prints its path, without root; the downloads are kept in
+.Ar DIR Ns Pa /cache .
+.Pp
+There are two sets.
+.Pa webkit9537-78-2
+for 10.9 is assembled from the Recovery BaseSystem's resources, the binaries of the 10.9.5 combo update, Safari 9.1.3's
+Web Clip and the headers of the DevSDK package.
+.Pa webkit6534-59-10
+for 10.6 is assembled from parts of the Mac OS X 10.6.8 combo update, Safari 5.1.10 and the 10.6 SDK tarball.
+Every file is downloaded from Apple on your machine, checked against its SHA-256 pin, and the finished tree is
+checked file for file against a manifest committed with
+.Nm .
+No Apple file ships with
+.Nm .
+The 10.9 set lacks 9 files and 2 directories that only the full installer carries, none of them a binary; the
+manifest's comment names them.
+.Pp
+On a Mac, each
+.Pa .pkg
+must also pass
+.Ql pkgutil \-\-check\-signature
+as signed Apple Software.
+Apple's signing certificate expires on 2029-04-14, and from then on the SHA-256 pins alone decide.
+Off a Mac there is no
+.Ic pkgutil ,
+so the pins decide there too.
 .It Nm Cm webkit uninstall Ar os\-or\-version
 Remove the installed WebKit product, as root.
 .It Nm Cm webkit fetch Ar os\-or\-version Op Fl \-into Ar DIR
@@ -304,7 +333,11 @@ naming each component's version and each source package's SHA-256.
 Print its path.
 Without root, also on Linux, where it needs
 .Cm bsdtar ,
-and 7-Zip for a set whose packages hold a disk image.
+and
+.Cm 7z
+or
+.Cm 7zz
+(7-Zip) for a set whose packages hold a disk image; without them it stops, naming the tool.
 .Ar DIR
 is the current directory unless
 .Fl \-into
@@ -395,12 +428,20 @@ its version with each dot a hyphen; 11.3's is
 Xcode 6.2, once installed.
 .It Pa /usr/local/mavergreen/clt6-2/CommandLineTools
 The Command Line Tools 6.2 product, once installed.
+.It Pa /usr/local/mavergreen/webkit9537-78-2
+The WebKit set for 10.9, once installed; 10.6's is
+.Pa /usr/local/mavergreen/webkit6534-59-10 .
+Each holds the OS's own paths, such as
+.Pa System/Library/Frameworks/WebKit.framework ,
+and a
+.Pa MANIFEST .
 .It Pa /usr/local/mavergreen/var/longboat
 Where
 .Cm sdk install ,
-.Cm xcode install
-and
+.Cm xcode install ,
 .Cm clt install
+and
+.Cm webkit install
 keep the downloads they have checked, and the stevedore they build packages with.
 .It Pa /usr/local/mavergreen/longboat
 .Nm

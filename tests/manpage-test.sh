@@ -50,6 +50,18 @@ test_clt_system_disclaims() {
     || { echo "the page does not disclaim clt install --system" >&2; return 1; }
 }
 
+# spec: docs/longboat.1 -- the page says where each period WebKit set comes from, what checks it, where it
+#       installs, the verbs and flags, and that Apple's signatures stop counting on 2029-04-14
+test_documents_webkit() {
+  render > "$T/page" || return 1
+  for w in 'webkit list' 'webkit install' 'webkit uninstall' 'webkit fetch' '--into' '--pkg-only' \
+      /usr/local/mavergreen/webkit9537-78-2 /usr/local/mavergreen/webkit6534-59-10 \
+      'webkit9537-78-2 for 10.9' 'webkit6534-59-10 for 10.6' 'Safari 9.1.3' 'Safari 5.1.10' '10.9.5 combo' \
+      '10.6.8 combo' 'BaseSystem' 'DevSDK' '2029-04-14' 'pkgutil' 'manifest' '9 files and 2 directories' 'bsdtar' '7zz'; do
+    grep -qF -- "$w" "$T/page" || { echo "the manual page does not say: $w" >&2; return 1; }
+  done
+}
+
 test_has_the_reference_sections() {
   render > "$T/page" || return 1
   for s in NAME SYNOPSIS DESCRIPTION COMMANDS "MEDIA SOURCES" "EXIT STATUS" FILES ENVIRONMENT COMPATIBILITY "SEE ALSO"; do
@@ -90,7 +102,7 @@ test_docs_use_the_new_forms() {
   done
 }
 
-for t in test_page_exists test_names_every_help_command test_clt_system_disclaims test_has_the_reference_sections \
+for t in test_page_exists test_names_every_help_command test_clt_system_disclaims test_documents_webkit test_has_the_reference_sections \
     test_names_the_paths_and_old_forms test_lints_clean test_cross_references_exist test_docs_use_the_new_forms; do
   check "$t"
 done

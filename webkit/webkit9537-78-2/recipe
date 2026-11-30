@@ -1,4 +1,4 @@
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "webkit9537-78-2 (OS X 10.9)" -- four layers, in order.
+# spec: tests/webkit-pins-test.sh, tests/webkit-layer-test.sh test_recipe_normalizes -- webkit9537-78-2 (OS X 10.9): four layers, in order.
 # Layer 1: 10.9.0's BaseSystem, for the complete bundles (symlinks, resources, WebCore's .lproj); its x86_64-only
 # binaries are dropped, and every one must come from a later layer or be dropped below with its reason.
 layer RecoveryHDUpdate.pkg RecoveryHDMeta.dmg>BaseSystem.dmg no-macho

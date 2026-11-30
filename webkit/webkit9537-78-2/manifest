@@ -1,4 +1,4 @@
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "The manifest's independent check" -- webkit9537-78-2's
+# spec: build/webkit-reference.sh, tests/webkit-reference-test.sh test_differences_are_named -- webkit9537-78-2's
 # manifest, written by build/webkit-manifest.sh from webkit/webkit9537-78-2/recipe on 2026-11-29 (OS X 10.9.5) and
 # checked by longboat webkit fetch on this Mac and on Linux. Every binary BaseSystem's no-macho layer dropped is
 # supplied by the 10.9.5 combo, so the recipe drops none. Its binaries' sha256s equal the spike's (WebKit, WebCore,

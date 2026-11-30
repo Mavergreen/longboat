@@ -715,7 +715,7 @@ lb_wk_check() {
   return "$_lb_crc"
 }
 
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Assembly steps" 3 -- 2029-04-14, the expiry of the
+# spec: tests/webkit-fetch-test.sh test_signature_before_expiry, test_signature_after_expiry -- 2029-04-14, the expiry of the
 #       leaf certificate that signs Apple's 2019 Software Update pkgs: before it, pkgutil must say "signed Apple Software"; on and after
 #       it, the check is skipped with a note and the sha256 pins alone decide
 _lb_wk_expiry=2029-04-14
@@ -801,7 +801,7 @@ _lb_wk_verify() {
   lb_wk_unsupplied "$1" "$2" && lb_wk_check "$1" "$3"
 }
 
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Assembly steps" 4-6 -- open and overlay each layer in
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- open and overlay each layer in
 #       turn, then check. The tree, and so the list of dropped binaries beside it, which lb_wk_overlay only appends
 #       to, start afresh each run.
 lb_wk_assemble() {
@@ -845,7 +845,7 @@ _lb_wk_bundle_version() {
   echo -
 }
 
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Layout" -- _lb_wk_write_manifest <ver> <short> <os>
+# spec: tests/webkit-fetch-test.sh test_manifest_names_the_os_as_apple_did -- _lb_wk_write_manifest <ver> <short> <os>
 #       <tree> <recipe-file> writes <tree>/MANIFEST: a line naming the set, then tab-separated lines: each component
 #       (framework or widget) with its CFBundleVersion, each source file with its pinned sha256, and the recipe's notes
 _lb_wk_write_manifest() {
@@ -955,7 +955,7 @@ _lb_wk_build() {
   rm -rf "$_lb_ww/layers" "$_lb_ww"/layer-* "$_lb_ww/tree.dropped"
   mkdir -p "$_lb_ww/root/usr/local/mavergreen" && mv "$_lb_ww/tree" "$_lb_ww/root/usr/local/mavergreen/$2" || return 1
   lb_step_run 7 "building the WebKit pkg" lb_dt_pkg "$_lb_ww" "$2" "WebKit $1" "$_lb_id" "$_lb_lbver" || return 1
-  # spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md -- the floor is Longboat's own minimum, with no
+  # spec: tests/webkit-install-test.sh test_pkg_only_builds_webkit_pkg -- the floor is Longboat's own minimum, with no
   #       per-set gate: a set is offered by its pin's OS, and it is only files
   lb_step_run 8 "adding the install floor" lb_dt_floor "$_lb_ww" "$2" "WebKit $1 (installed by Longboat)" "$_lb_id" \
     "$_lb_lbver" "$_lb_base" || return 1

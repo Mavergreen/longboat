@@ -51,6 +51,7 @@ share/man/man1/longboat.1=$root/docs/longboat.1"
       cp "${pair#*=}" "$R/usr/local/mavergreen/longboat/${pair%%=*}"
     done < "$B.list"
     chmod 755 "$R/usr/local/mavergreen/longboat/bin/longboat"
+    sh "$root/build/stage-webkit.sh" "$L"
     printf 'Mach-O stand-in\n' > "$L/installmedia"
     chmod 755 "$L/installmedia"
     printf '%s\n' "$VER" > "$L/VERSION"
@@ -102,6 +103,20 @@ test_everything_is_under_the_prefix() {
               "$P/share/man/man1/longboat.1"; do
     grep -qx "$want" "$T/list" || { echo "no $want in the tarball" >&2; return 1; }
   done
+}
+
+# spec: build/package.sh -- the stage carries webkit/pins.tsv as pins/webkit.tsv and each set's recipe and
+#       manifest under webkit/<short>/, where src/webkit.sh's lb_wk_dir looks; the tarball keeps them as they are
+test_ships_the_webkit_pins_and_sets() {
+  tar -tzf "$T/a.tar.gz" > "$T/list" || return 1
+  for want in "$P/libexec/longboat/pins/webkit.tsv" \
+              "$P/libexec/longboat/webkit/webkit9537-78-2/recipe" "$P/libexec/longboat/webkit/webkit9537-78-2/manifest" \
+              "$P/libexec/longboat/webkit/webkit6534-59-10/recipe" "$P/libexec/longboat/webkit/webkit6534-59-10/manifest"; do
+    grep -qx "$want" "$T/list" || { echo "no $want in the tarball" >&2; return 1; }
+  done
+  mkdir "$T/w"
+  tar -xzf "$T/a.tar.gz" -C "$T/w" "$P/libexec/longboat/pins/webkit.tsv" || return 1
+  cmp "$T/w/$P/libexec/longboat/pins/webkit.tsv" "$root/webkit/pins.tsv" >&2
 }
 
 test_no_updater_and_no_manifest() {
@@ -159,6 +174,7 @@ test_refuses_without_a_version() {
 check test_prints_the_tarball
 check test_same_stage_same_bytes
 check test_everything_is_under_the_prefix
+check test_ships_the_webkit_pins_and_sets
 check test_no_updater_and_no_manifest
 check test_the_extracted_longboat_runs_the_linux_installmedia
 check test_refuses_without_source_date_epoch

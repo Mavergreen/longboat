@@ -51,7 +51,7 @@ mkxar() {
   fi
 }
 
-# spec: .superpowers/specs/2026-11-29-longboat-webkit-design.md "Assembly steps" -- 10.9's shape in small: the first
+# spec: tests/webkit-fetch-test.sh test_fetch_assembles_into_dir -- 10.9's shape in small: the first
 #       layer has the complete bundle (symlinks, resources, an older binary it must not supply) and the Web Clip; the
 #       second supplies the binary and a newer Info.plist
 mkdir -p "$T/l1/$FW/Fake.framework/Versions/A/Resources" "$T/l1/$WC" "$T/l1/$FW/Untaken.framework" \
