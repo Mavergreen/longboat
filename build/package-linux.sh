@@ -34,11 +34,13 @@ trap 'exit 1' HUP INT TERM
 
 # platform: the family's cross Go defaults GOOS=darwin GOARCH=amd64 CGO_ENABLED=1 in its go.env, so
 #           reprotar, which runs here and ships nowhere, is built for this host instead
+host_os="$(GOTOOLCHAIN=local go env GOHOSTOS)"
+host_arch="$(GOTOOLCHAIN=local go env GOHOSTARCH)"
 (
-  cd build/reprotar
-  GOOS="$(GOTOOLCHAIN=local go env GOHOSTOS)" GOARCH="$(GOTOOLCHAIN=local go env GOHOSTARCH)" \
-    CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -buildvcs=false -o "$WORK/reprotar" .
-)
+  cd build/reprotar &&
+    GOOS="$host_os" GOARCH="$host_arch" CGO_ENABLED=0 GOTOOLCHAIN=local \
+      go build -trimpath -buildvcs=false -o "$WORK/reprotar" .
+) || exit 1
 
 mkdir -p "$WORK/root/bin" "$WORK/root/libexec"
 cp "$P/bin/longboat" "$WORK/root/bin/longboat"

@@ -8,7 +8,7 @@ Longboat is **its own upstream**: it is versioned `YYYYMMDD.N` and nothing exter
 |---|---|---|---|
 | Shipyard scripts (fetching, pins, packaging, staging) | `components/shipyard/version`, with the copied scripts' digest in `components/shipyard/scripts.sha256` | ✅ | a bump that changes the digest of the shipped scripts releases; one that leaves it unchanged merges and publishes nothing (see below) |
 | MacOSX10.9 SDK pin | lives in shipyard's `sdk-pins.sh` | n/a here: Longboat ships shipyard's pin | follows shipyard |
-| Go toolchain (Mavergreen/golang-126's go126-cross pkg; `build/install-go.sh` puts it in place in CI through shipyard's `fetch_product_pkg.sh`) | `components/golang/version` | ✅ | releases: the pin is declared state |
+| Go toolchain (Mavergreen/golang-126's go126-cross Linux archive; Shipyard's `install-products.sh` verifies and provisions it with its declared dependencies) | `components/golang/version` | ✅ | releases: the pin is declared state |
 | Install-media pins (Mac OS X 10.9.5's `InstallESD.dmg`, 10.6 retail disc packages) | `installmedia/pins/*` | ❌ untrackable: frozen Apple artifacts | compensates: whole-file or package-level content pins, checked by `installmedia.Check`; a new pin is a deliberate commit, and releases |
 | Xcode and Command Line Tools pins (Xcode 6.2's `.dmg`, CLT 6.2's two pkgs) | `xcode/pins.tsv`, `clt/pins.tsv` | ❌ untrackable: frozen Apple artifacts | compensates: SHA-256 pins, plus Apple's signature checked on every install; a new pin is a deliberate commit, and releases |
 | Period WebKit pins (10.9's and 10.6's sets: Recovery BaseSystem, combo updates, Safari, SDK packages) | `webkit/pins.tsv` | ❌ untrackable: frozen Apple artifacts | compensates: SHA-256 pins, a committed manifest checked file for file, and Apple's signature on a Mac until 2029-04-14; a new pin is a deliberate commit, and releases |
@@ -74,6 +74,7 @@ of the pinned shipyard instead: `tests/no-shipyard-copies-test.sh` (its by-sha c
 
 ## Conformance deviations
 
+- macos-runner:release.yml:native-tests: Apple pkgutil, pkgbuild, productbuild and hdiutil, system Bash 3.2 and BSD script exercise the Ubuntu-built candidate. Move this job to disposable macOS guests once they can run the same native suite against that candidate.
 - sparkle-updater:sdk*.pkg: the SDK pkgs that `longboat sdk install` builds on the user's Mac carry an empty manifest `appcast` and no update-check agent. An SDK's bytes never change (the pin's sha256 guarantees it) and a newer SDK is a different product, so an SDK updater could only deliver repackages to people who already have verified bytes; Longboat's own updater delivers new SDKs (new copied pins) and fixes. Reconsider if an SDK ever tracks a moving upstream
 - no-standalone:sdk[0-9]*: an SDK pkg is built on the user's Mac by `longboat sdk install` from the pinned upstream archive and is never released, and a standalone archive of it would republish Apple's SDK; `longboat sdk fetch` is the SDK's standalone form
 - no-standalone:xcode[0-9]*: an Xcode pkg is built on the user's Mac by `longboat xcode install` from the pinned .dmg after Apple's signature checks out, and is never released; a standalone archive of it would republish Apple's Xcode, and `longboat xcode fetch` is its standalone form

@@ -1,5 +1,5 @@
 #!/bin/sh
-# platform: macOS-only -- runs build/build-updater.sh, which builds a Cocoa app with Apple's toolchain
+# platform: host-agnostic -- tests the version guard with a stub CMake launcher
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 : "${SHIPYARD_SCRIPTS:=/usr/local/mavergreen/shipyard/share/cmake/MavericksShipyard/scripts}"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# platform: macOS-only -- shipyard's staging and packaging scripts run stevedore, fetched for macOS
+# platform: host-agnostic -- Shipyard stages and packages with the host build of Stevedore
 #   usage: package.sh     writes dist/longboat-<VER>.pkg and dist/build-info.txt; VER is the first line of ./VERSION.
 #          It stages the pkg's tree in $BUILD_ROOT/longboat-stage/root and keeps it there afterwards. It
 #          needs build/build-updater.sh's updater and build/build-installmedia.sh's darwin installmedia.

@@ -80,9 +80,24 @@ no_tags_trigger() {
   done
 }
 
+portable_release_keeps_native_tests() {
+  for j in build collect; do
+    job "$1" "$j" | grep -qx '    runs-on: ubuntu-latest' \
+      || { echo "$j must run on Ubuntu" >&2; return 1; }
+  done
+  job "$1" native-tests > "$T/native"
+  grep -qx '    runs-on: macos-26' "$T/native" \
+    && grep -Eq '^    needs: \[(.*, )?build(,|\])' "$T/native" \
+    && grep -q 'name: dist-longboat' "$T/native" \
+    && grep -q 'run-repo-tests\.sh' "$T/native" \
+    || { echo "native-tests must run the macOS suite against the build's artifact" >&2; return 1; }
+  job "$1" publish | grep -Eq '^    needs: \[(.*, )?native-tests(,|\])' \
+    || { echo "publishing must wait for native-tests" >&2; return 1; }
+}
+
 tests_step_can_extract_the_pin() {
-  job "$1" build | awk '/^      - / { s = ($0 == "      - name: Tests") } s' > "$T/tests-step"
-  [ -s "$T/tests-step" ] || { echo "the build job has no step named Tests" >&2; return 1; }
+  job "$1" native-tests | awk '/^      - / { s = ($0 == "      - name: Tests") } s' > "$T/tests-step"
+  [ -s "$T/tests-step" ] || { echo "the native-tests job has no step named Tests" >&2; return 1; }
   grep -Eq '^          GH_TOKEN: \$\{\{ github\.token \}\}$' "$T/tests-step" \
     || { echo "the Tests step needs GH_TOKEN, so install-test can extract the pinned shipyard and test install against the scripts Longboat ships" >&2; return 1; }
 }
@@ -111,7 +126,7 @@ linux_job_runs_repo_tests() {
   job "$1" collect | grep -Eq '^    needs: \[(.*, )?linux(,|\])' \
     || { echo "collect must need the linux job, so a release waits for installmedia's Linux tests" >&2; return 1; }
   ! grep -Eq '^    needs: (build|\[(.*, )?build(,|\]))' "$T/linux" \
-    || { echo "the linux job must not need build: a macOS build failure would skip its Linux tests" >&2; return 1; }
+    || { echo "the linux job must not need build: a build failure would skip its Linux tests" >&2; return 1; }
 }
 
 # platform: the regex reaches awk through ENVIRON, not -v: -v applies string escapes first, so gawk and
@@ -121,14 +136,22 @@ step_of() {
   STEP_RE="$2" awk 'BEGIN { re = ENVIRON["STEP_RE"] } /^      - / { n++ } n && $0 ~ re { print n; f = 1; exit } END { if (!f) print 0 }' "$1"
 }
 
+collect_sets_up_readers_before_feeds() {
+  job "$1" collect > "$T/collect-order"
+  readers="$(step_of "$T/collect-order" 'fetch_clang22\.sh')"
+  feeds="$(step_of "$T/collect-order" 'sh .*stand-in-feeds\.sh')"
+  [ "$readers" -gt 0 ] && [ "$readers" -lt "$feeds" ] \
+    || { echo "stand-in-feeds.sh reads Mach-O, so collect must configure its readers first" >&2; return 1; }
+}
+
 build_makes_installmedia_before_package() {
   job "$1" build > "$T/build-order"
-  go="$(step_of "$T/build-order" 'sh build/install-go\.sh')"
+  go="$(step_of "$T/build-order" 'sh .*install-products\.sh.*go126-cross@')"
   bd="$(step_of "$T/build-order" 'sh build/build-installmedia\.sh darwin ')"
   bl="$(step_of "$T/build-order" 'sh build/build-installmedia\.sh linux ')"
   ct="$(step_of "$T/build-order" 'sh tests/installmedia-compat-test\.sh')"
   pk="$(step_of "$T/build-order" 'sh build/package\.sh')"
-  for s in "go:install-go.sh" "bd:build-installmedia.sh darwin" "bl:build-installmedia.sh linux" \
+  for s in "go:install-products.sh go126-cross" "bd:build-installmedia.sh darwin" "bl:build-installmedia.sh linux" \
            "ct:installmedia-compat-test.sh" "pk:package.sh"; do
     eval "n=\$${s%%:*}"
     [ "$n" -gt 0 ] || { echo "the build job has no step running ${s#*:}" >&2; return 1; }
@@ -375,8 +398,10 @@ expect publish_names_product_and_mode "$REL"
 expect no_tags_trigger "$WF"/*.yml
 expect build_checks_the_digest "$REL"
 expect required_check_fails_when_version_check_fails "$REL"
+expect portable_release_keeps_native_tests "$REL"
 expect tests_step_can_extract_the_pin "$REL"
 expect linux_job_runs_repo_tests "$REL"
+expect collect_sets_up_readers_before_feeds "$REL"
 expect build_makes_installmedia_before_package "$REL"
 expect build_packs_the_linux_tarball "$REL"
 expect linux_job_smokes_the_tarball "$REL"
@@ -406,6 +431,8 @@ mutant tags "$REL" awk '{ print } /^  push:$/ { print "    tags: [\"*\"]" }'
 refuses "a tags: trigger" no_tags_trigger "$m"
 mutant no-digest-check "$REL" sed '/shipyard-scripts\.sh check/d'
 refuses "a build without the digest check" build_checks_the_digest "$m"
+mutant untested-native "$REL" sed 's/scan, vm-test, native-tests/scan, vm-test/'
+refuses "a publish that does not wait for native-tests" portable_release_keeps_native_tests "$m"
 mutant tests-no-token "$REL" awk '/^      - / { s = ($0 == "      - name: Tests") } !(s && (/GH_TOKEN/ || /^        env:$/)) { print }'
 refuses "a Tests step without GH_TOKEN" tests_step_can_extract_the_pin "$m"
 mutant default-dispatch "$REC" sed '/dispatch-field/d'
@@ -432,7 +459,7 @@ mutant digest-on-macos "$BOT" awk '!d && $0 == "    runs-on: ubuntu-latest" { pr
 refuses "a digest job on a macOS runner" bot_digest_job_runs_on_linux "$m"
 mutant digest-no-bsdtar "$BOT" sed '/libarchive-tools/d'
 refuses "a digest job that unpacks the pkg without installing bsdtar" bot_digest_job_runs_on_linux "$m"
-mutant publish-no-vm "$REL" sed 's/^    needs: \[version-check, collect, scan, vm-test\]$/    needs: [version-check, collect, scan]/'
+mutant publish-no-vm "$REL" sed 's/^    needs: \[version-check, collect, scan, vm-test, native-tests\]$/    needs: [version-check, collect, scan, native-tests]/'
 refuses "a publish that does not wait for vm-test" publish_needs_vm_test "$m"
 mutant vm-on-macos "$REL" awk '/^  vm-test:$/ { v = 1 } v && $0 == "    runs-on: ubuntu-latest" { print "    runs-on: macos-26"; v = 0; next } { print }'
 refuses "a vm-test job on a macOS runner" vm_test_installs_the_runs_pkg_on_10_9 "$m"
@@ -448,13 +475,13 @@ mutant run-expr "$BOT" sed 's|refs/heads/\$BRANCH|refs/heads/${{ github.ref_name
 refuses "a run: block that interpolates \${{ }}" no_expressions_in_run_blocks "$m"
 mutant linux-no-tests "$REL" awk '/^  [^ ]/ { j = $0 } !(j == "  linux:" && /run-repo-tests\.sh/) { print }'
 refuses "a linux job that does not run the repo's tests" linux_job_runs_repo_tests "$m"
-mutant collect-skips-linux "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [version-check, build, linux-tarball]/'
+mutant collect-skips-linux "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball, native-tests\]$/    needs: [version-check, build, linux-tarball]/'
 refuses "a collect that does not wait for the linux job" linux_job_runs_repo_tests "$m"
-mutant collect-linux-first "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [linux, version-check, build, linux-tarball]/'
+mutant collect-linux-first "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball, native-tests\]$/    needs: [linux, version-check, build, linux-tarball]/'
 expect_on_mutant "collect needing linux first" linux_job_runs_repo_tests "$m"
-mutant collect-linux-only "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [linux, linux-tarball]/'
+mutant collect-linux-only "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball, native-tests\]$/    needs: [linux, linux-tarball]/'
 expect_on_mutant "collect needing only linux" linux_job_runs_repo_tests "$m"
-mutant collect-linuxish "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [version-check, build, linux-arm, linux-tarball]/'
+mutant collect-linuxish "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball, native-tests\]$/    needs: [version-check, build, linux-arm, linux-tarball]/'
 refuses "a collect that needs only a job named like linux" linux_job_runs_repo_tests "$m"
 mutant linux-macos "$REL" awk '/^  [^ ]/ { j = $0 } { if (j == "  linux:") sub(/ubuntu-latest/, "macos-26"); print }'
 refuses "a linux job that runs on macOS" linux_job_runs_repo_tests "$m"
@@ -487,8 +514,8 @@ refuses "a release artifact without the tarball" build_packs_the_linux_tarball "
 mutant tarball-before-build "$REL" sed 's/^    needs: \[version-check, build\]$/    needs: version-check/'
 refuses "a linux-tarball job that does not wait for the build's tarball" linux_job_smokes_the_tarball "$m"
 mutant linux-needs-build "$REL" awk '/^  [^ ]/ { j = $0 } { if (j == "  linux:") sub(/^    needs: version-check$/, "    needs: [version-check, build]"); print }'
-refuses "a linux job that waits for the macOS build" linux_job_runs_repo_tests "$m"
-mutant collect-skips-tarball "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball\]$/    needs: [version-check, build, linux]/'
+refuses "a linux job that waits for the build" linux_job_runs_repo_tests "$m"
+mutant collect-skips-tarball "$REL" sed 's/^    needs: \[version-check, build, linux, linux-tarball, native-tests\]$/    needs: [version-check, build, linux]/'
 refuses "a collect that does not wait for the linux-tarball job" linux_job_smokes_the_tarball "$m"
 mutant tarball-no-download "$REL" awk '/^  [^ ]/ { j = $0 } !(j == "  linux-tarball:" && /download-artifact/) { print }'
 refuses "a linux-tarball job that downloads no artifact" linux_job_smokes_the_tarball "$m"

@@ -7,13 +7,14 @@ For people changing Longboat itself. Using it is in the [README](../README.md) a
 Run each `tests/*-test.sh`, as CI does through shipyard's `run-repo-tests.sh`. Exit 77 means a test was
 skipped because something it reads has not been built yet. On a 10.9 Mac:
 
-- Put the family's native Go (`/usr/local/mavergreen/go126/bin`) on `PATH`. `build/install-go.sh`
-  installs `go126-cross`, an arm64 toolchain for CI's macOS 26 runners, which 10.9 cannot run.
+- Put the family's native Go (`/usr/local/mavergreen/go126/bin`) on `PATH`. The arm64
+  toolchain that `build/install-go.sh` provisions on modern Macs cannot run on 10.9.
 - Build installmedia (below) into `$TMPDIR/mm-build/installmedia/darwin-x86_64/installmedia` before
   `tests/installmedia-compat-test.sh`.
 - `tests/updater-test.sh` and `tests/pkg-payload-test.sh` skip here: they read the universal updater and
   the pkg built around it, and shipyard's toolchain builds only x86_64 on 10.9. CI's macOS 26 job runs
-  them.
+  them against the Ubuntu job's candidate pkg. The disposable Mavericks guest installs that same pkg,
+  exercises the installed CLI and SDK, and uninstalls both.
 
 ## The Linux tarball
 
