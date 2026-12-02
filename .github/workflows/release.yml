@@ -76,7 +76,7 @@ jobs:
   build:
     needs: version-check
     if: ${{ !cancelled() }}
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: The version-check job succeeded
@@ -92,17 +92,34 @@ jobs:
         run: printf '%s\n' "${{ needs.version-check.outputs.version }}" > VERSION
       - name: Record the pre-build tree
         run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh" --record
+      - name: Install the XAR reader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libarchive-tools
       - name: The committed shipyard scripts digest is the pinned shipyard's
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh build/shipyard-scripts.sh check
-      - name: Build the universal updater
-        run: sh build/build-updater.sh
       - name: Install the pinned Go
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          bin="$(sh build/install-go.sh "$(tr -d '[:space:]' < components/golang/version)")"
-          printf '%s\n' "$bin" >> "$GITHUB_PATH"
+          pin="$(tr -d '[:space:]' < components/golang/version)"
+          sh "$SHIPYARD_SCRIPTS/install-products.sh" "go126-cross@$pin"
+          echo /usr/local/mavergreen/go126-cross/bin >> "$GITHUB_PATH"
+      - name: Set up the Mach-O readers
+        run: |
+          set -eu
+          clang="$(sh "$SHIPYARD_SCRIPTS/fetch_clang22.sh" "$(dirname "$SHIPYARD_SCRIPTS")/components/clang22")"
+          {
+            echo "LIPO=$clang/bin/llvm-lipo"
+            echo "OTOOL=$clang/bin/llvm-otool"
+            echo "NM=$clang/bin/llvm-nm"
+            echo "STRINGS=$clang/bin/llvm-strings"
+          } >> "$GITHUB_ENV"
+      - name: Build the universal updater
+        run: sh build/build-updater.sh
       - name: Build installmedia
         run: |
           set -eu
@@ -122,10 +139,6 @@ jobs:
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           export SOURCE_DATE_EPOCH
           sh build/package-linux.sh
-      - name: Tests
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: sh "$SHIPYARD_SCRIPTS/run-repo-tests.sh"
       - uses: actions/upload-artifact@v7
         with:
           name: dist-longboat
@@ -135,6 +148,43 @@ jobs:
             dist/build-info.txt
       - name: The build must not have written into the source tree
         run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh"
+
+  # platform: the Apple package, DMG, Bash 3.2 and BSD tty tests use the native tools.
+  #           Read the updater and installmedia directly from the Ubuntu job's candidate pkg.
+  native-tests:
+    needs: [version-check, build]
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: Mavergreen/shipyard/.github/actions/install@v1
+      - uses: actions/setup-go@v7
+        with: { go-version-file: installmedia/go.mod, cache-dependency-path: installmedia/go.mod }
+      - uses: actions/download-artifact@v8
+        with: { name: dist-longboat, path: dist }
+      - name: Extract candidate executables for the native tests
+        env:
+          VER: ${{ needs.version-check.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/mm-build"
+          mkdir -p "$b/payload" "$b/installmedia/darwin-x86_64"
+          pkgutil --expand "dist/longboat-$VER.pkg" "$b/expanded"
+          gzip -dc "$b/expanded/component.pkg/Payload" | (cd "$b/payload" && cpio -id --quiet)
+          app="$b/payload/Library/Application Support/Mavergreen/longboat-updater.app"
+          test -x "$app/Contents/MacOS/longboat-updater"
+          test -x "$b/payload/usr/local/mavergreen/longboat/libexec/longboat/installmedia"
+          cp "$b/payload/usr/local/mavergreen/longboat/libexec/longboat/installmedia" \
+            "$b/installmedia/darwin-x86_64/installmedia"
+          printf '%s\n' "$app" > "$b/longboat-updater.path"
+          printf '%s\n' "$VER" > VERSION
+          echo "MAVERICKS_BUILD_ROOT=$b" >> "$GITHUB_ENV"
+      - name: Tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh "$SHIPYARD_SCRIPTS/run-repo-tests.sh"
 
   linux:
     needs: version-check
@@ -180,8 +230,7 @@ jobs:
           GOTOOLCHAIN: local
         run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.1 ./...
 
-  # platform: its own job, not the linux job's steps, so a macOS build failure skips only this smoke test
-  #           and never the linux job's tests, which need no build
+  # platform: the tarball smoke depends on the packaged build, while the independent linux tests need no build
   linux-tarball:
     needs: [version-check, build]
     runs-on: ubuntu-latest
@@ -256,14 +305,25 @@ jobs:
           run: sh build/vm-acceptance.sh "dist/longboat-$LONGBOAT_VERSION_UNDER_TEST.pkg" "$LONGBOAT_VERSION_UNDER_TEST"
 
   collect:
-    needs: [version-check, build, linux, linux-tarball]
-    runs-on: macos-26
+    needs: [version-check, build, linux, linux-tarball, native-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
     steps:
+      - name: The build and acceptance checks succeeded
+        env:
+          BUILD: ${{ needs.build.result }}
+          LINUX: ${{ needs.linux.result }}
+          TARBALL: ${{ needs.linux-tarball.result }}
+          NATIVE: ${{ needs.native-tests.result }}
+        run: |
+          for result in "$BUILD" "$LINUX" "$TARBALL" "$NATIVE"; do
+            [ "$result" = success ] || exit 1
+          done
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: Mavergreen/shipyard/.github/actions/install@v1
       - uses: actions/download-artifact@v8
-        with: { pattern: dist-*, merge-multiple: true, path: dist }
+        with: { name: dist-longboat, path: dist }
       - name: Ingredient pins are well declared
         run: sh "$SHIPYARD_SCRIPTS/check-ingredient-pins.sh"
       - name: Release notes
@@ -293,6 +353,16 @@ jobs:
       - name: Unsigned stand-in feeds (never published)
         if: needs.version-check.outputs.publish != 'yes'
         run: sh "$SHIPYARD_SCRIPTS/stand-in-feeds.sh" dist "${{ needs.version-check.outputs.version }}"
+      - name: Set up the Mach-O readers
+        run: |
+          set -eu
+          clang="$(sh "$SHIPYARD_SCRIPTS/fetch_clang22.sh" "$(dirname "$SHIPYARD_SCRIPTS")/components/clang22")"
+          {
+            echo "LIPO=$clang/bin/llvm-lipo"
+            echo "OTOOL=$clang/bin/llvm-otool"
+            echo "NM=$clang/bin/llvm-nm"
+            echo "STRINGS=$clang/bin/llvm-strings"
+          } >> "$GITHUB_ENV"
       - name: Artifact conformance
         run: |
           set -eu
@@ -323,7 +393,7 @@ jobs:
     secrets: { SPARKLE_PRIVATE_KEY: "${{ secrets.SPARKLE_PRIVATE_KEY }}" }
 
   publish:
-    needs: [version-check, collect, scan, vm-test]
+    needs: [version-check, collect, scan, vm-test, native-tests]
     if: needs.version-check.outputs.publish == 'yes'
     permissions: { contents: write }
     uses: Mavergreen/shipyard/.github/workflows/publish-release.yml@v1

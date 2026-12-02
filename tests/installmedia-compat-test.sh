@@ -1,5 +1,5 @@
 #!/bin/sh
-# platform: macOS-only -- reads Mach-O with otool and lipo through assert_binary_compatible.sh
+# platform: macOS-only -- the suite runs this on macOS; the Ubuntu build invokes it explicitly with LLVM readers
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"

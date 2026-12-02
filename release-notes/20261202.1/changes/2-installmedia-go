@@ -1,0 +1,1 @@
+Build the install-media helper with Mavergreen Go 1.26.11 and its declared cross-linker, so the helper still runs on Mavericks.

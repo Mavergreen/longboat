@@ -1,0 +1,1 @@
+Build both release archives and the universal updater on Ubuntu. Verify the package with Apple's tools on macOS and install it in a Mavericks guest.
