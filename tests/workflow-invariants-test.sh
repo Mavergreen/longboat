@@ -136,6 +136,14 @@ step_of() {
   STEP_RE="$2" awk 'BEGIN { re = ENVIRON["STEP_RE"] } /^      - / { n++ } n && $0 ~ re { print n; f = 1; exit } END { if (!f) print 0 }' "$1"
 }
 
+collect_sets_up_readers_before_feeds() {
+  job "$1" collect > "$T/collect-order"
+  readers="$(step_of "$T/collect-order" 'fetch_clang22\.sh')"
+  feeds="$(step_of "$T/collect-order" 'sh .*stand-in-feeds\.sh')"
+  [ "$readers" -gt 0 ] && [ "$readers" -lt "$feeds" ] \
+    || { echo "stand-in-feeds.sh reads Mach-O, so collect must configure its readers first" >&2; return 1; }
+}
+
 build_makes_installmedia_before_package() {
   job "$1" build > "$T/build-order"
   go="$(step_of "$T/build-order" 'sh .*install-products\.sh.*go126-cross@')"
@@ -393,6 +401,7 @@ expect required_check_fails_when_version_check_fails "$REL"
 expect portable_release_keeps_native_tests "$REL"
 expect tests_step_can_extract_the_pin "$REL"
 expect linux_job_runs_repo_tests "$REL"
+expect collect_sets_up_readers_before_feeds "$REL"
 expect build_makes_installmedia_before_package "$REL"
 expect build_packs_the_linux_tarball "$REL"
 expect linux_job_smokes_the_tarball "$REL"

@@ -337,6 +337,16 @@ jobs:
           set -eu
           digest="$(sh "$SHIPYARD_SCRIPTS/release-state.sh")"
           sh "$SHIPYARD_SCRIPTS/release-state-record.sh" --notes-file dist/RELEASE_NOTES.md --digest "$digest"
+      - name: Set up the Mach-O readers
+        run: |
+          set -eu
+          clang="$(sh "$SHIPYARD_SCRIPTS/fetch_clang22.sh" "$(dirname "$SHIPYARD_SCRIPTS")/components/clang22")"
+          {
+            echo "LIPO=$clang/bin/llvm-lipo"
+            echo "OTOOL=$clang/bin/llvm-otool"
+            echo "NM=$clang/bin/llvm-nm"
+            echo "STRINGS=$clang/bin/llvm-strings"
+          } >> "$GITHUB_ENV"
       - name: Sign the pkg and write its feed
         if: needs.version-check.outputs.publish == 'yes'
         env:
@@ -353,16 +363,6 @@ jobs:
       - name: Unsigned stand-in feeds (never published)
         if: needs.version-check.outputs.publish != 'yes'
         run: sh "$SHIPYARD_SCRIPTS/stand-in-feeds.sh" dist "${{ needs.version-check.outputs.version }}"
-      - name: Set up the Mach-O readers
-        run: |
-          set -eu
-          clang="$(sh "$SHIPYARD_SCRIPTS/fetch_clang22.sh" "$(dirname "$SHIPYARD_SCRIPTS")/components/clang22")"
-          {
-            echo "LIPO=$clang/bin/llvm-lipo"
-            echo "OTOOL=$clang/bin/llvm-otool"
-            echo "NM=$clang/bin/llvm-nm"
-            echo "STRINGS=$clang/bin/llvm-strings"
-          } >> "$GITHUB_ENV"
       - name: Artifact conformance
         run: |
           set -eu
