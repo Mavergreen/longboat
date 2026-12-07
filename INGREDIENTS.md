@@ -72,6 +72,10 @@ of the pinned shipyard instead: `tests/no-shipyard-copies-test.sh` (its by-sha c
 
 - self-upstream-date
 
+## Trust
+
+- trust: none: SDK packager; fetches with system curl
+
 ## Conformance deviations
 
 - macos-runner:release.yml:native-tests: Apple pkgutil, pkgbuild, productbuild and hdiutil, system Bash 3.2 and BSD script exercise the Ubuntu-built candidate. Move this job to disposable macOS guests once they can run the same native suite against that candidate.
