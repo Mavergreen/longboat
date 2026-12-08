@@ -86,6 +86,7 @@ of the pinned shipyard instead: `tests/no-shipyard-copies-test.sh` (its by-sha c
 - no-standalone:clt[0-9]*: a Command Line Tools pkg is built on the user's Mac by `longboat clt install` from Apple's pinned, Apple-signed pkg, and is never released; `longboat clt fetch` is its standalone form
 - bundle-id:com.apple.*: the Xcode and Command Line Tools products are Apple's own signed bundles, installed unmodified under /usr/local/mavergreen/<product>; renaming them would break Apple's signature, which is the only provenance they have. Longboat's own pkg ships no com.apple.* bundle
 - linux: longboat fetches and verifies Mac OS X install media for VM builds on Linux/KVM hosts (packer-plugin-macosx, macosx-vm), which serves producing Mavericks artifacts; x86_64 only, a tarball under opt/mavergreen/longboat/, no .deb
+- sdk-names:tests/install-test.sh: tests `longboat sdk install --as sdk109`, which install-products uses to keep the 10.9 SDK at its earlier name for released clang22 that still require it; goes when shipyard retires sdk109 and sdk113
 - self-upstream-exclude:build/vm-acceptance.sh: runs only in CI's 10.9 guest; never shipped
 - self-upstream-exclude:build/digest-bot.sh: serves the Renovate digest bot; never shipped
 - self-upstream-exclude:build/install-go.sh: installs CI's Go; never shipped
