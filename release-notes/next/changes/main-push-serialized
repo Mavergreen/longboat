@@ -1,0 +1,1 @@
+Pushes to main now wait their turn instead of racing to publish the same version.
