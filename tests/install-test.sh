@@ -221,8 +221,8 @@ test_home_untouched() {
 test_epoch_from_a_checkout_another_user_owns() {
   mkdir -p "$T/home3"
   rm -rf "$T/dist3"
-  HOME="$T/home3" GIT_TEST_ASSUME_DIFFERENT_OWNER=1 env -u SOURCE_DATE_EPOCH \
-    sh "$LB" sdk install 10.9 --pkg-only "$T/dist3" >/dev/null 2>"$T/err3" || { cat "$T/err3" >&2; return 1; }
+  ( unset SOURCE_DATE_EPOCH; HOME="$T/home3" GIT_TEST_ASSUME_DIFFERENT_OWNER=1 \
+    sh "$LB" sdk install 10.9 --pkg-only "$T/dist3" ) >/dev/null 2>"$T/err3" || { cat "$T/err3" >&2; return 1; }
 }
 
 test_install_failure_leaves_nothing() {
@@ -262,7 +262,7 @@ test_pkg_stamps_longboats_time_not_the_cwds() {
       git -c user.name=t -c user.email=t@t commit -q --allow-empty -m t ) || return 1
   [ "$(git -C "$T/elsewhere" log -1 --format=%ct)" = 1000000000 ] || return 1
   want="$(git -C "$root" log -1 --format=%ct)"
-  ( cd "$T/elsewhere" && env -u SOURCE_DATE_EPOCH sh "$LB" sdk install 10.9 --pkg-only "$T/edist" >/dev/null ) \
+  ( cd "$T/elsewhere" && unset SOURCE_DATE_EPOCH && sh "$LB" sdk install 10.9 --pkg-only "$T/edist" >/dev/null ) \
     || return 1
   pkgutil --expand "$T/edist/sdk10-9-20261012.1.pkg" "$T/ex" || return 1
   comp="$(grep -l 'dev\.mavergreen\.longboat\.sdk10-9' "$T"/ex/*.pkg/PackageInfo | head -1)"
@@ -274,7 +274,7 @@ test_pkg_stamps_longboats_time_not_the_cwds() {
 
 test_missing_version_exits_2() {
   rc=0
-  env -u LONGBOAT_VERSION sh "$LB" sdk install 10.9 --pkg-only "$T/nover" >/dev/null 2>&1 || rc=$?
+  ( unset LONGBOAT_VERSION; sh "$LB" sdk install 10.9 --pkg-only "$T/nover" ) >/dev/null 2>&1 || rc=$?
   [ "$rc" -eq 2 ]
 }
 

@@ -80,20 +80,20 @@ test_shipyard_version_staged() {
 
 test_installed_cli_runs() {
   mkdir "$T/lbroot"
-  env -u LONGBOAT_SHIPYARD_DIR LONGBOAT_ROOT="$T/lbroot" sh "$L/bin/longboat" sdk list > "$T/list" 2>"$T/listerr" || { cat "$T/listerr" >&2; return 1; }
+  ( unset LONGBOAT_SHIPYARD_DIR; LONGBOAT_ROOT="$T/lbroot" sh "$L/bin/longboat" sdk list ) > "$T/list" 2>"$T/listerr" || { cat "$T/listerr" >&2; return 1; }
   grep -qx '10.9 sdk10-9 available' "$T/list"
 }
 
 test_installed_cli_help() {
-  env -u LONGBOAT_SHIPYARD_DIR sh "$L/bin/longboat" --help >/dev/null 2>&1
+  ( unset LONGBOAT_SHIPYARD_DIR; sh "$L/bin/longboat" --help ) >/dev/null 2>&1
 }
 
 test_farm_symlink_runs() {
   mkdir -p "$T/p/usr/local/mavergreen/bin" "$T/lbroot2"
   ln -s ../longboat/bin/longboat "$T/p/usr/local/mavergreen/bin/longboat"
-  env -u LONGBOAT_SHIPYARD_DIR LONGBOAT_ROOT="$T/lbroot2" sh "$T/p/usr/local/mavergreen/bin/longboat" sdk list > "$T/list2" 2>"$T/listerr2" || { cat "$T/listerr2" >&2; return 1; }
+  ( unset LONGBOAT_SHIPYARD_DIR; LONGBOAT_ROOT="$T/lbroot2" sh "$T/p/usr/local/mavergreen/bin/longboat" sdk list ) > "$T/list2" 2>"$T/listerr2" || { cat "$T/listerr2" >&2; return 1; }
   grep -qx '10.9 sdk10-9 available' "$T/list2" \
-    && env -u LONGBOAT_SHIPYARD_DIR sh "$T/p/usr/local/mavergreen/bin/longboat" --help >/dev/null 2>&1
+    && ( unset LONGBOAT_SHIPYARD_DIR; sh "$T/p/usr/local/mavergreen/bin/longboat" --help ) >/dev/null 2>&1
 }
 
 component_version() {
@@ -123,8 +123,9 @@ test_shipped_set_installs() {
   out="$T/sdk/dist with space"
   # spec: src/install.sh lb_own_epoch -- the shipped set stamps the pkg with no git and no SOURCE_DATE_EPOCH,
   #       as on an owner's Mac outside any repo
-  ( cd "$T/sdk/home" && env -u LONGBOAT_SHIPYARD_DIR -u LONGBOAT_VERSION -u MAVERGREEN_PRODUCT_NAMES \
-    -u SOURCE_DATE_EPOCH HOME="$T/sdk/home" \
+  # platform: 10.9's env has no -u
+  ( cd "$T/sdk/home" && unset LONGBOAT_SHIPYARD_DIR LONGBOAT_VERSION MAVERGREEN_PRODUCT_NAMES SOURCE_DATE_EPOCH \
+    && HOME="$T/sdk/home" \
     MAVERICKS_SDK_URL="file://$T/sdk/served/MacOSX10.9.sdk.tar.xz" MAVERICKS_SDK_SHA256="$sha" \
     sh "$L/bin/longboat" install 10.9 --pkg-only "$out" ) > "$T/sdk/out" 2> "$T/sdk/err" \
     || { cat "$T/sdk/err" >&2; echo "the shipped scripts alone could not build an SDK pkg" >&2; return 1; }
