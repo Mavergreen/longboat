@@ -194,7 +194,7 @@ jobs:
           CI: "true"
         with:
           image-key: ${{ secrets.MAVERICKS_VM_KEY }}
-          envs: VER CI
+          envs: VER CI SHIPYARD_VERSION
           copyback: false
           debug-on-error: true
           run: |

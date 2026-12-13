@@ -106,6 +106,8 @@ tests_step_can_extract_the_pin() {
     || { echo "the guest's tests must use the pinned shipyard (LONGBOAT_SHIPYARD_DIR)" >&2; return 1; }
   job "$1" native-tests | awk '/Bring shipyard/ { exit } /apt-get install -y .*libarchive-tools/ { f = 1 } END { exit !f }' \
     || { echo "the native-tests job must install libarchive-tools before extracting: Ubuntu has no pkgutil" >&2; return 1; }
+  job "$1" native-tests | grep -Eq '^          envs: .*\bSHIPYARD_VERSION\b' \
+    || { echo "the guest must get SHIPYARD_VERSION: its copied scripts have no install to read the version from" >&2; return 1; }
 }
 
 required_check_fails_when_version_check_fails() {
@@ -445,6 +447,8 @@ mutant tests-no-pin "$REL" sed 's/LONGBOAT_SHIPYARD_DIR="\$PWD\/\.shipyard-pinne
 refuses "guest tests without the pinned shipyard" tests_step_can_extract_the_pin "$m"
 mutant tests-no-xar "$REL" awk '/^  native-tests:$/ { n = 1 } /^  [a-z]/ && !/^  native-tests:$/ { n = 0 } !(n && /apt-get install -y libarchive-tools/) { print }'
 refuses "an extract on Ubuntu without bsdtar" tests_step_can_extract_the_pin "$m"
+mutant guest-no-shipyard-version "$REL" sed 's/^\(          envs: .*\) SHIPYARD_VERSION/\1/'
+refuses "a guest without SHIPYARD_VERSION" tests_step_can_extract_the_pin "$m"
 mutant native-on-macos "$REL" awk '/^  native-tests:$/ { v = 1 } v && $0 == "    runs-on: ubuntu-latest" { print "    runs-on: macos-26"; v = 0; next } { print }'
 refuses "native-tests back on a macOS runner" portable_release_keeps_native_tests "$m"
 mutant default-dispatch "$REC" sed '/dispatch-field/d'
