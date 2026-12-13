@@ -167,6 +167,11 @@ jobs:
       - uses: Mavergreen/shipyard/.github/actions/install@v1
       - uses: actions/download-artifact@v8
         with: { name: dist-longboat, path: dist }
+      # platform: Ubuntu has no pkgutil; libarchive-tools is libarchive's bsdtar, which unpacks the shipyard pkg's xar
+      - name: Install the XAR reader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libarchive-tools
       # platform: mavericks-vm syncs only the workspace into the guest, and the guest has no gh
       - name: Bring shipyard's scripts into the workspace
         env:

@@ -104,6 +104,8 @@ tests_step_can_extract_the_pin() {
     || { echo "the native-tests job must extract the pinned shipyard with GH_TOKEN, so install-test tests install against the scripts Longboat ships" >&2; return 1; }
   job "$1" native-tests | grep -q 'LONGBOAT_SHIPYARD_DIR="\$PWD/\.shipyard-pinned"' \
     || { echo "the guest's tests must use the pinned shipyard (LONGBOAT_SHIPYARD_DIR)" >&2; return 1; }
+  job "$1" native-tests | awk '/Bring shipyard/ { exit } /apt-get install -y .*libarchive-tools/ { f = 1 } END { exit !f }' \
+    || { echo "the native-tests job must install libarchive-tools before extracting: Ubuntu has no pkgutil" >&2; return 1; }
 }
 
 required_check_fails_when_version_check_fails() {
@@ -441,6 +443,8 @@ mutant tests-no-token "$REL" awk '/^      - / { s = ($0 == "      - name: Bring 
 refuses "an extract step without GH_TOKEN" tests_step_can_extract_the_pin "$m"
 mutant tests-no-pin "$REL" sed 's/LONGBOAT_SHIPYARD_DIR="\$PWD\/\.shipyard-pinned" //'
 refuses "guest tests without the pinned shipyard" tests_step_can_extract_the_pin "$m"
+mutant tests-no-xar "$REL" awk '/^  native-tests:$/ { n = 1 } /^  [a-z]/ && !/^  native-tests:$/ { n = 0 } !(n && /apt-get install -y libarchive-tools/) { print }'
+refuses "an extract on Ubuntu without bsdtar" tests_step_can_extract_the_pin "$m"
 mutant native-on-macos "$REL" awk '/^  native-tests:$/ { v = 1 } v && $0 == "    runs-on: ubuntu-latest" { print "    runs-on: macos-26"; v = 0; next } { print }'
 refuses "native-tests back on a macOS runner" portable_release_keeps_native_tests "$m"
 mutant default-dispatch "$REC" sed '/dispatch-field/d'
