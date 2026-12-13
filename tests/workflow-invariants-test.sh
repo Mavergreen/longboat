@@ -86,20 +86,24 @@ portable_release_keeps_native_tests() {
       || { echo "$j must run on Ubuntu" >&2; return 1; }
   done
   job "$1" native-tests > "$T/native"
-  grep -qx '    runs-on: macos-26' "$T/native" \
+  grep -qx '    runs-on: ubuntu-latest' "$T/native" \
+    && grep -q 'uses: Mavergreen/mavericks-vm@' "$T/native" \
     && grep -Eq '^    needs: \[(.*, )?build(,|\])' "$T/native" \
     && grep -q 'name: dist-longboat' "$T/native" \
     && grep -q 'run-repo-tests\.sh' "$T/native" \
-    || { echo "native-tests must run the macOS suite against the build's artifact" >&2; return 1; }
+    || { echo "native-tests must run the suite in a 10.9 guest on Ubuntu against the build's artifact" >&2; return 1; }
   job "$1" publish | grep -Eq '^    needs: \[(.*, )?native-tests(,|\])' \
     || { echo "publishing must wait for native-tests" >&2; return 1; }
 }
 
 tests_step_can_extract_the_pin() {
-  job "$1" native-tests | awk '/^      - / { s = ($0 == "      - name: Tests") } s' > "$T/tests-step"
-  [ -s "$T/tests-step" ] || { echo "the native-tests job has no step named Tests" >&2; return 1; }
-  grep -Eq '^          GH_TOKEN: \$\{\{ github\.token \}\}$' "$T/tests-step" \
-    || { echo "the Tests step needs GH_TOKEN, so install-test can extract the pinned shipyard and test install against the scripts Longboat ships" >&2; return 1; }
+  job "$1" native-tests | awk '/^      - / { s = ($0 == "      - name: Bring shipyard'"'"'s scripts into the workspace") } s' > "$T/bring-step"
+  [ -s "$T/bring-step" ] || { echo "the native-tests job has no step that brings shipyard's scripts into the workspace" >&2; return 1; }
+  grep -Eq '^          GH_TOKEN: \$\{\{ github\.token \}\}$' "$T/bring-step" \
+    && grep -q 'shipyard-scripts\.sh extract' "$T/bring-step" \
+    || { echo "the native-tests job must extract the pinned shipyard with GH_TOKEN, so install-test tests install against the scripts Longboat ships" >&2; return 1; }
+  job "$1" native-tests | grep -q 'LONGBOAT_SHIPYARD_DIR="\$PWD/\.shipyard-pinned"' \
+    || { echo "the guest's tests must use the pinned shipyard (LONGBOAT_SHIPYARD_DIR)" >&2; return 1; }
 }
 
 required_check_fails_when_version_check_fails() {
@@ -433,8 +437,12 @@ mutant no-digest-check "$REL" sed '/shipyard-scripts\.sh check/d'
 refuses "a build without the digest check" build_checks_the_digest "$m"
 mutant untested-native "$REL" sed 's/scan, vm-test, native-tests/scan, vm-test/'
 refuses "a publish that does not wait for native-tests" portable_release_keeps_native_tests "$m"
-mutant tests-no-token "$REL" awk '/^      - / { s = ($0 == "      - name: Tests") } !(s && (/GH_TOKEN/ || /^        env:$/)) { print }'
-refuses "a Tests step without GH_TOKEN" tests_step_can_extract_the_pin "$m"
+mutant tests-no-token "$REL" awk '/^      - / { s = ($0 == "      - name: Bring shipyard'"'"'s scripts into the workspace") } !(s && (/GH_TOKEN/ || /^        env:$/)) { print }'
+refuses "an extract step without GH_TOKEN" tests_step_can_extract_the_pin "$m"
+mutant tests-no-pin "$REL" sed 's/LONGBOAT_SHIPYARD_DIR="\$PWD\/\.shipyard-pinned" //'
+refuses "guest tests without the pinned shipyard" tests_step_can_extract_the_pin "$m"
+mutant native-on-macos "$REL" awk '/^  native-tests:$/ { v = 1 } v && $0 == "    runs-on: ubuntu-latest" { print "    runs-on: macos-26"; v = 0; next } { print }'
+refuses "native-tests back on a macOS runner" portable_release_keeps_native_tests "$m"
 mutant default-dispatch "$REC" sed '/dispatch-field/d'
 refuses "reconcile's default local_release=true dispatch" reconcile_dispatches_a_declared_input "$m" "$REL"
 mutant digest-writes "$BOT" sed 's/^      contents: read$/      contents: write/'

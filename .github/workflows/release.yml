@@ -149,42 +149,67 @@ jobs:
       - name: The build must not have written into the source tree
         run: sh "$SHIPYARD_SCRIPTS/assert-tree-clean.sh"
 
-  # platform: the Apple package, DMG, Bash 3.2 and BSD tty tests use the native tools.
-  #           Read the updater and installmedia directly from the Ubuntu job's candidate pkg.
+  # platform: the Apple package, DMG, Bash 3.2 and BSD tty tests use 10.9's own tools, in a Mac OS X 10.9 guest
+  #           on Linux (shipyard SKILL "A test that needs a Darwin kernel or userland, but not modern macOS").
+  #           The guest reads the updater and installmedia from the Ubuntu job's candidate pkg, and gets git from
+  #           Apple's Command Line Tools pkg, the one clt/pins.tsv pins. Its Go tests skip there: no Go runs on
+  #           10.9, and the linux job runs them with -race.
   native-tests:
     needs: [version-check, build]
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: Mavergreen/shipyard/.github/actions/install@v1
-      - uses: actions/setup-go@v7
-        with: { go-version-file: installmedia/go.mod, cache-dependency-path: installmedia/go.mod }
       - uses: actions/download-artifact@v8
         with: { name: dist-longboat, path: dist }
-      - name: Extract candidate executables for the native tests
-        env:
-          VER: ${{ needs.version-check.outputs.version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          b="$RUNNER_TEMP/mm-build"
-          mkdir -p "$b/payload" "$b/installmedia/darwin-x86_64"
-          pkgutil --expand "dist/longboat-$VER.pkg" "$b/expanded"
-          gzip -dc "$b/expanded/component.pkg/Payload" | (cd "$b/payload" && cpio -id --quiet)
-          app="$b/payload/Library/Application Support/Mavergreen/longboat-updater.app"
-          test -x "$app/Contents/MacOS/longboat-updater"
-          test -x "$b/payload/usr/local/mavergreen/longboat/libexec/longboat/installmedia"
-          cp "$b/payload/usr/local/mavergreen/longboat/libexec/longboat/installmedia" \
-            "$b/installmedia/darwin-x86_64/installmedia"
-          printf '%s\n' "$app" > "$b/longboat-updater.path"
-          printf '%s\n' "$VER" > VERSION
-          echo "MAVERICKS_BUILD_ROOT=$b" >> "$GITHUB_ENV"
-      - name: Tests
+      # platform: mavericks-vm syncs only the workspace into the guest, and the guest has no gh
+      - name: Bring shipyard's scripts into the workspace
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sh "$SHIPYARD_SCRIPTS/run-repo-tests.sh"
+        run: |
+          set -eu
+          cp -R "$SHIPYARD_SCRIPTS" .shipyard-scripts
+          sh build/shipyard-scripts.sh extract "$(cat components/shipyard/version)" .shipyard-pinned
+      - name: Download the pinned Command Line Tools, for the guest's git
+        run: |
+          set -eu
+          row="$(awk -F '\t' '$3 == "CLTools_Executables_OSX109"' clt/pins.tsv)"
+          url="$(printf '%s\n' "$row" | cut -f4)" sha="$(printf '%s\n' "$row" | cut -f5)"
+          curl -fsSL --retry 3 -o .clt.pkg "$url"
+          printf '%s  .clt.pkg\n' "$sha" | sha256sum -c -
+      - name: Tests
+        uses: Mavergreen/mavericks-vm@v1
+        env:
+          VER: ${{ needs.version-check.outputs.version }}
+          CI: "true"
+        with:
+          image-key: ${{ secrets.MAVERICKS_VM_KEY }}
+          envs: VER CI
+          copyback: false
+          debug-on-error: true
+          run: |
+            sw_vers
+            sudo -n true || { echo "the guest's user cannot sudo without a password, and installer needs root"; exit 1; }
+            sudo installer -pkg .clt.pkg -target /
+            git --version
+            b="$PWD/.mm-build"
+            mkdir -p "$b/payload" "$b/installmedia/darwin-x86_64"
+            pkgutil --expand "dist/longboat-$VER.pkg" "$b/expanded"
+            gzip -dc "$b/expanded/component.pkg/Payload" | (cd "$b/payload" && cpio -id --quiet) || exit 1
+            app="$b/payload/Library/Application Support/Mavergreen/longboat-updater.app"
+            test -x "$app/Contents/MacOS/longboat-updater"
+            test -x "$b/payload/usr/local/mavergreen/longboat/libexec/longboat/installmedia"
+            cp "$b/payload/usr/local/mavergreen/longboat/libexec/longboat/installmedia" \
+              "$b/installmedia/darwin-x86_64/installmedia"
+            printf '%s\n' "$app" > "$b/longboat-updater.path"
+            printf '%s\n' "$VER" > VERSION
+            MAVERICKS_BUILD_ROOT="$b" LONGBOAT_SHIPYARD_DIR="$PWD/.shipyard-pinned" \
+              SHIPYARD_SCRIPTS="$PWD/.shipyard-scripts" sh .shipyard-scripts/run-repo-tests.sh
 
   linux:
     needs: version-check
