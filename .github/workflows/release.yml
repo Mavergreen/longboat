@@ -36,40 +36,25 @@ jobs:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: Mavergreen/shipyard/.github/actions/install@v1
-      # spec: INGREDIENTS.md "Declared state" -- the shipyard scripts digest is declared state, so a push
-      #       to main publishes exactly when release-needed.sh finds no release carrying it; shipyard SKILL.md
-      #       "Versioning" -- the date is the day our own code last changed, derived, so whatever cuts the next
-      #       release names it right; INGREDIENTS.md "## Versioning" declares self-upstream-date, so
-      #       release-version.sh derives it and check-release-version.sh refuses a mismatch, or a publishing
-      #       run without its notes, before anything builds
+      # spec: shipyard scripts/release-decision.sh -- the one publish decision (QUEUE 272): a declared state no
+      #       release carries, or own code changed since the release carrying it; the push run publishes it itself;
+      #       INGREDIENTS.md "## Versioning" declares self-upstream-date, so check-release-version.sh refuses a
+      #       mismatch, or a publishing run without its notes, before anything builds
       - name: Version (YYYYMMDD.N) + publish decision
         id: ver
         env:
-          REPACKAGE: ${{ inputs.repackage }}
           LOCAL_RELEASE: ${{ inputs.repackage }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          mode="$(sh "$SHIPYARD_SCRIPTS/release-mode.sh")"
-          ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"
-          pub=no
-          if [ "$GITHUB_REF" = refs/heads/main ]; then
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = push ]; then
-              if [ "$REPACKAGE" = true ]; then
-                pub=yes
-              else
-                digest="$(sh "$SHIPYARD_SCRIPTS/release-state.sh")"
-                answer="$(sh "$SHIPYARD_SCRIPTS/release-needed.sh" --digest "$digest" --version "$ver")"
-                echo "release-needed: $answer"
-                if [ "$answer" = PUBLISH ]; then pub=yes; fi
-              fi
-            fi
-          fi
+          sh "$SHIPYARD_SCRIPTS/release-decision.sh" --product longboat --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/decision"
+          cat "$RUNNER_TEMP/decision"
+          get() { sed -n "s/^$1=//p" "$RUNNER_TEMP/decision"; }
+          ver="$(get version)"; pub="$(get publish)"; mode="$(get mode)"
           sh "$SHIPYARD_SCRIPTS/check-release-version.sh" --product longboat --version "$ver" --sha "$GITHUB_SHA" \
             --mode "$mode" --publishing "$pub"
           printf '%s\n' "$ver" > VERSION
           { echo "ver=$ver"; echo "publish=$pub"; echo "mode=$mode"; } >> "$GITHUB_OUTPUT"
-          echo "version=$ver publish=$pub mode=$mode"
 
   # platform: build is the PR's required check, and GitHub counts a SKIPPED required check as passing
   #           (swift's PR 9 merged that way), so build runs even when version-check fails, and then fails first

@@ -43,12 +43,17 @@ every_checkout_drops_credentials() {
     || { echo "every checkout needs persist-credentials: false ($nco checkouts, $npc without credentials)" >&2; return 1; }
 }
 
+# spec: shipyard scripts/release-decision.sh -- the one publish decision, on a push and a dispatch alike
 ver_step_asks_release_needed_on_push_too() {
   job "$1" version-check > "$T/ver"
-  grep -q '"$SHIPYARD_SCRIPTS/release-needed.sh"' "$T/ver" \
-    || { echo "the version-check job must decide by release-needed.sh: the digest is the declared state" >&2; return 1; }
-  grep -q '"$GITHUB_EVENT_NAME" = push' "$T/ver" \
-    || { echo "a push to main must reach release-needed.sh too, so a digest change releases on merge" >&2; return 1; }
+  grep -qF '"$SHIPYARD_SCRIPTS/release-decision.sh" --product longboat --repo "$GITHUB_REPOSITORY"' "$T/ver" \
+    || { echo "the version-check job must decide by release-decision.sh --product longboat --repo" >&2; return 1; }
+  grep -qF 'LOCAL_RELEASE: ${{ inputs.repackage }}' "$T/ver" && grep -qF 'GH_TOKEN: ${{ github.token }}' "$T/ver" \
+    || { echo "the version-check job must pass release-decision.sh LOCAL_RELEASE and GH_TOKEN" >&2; return 1; }
+  ! grep -qE 'release-needed\.sh|release-state\.sh|REPACKAGE' "$T/ver" \
+    || { echo "the version-check job must not re-decide by hand beside release-decision.sh" >&2; return 1; }
+  grep -qF 'echo "ver=$ver"; echo "publish=$pub"; echo "mode=$mode"' "$T/ver" \
+    || { echo "the version-check job must map version, publish and mode onto ver, publish and mode outputs" >&2; return 1; }
 }
 
 # spec: shipyard SKILL.md "Versioning" -- a self-upstream repo's date is the day its own code last changed,
@@ -56,8 +61,8 @@ ver_step_asks_release_needed_on_push_too() {
 #       from a hand-set UPSTREAM_VERSION
 ver_step_derives_the_version() {
   job "$1" version-check > "$T/verd"
-  grep -qF 'ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"' "$T/verd" \
-    || { echo "the version-check job must take its version from shipyard's release-version.sh" >&2; return 1; }
+  grep -qF 'ver="$(get version)"' "$T/verd" \
+    || { echo "the version-check job must take its version from release-decision.sh" >&2; return 1; }
   grep -qF '"$SHIPYARD_SCRIPTS/check-release-version.sh" --product longboat --version "$ver"' "$T/verd" \
     || { echo "the version-check job must hold its version to check-release-version.sh" >&2; return 1; }
   ! grep -q 'UPSTREAM_VERSION' "$T/verd" \
@@ -425,11 +430,11 @@ expect every_checkout_drops_credentials "$WKR"
 expect no_expressions_in_run_blocks "$WKR"
 expect webkit_reference_uploads_only_the_listing "$WKR"
 
-mutant no-release-needed "$REL" sed 's/release-needed\.sh/release-unneeded.sh/'
-refuses "a ver step without release-needed.sh" ver_step_asks_release_needed_on_push_too "$m"
-mutant dispatch-only "$REL" sed 's/ || \[ "\$GITHUB_EVENT_NAME" = push \]//'
-refuses "a ver step that asks only on dispatch" ver_step_asks_release_needed_on_push_too "$m"
-mutant hand-date "$REL" sed 's|ver="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --product longboat --mode "$mode")"|ver="$(tr -d "[:space:]" < UPSTREAM_VERSION).1"|'
+mutant no-release-decision "$REL" sed 's/release-decision\.sh/release-undecided.sh/'
+refuses "a ver step without release-decision.sh" ver_step_asks_release_needed_on_push_too "$m"
+mutant no-local-release "$REL" sed '/LOCAL_RELEASE: /d'
+refuses "a ver step without LOCAL_RELEASE" ver_step_asks_release_needed_on_push_too "$m"
+mutant hand-date "$REL" sed 's|ver="$(get version)"|ver="$(tr -d "[:space:]" < UPSTREAM_VERSION).1"|'
 refuses "a ver step that reads the date from UPSTREAM_VERSION" ver_step_derives_the_version "$m"
 mutant no-version-check "$REL" sed '/check-release-version\.sh/d'
 refuses "a ver step without check-release-version.sh" ver_step_derives_the_version "$m"
